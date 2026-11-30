@@ -15,7 +15,6 @@ import { validateCreateAssignment } from "../validations/assignment.validation.j
 
 const router = express.Router();
 
-// CREATE ASSIGNMENT
 router.post(
   "/modules/:moduleId",
   isAuthenticated,
@@ -24,14 +23,12 @@ router.post(
   createAssignment,
 );
 
-// GET ALL ASSIGNMENTS BY MODULE ID
 router.get(
   "/modules/:moduleId",
   isAuthenticated,
   getAssignmentsByModule,
 );
 
-// GET ASSIGNMENT BY ID
 router.get("/:assignmentId", isAuthenticated, getAssignmentById);
 
 export default router;

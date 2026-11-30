@@ -1,4 +1,3 @@
-
 import mongoose from "mongoose";
 import Assignment from "../models/assignment.model.js";
 import Module from "../models/module.model.js";
@@ -63,10 +62,7 @@ const createAssignment = async (req, res) => {
     }
 
     // Verify module ownership
-    const result = await verifyModuleOwnership(
-      moduleId,
-      instructorId
-    );
+    const result = await verifyModuleOwnership(moduleId, instructorId);
 
     if (result.error === "MODULE_NOT_FOUND") {
       return res.status(HttpStatusCode.NOT_FOUND).json({
@@ -96,9 +92,7 @@ const createAssignment = async (req, res) => {
       moduleId,
     }).sort({ order: -1 });
 
-    const nextOrder = lastAssignment
-      ? lastAssignment.order + 1
-      : 1;
+    const nextOrder = lastAssignment ? lastAssignment.order + 1 : 1;
 
     // Create assignment
     const assignment = await Assignment.create({
@@ -116,14 +110,13 @@ const createAssignment = async (req, res) => {
     console.error("Create Assignment Error:", error);
 
     const isValidationError =
-      error.name === "ValidationError" ||
-      error.name === "CastError";
+      error.name === "ValidationError" || error.name === "CastError";
 
     return res
       .status(
         isValidationError
           ? HttpStatusCode.BAD_REQUEST
-          : HttpStatusCode.INTERNAL_SERVER_ERROR
+          : HttpStatusCode.INTERNAL_SERVER_ERROR,
       )
       .json({
         success: false,
@@ -220,8 +213,4 @@ const getAssignmentById = async (req, res) => {
 };
 
 // EXPORT CONTROLLERS
-export {
-  createAssignment,
-  getAssignmentsByModule,
-  getAssignmentById,
-};
+export { createAssignment, getAssignmentsByModule, getAssignmentById };

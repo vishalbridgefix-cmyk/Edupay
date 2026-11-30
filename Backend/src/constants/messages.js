@@ -76,6 +76,15 @@ export const Messages = Object.freeze({
   MODULE_DELETED: "Module deleted successfully",
   COURSE_VIEW_FORBIDDEN: "You are not allowed to view this course",
 
+  // Assignment Messages
+  ASSIGNMENT_CREATED: "Assignment created successfully",
+  ASSIGNMENT_UPDATED: "Assignment updated successfully",
+  ASSIGNMENT_STATUS_UPDATED: "Assignment status updated successfully",
+  ASSIGNMENT_DELETED: "Assignment deleted successfully",
+  ASSIGNMENT_NOT_FOUND: "Assignment not found",
+  ASSIGNMENT_UNAUTHORIZED: "You are not authorized to manage this assignment",
+  ASSIGNMENT_INVALID_STATUS: "Status must be either draft or publish",
+
   // Common
   NO_VALID_FIELDS: "No valid fields provided to update",
 // Authorization Messages
@@ -196,4 +205,9 @@ export const validationMessages = Object.freeze({
     LESSON_MODULE_REQUIRED: "Module ID is required",
     LESSON_MODULE_NOT_FOUND: "Module not found",
     LESSON_UNAUTHORIZED: "You are not authorized to modify this lesson",
+
+    // Assignment Validation
+  ASSIGNMENT_VALIDATION_FAILED: "Assignment validation failed",
+  ASSIGNMENT_UPDATE_FIELD_REQUIRED:
+    "At least one field is required to update the assignment",
 });

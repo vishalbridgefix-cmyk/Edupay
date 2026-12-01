@@ -16,6 +16,11 @@ import CourseBuilder from "../pages/instructor/CourseBuilder";
 import Dashboard from "../pages/instructor/Dashboard";
 import Curriculum from "../pages/instructor/Curriculum";
 
+
+import Curriculum, {
+  CurriculumOverview,
+  CurriculumLessonEditor,
+} from "../pages/instructor/Curriculum";
 function AppRoutes() {
   const dispatch = useDispatch();
   const { user, token } = useSelector((state) => state.auth);
@@ -97,9 +102,19 @@ function AppRoutes() {
           element: <CourseBuilder />,
         },
         {
-          path: "curriculum",
-          element: <Curriculum />,
-        },
+  path: "curriculum",
+  element: <Curriculum />,
+  children: [
+    {
+      index: true,
+      element: <CurriculumOverview />,
+    },
+    {
+      path: "lesson-editor",
+      element: <CurriculumLessonEditor />,
+    },
+  ],
+},
       ],
     },
 
@@ -123,5 +138,4 @@ function AppRoutes() {
 
   return routes;
 }
-
 export default AppRoutes;

@@ -52,6 +52,12 @@ const assignmentSchema = new mongoose.Schema(
       type: Number,
       required: true,
       min: 0,
+      validate: {
+        validator: function (value) {
+          return value <= this.totalMarks;
+        },
+        message: "Passing marks cannot exceed total marks",
+      },
     },
 
     status: {
@@ -76,6 +82,6 @@ const assignmentSchema = new mongoose.Schema(
   },
 );
 
-const assignmentModel = mongoose.model("Assignment", assignmentSchema);
+const Assignment = mongoose.model("Assignment", assignmentSchema);
 
-export default assignmentModel;
+export default Assignment;

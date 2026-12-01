@@ -1,15 +1,15 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { useDispatch, useSelector } from "react-redux";
-import { loginUser, resetAuthStatus } from "../../store/slice/authSlice";
+import { useDispatch } from "react-redux";
+import { loginUser } from "../../store/slice/authSlice";
 import FormInput from "../../components/auth/FormInput";
 
 export default function Login() {
   const navigate = useNavigate();
-
   const dispatch = useDispatch();
 
-  const { loading, error } = useSelector((state) => state.auth);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
 
   const [formData, setFormData] = useState({
     email: "",
@@ -24,7 +24,9 @@ export default function Login() {
 
     if (!formData.email.trim()) {
       newErrors.email = "Email address is required.";
-    } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email)) {
+    } else if (
+      !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email.trim())
+    ) {
       newErrors.email = "Please enter a valid email address.";
     }
 
@@ -44,27 +46,24 @@ export default function Login() {
 
     if (!validateForm()) return;
 
+    setLoading(true);
+    setError("");
+
     const loginData = {
       email: formData.email.trim(),
       password: formData.password,
     };
 
-    dispatch(resetAuthStatus());
-
     try {
-      const response = await dispatch(loginUser(loginData));
-
-      const role = response.user.role;
-
-      if (role === "instructor") {
-        navigate("/instructor/dashboard");
-      } else if (role === "learner") {
-        navigate("/learner/dashboard");
-      } else if (role === "admin") {
-        navigate("/admin/dashboard");
-      }
+      await dispatch(loginUser(loginData, navigate));
     } catch (error) {
-      // Error is already stored in Redux.
+      setError(
+        error.response?.data?.message ||
+          error.message ||
+          "Login failed. Please try again."
+      );
+    } finally {
+      setLoading(false);
     }
   }
 
@@ -80,6 +79,8 @@ export default function Login() {
       ...prevErrors,
       [name]: "",
     }));
+
+    setError("");
   };
 
   return (
@@ -157,7 +158,11 @@ export default function Login() {
                     Forgot password?
                   </button>
                 </div>
-                {error && <p className="text-sm text-red-600">{error}</p>}
+
+                {error && (
+                  <p className="text-sm text-red-600">{error}</p>
+                )}
+
                 <button
                   type="submit"
                   disabled={loading}

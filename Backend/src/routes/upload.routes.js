@@ -9,10 +9,6 @@ import {
 const router = express.Router();
 
 // Profile image upload API
-router.post(
-  "/image",
-  upload.single("image"),
-  uploadImage
-);
+router.post("/image",upload.single("image"),uploadImage);
 
 export default router;

@@ -1,10 +1,15 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-
+import { useDispatch } from "react-redux";
+import { loginUser } from "../../store/slice/authSlice";
 import FormInput from "../../components/auth/FormInput";
 
 export default function Login() {
   const navigate = useNavigate();
+  const dispatch = useDispatch();
+
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
 
   const [formData, setFormData] = useState({
     email: "",
@@ -19,7 +24,9 @@ export default function Login() {
 
     if (!formData.email.trim()) {
       newErrors.email = "Email address is required.";
-    } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email)) {
+    } else if (
+      !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email.trim())
+    ) {
       newErrors.email = "Please enter a valid email address.";
     }
 
@@ -34,19 +41,30 @@ export default function Login() {
     return Object.keys(newErrors).length === 0;
   };
 
-  function handleSubmit(event) {
+  async function handleSubmit(event) {
     event.preventDefault();
 
-    if (!validateForm()) {
-      return;
-    }
+    if (!validateForm()) return;
+
+    setLoading(true);
+    setError("");
 
     const loginData = {
-      email: formData?.email,
-      password: formData?.password,
+      email: formData.email.trim(),
+      password: formData.password,
     };
 
-    console.log("Login Data:", loginData);
+    try {
+      await dispatch(loginUser(loginData, navigate));
+    } catch (error) {
+      setError(
+        error.response?.data?.message ||
+          error.message ||
+          "Login failed. Please try again."
+      );
+    } finally {
+      setLoading(false);
+    }
   }
 
   const handleChange = (e) => {
@@ -61,6 +79,8 @@ export default function Login() {
       ...prevErrors,
       [name]: "",
     }));
+
+    setError("");
   };
 
   return (
@@ -139,11 +159,16 @@ export default function Login() {
                   </button>
                 </div>
 
+                {error && (
+                  <p className="text-sm text-red-600">{error}</p>
+                )}
+
                 <button
                   type="submit"
-                  className="w-full rounded-xl bg-violet-600 px-5 py-4 text-sm font-bold text-white transition hover:bg-violet-700 focus:outline-none focus:ring-4 focus:ring-violet-200"
+                  disabled={loading}
+                  className="w-full rounded-xl bg-violet-600 px-5 py-4 text-sm font-bold text-white transition hover:bg-violet-700 focus:outline-none focus:ring-4 focus:ring-violet-200 disabled:cursor-not-allowed disabled:opacity-60"
                 >
-                  Sign in →
+                  {loading ? "Signing in..." : "Sign in →"}
                 </button>
               </form>
 

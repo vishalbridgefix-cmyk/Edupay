@@ -1,112 +1,75 @@
 import { createSlice } from "@reduxjs/toolkit";
 import api from "../../service/api";
+import { setToken, removeToken } from "../../helper/storage";
+import { STATUS_CODES } from "../../enums/statusCode";
 
 const initialState = {
   user: null,
   token: null,
-  loading: false,
-  error: null,
-  success: false,
 };
 
-const slice = createSlice({
+const authSlice = createSlice({
   name: "auth",
   initialState,
+
   reducers: {
-    authRequest: (state) => {
-      state.loading = true;
-      state.error = null;
-      state.success = false;
-    },
-
     authSuccess: (state, action) => {
-      state.loading = false;
       state.user = action.payload.user;
-      state.token = action.payload.token || null;
-      state.error = null;
-      state.success = true;
+      state.token = action.payload.token;
     },
 
-    authFailure: (state, action) => {
-      state.loading = false;
-      state.error = action.payload;
-      state.success = false;
+    restoreAuth: (state, action) => {
+      state.user = action.payload.user;
+      state.token = action.payload.token;
     },
 
-    resetAuthStatus: (state) => {
-      state.loading = false;
-      state.error = null;
-      state.success = false;
-    },
     clearAuth: (state) => {
       state.user = null;
       state.token = null;
-      state.loading = false;
-      state.error = null;
-      state.success = false;
     },
   },
 });
 
-export const {
-  authRequest,
-  authSuccess,
-  authFailure,
-  resetAuthStatus,
-  clearAuth,
-} = slice.actions;
+export const { authSuccess, restoreAuth, clearAuth } = authSlice.actions;
 
 // Register
-export const registerUser = (registerData) => async (dispatch) => {
-  dispatch(authRequest());
-
-  try {
-    const response = await api.post("/auth/register", registerData);
-
-    dispatch(authSuccess({ user: response.data.user }));
-
+export const registerUser = (registerData) => async () => {
+  const response = await api.post("/auth/register", registerData);
+  if (response?.status === STATUS_CODES.CREATED) {
     return response.data;
-  } catch (error) {
-    dispatch(
-      authFailure(error.response?.data?.message || "Registration failed."),
-    );
-    throw error;
+  }
+};
+
+// Upload Profile Image
+export const uploadProfileImage = (image) => async () => {
+  const formData = new FormData();
+  formData.append("image", image);
+
+  const response = await api.post("/upload/image", formData);
+
+  if (response?.status === STATUS_CODES.OK) {
+    return response.data.data.imageUrl;
   }
 };
 
 // Login
-export const loginUser = (loginData) => async (dispatch) => {
-  dispatch(authRequest());
-
-  try {
-    const response = await api.post("/auth/login", loginData);
-
+export const loginUser = (data, navigate) => async (dispatch) => {
+  const response = await api.post("/auth/login", data);
+  if (response?.status === STATUS_CODES.OK) {
     const { token, user } = response.data;
-
-    localStorage.setItem("token", token);
-
+    setToken(token);
+    localStorage.setItem("user", JSON.stringify(user));
     dispatch(authSuccess({ user, token }));
-
-    return response.data;
-  } catch (error) {
-    dispatch(authFailure(error.response?.data?.message || "Login failed."));
-    throw error;
+    navigate("/");
   }
 };
+
 // Logout
 export const logoutUser = () => async (dispatch) => {
-  dispatch(authRequest());
-
-  try {
-    await api.post("/auth/logout");
-
-    localStorage.removeItem("token");
-
-    dispatch(clearAuth());
-  } catch (error) {
-    dispatch(authFailure(error.response?.data?.message || "Logout failed."));
-    throw error;
-  }
+  await api.post("/auth/logout");
+  removeToken();
+  localStorage.removeItem("user");
+  dispatch(clearAuth());
 };
 
-export default slice.reducer;
+export default authSlice.reducer;

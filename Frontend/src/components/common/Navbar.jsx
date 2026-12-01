@@ -1,11 +1,14 @@
+
 import { useState } from "react";
-import { Search, Bell, ChevronDown, LogOut, UserRound } from "lucide-react";
+import { Search, Bell, ChevronDown, LogOut } from "lucide-react";
 
 function Navbar({ user, title, subtitle, onLogout }) {
   const [search, setSearch] = useState("");
   const [showProfile, setShowProfile] = useState(false);
 
   const name = user?.fullName || user?.name || "User";
+
+  const profileImage = user?.profileImage || user?.ProfileImage;
 
   const initials = name
     .split(" ")
@@ -55,9 +58,17 @@ function Navbar({ user, title, subtitle, onLogout }) {
             onClick={() => setShowProfile(!showProfile)}
             className="flex items-center gap-2"
           >
-            <div className="w-9 h-9 rounded-full bg-[#e8e1ff] text-[#7556e8] flex items-center justify-center text-[10px] font-semibold">
-              {initials}
-            </div>
+            {profileImage ? (
+              <img
+                src={profileImage}
+                alt={name}
+                className="w-9 h-9 rounded-full object-cover"
+              />
+            ) : (
+              <div className="w-9 h-9 rounded-full bg-[#e8e1ff] text-[#7556e8] flex items-center justify-center text-[10px] font-semibold">
+                {initials}
+              </div>
+            )}
 
             <ChevronDown size={14} className="text-gray-500" />
           </button>

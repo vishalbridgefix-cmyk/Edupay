@@ -1,24 +1,31 @@
 import React, { useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { useDispatch, useSelector } from "react-redux";
+import { useDispatch } from "react-redux";
 import FormInput from "../../components/auth/FormInput";
-
 import { UserPlus } from "lucide-react";
+import {
+  registerUser,
+  uploadProfileImage,
+} from "../../store/slice/authSlice";
 
-import { registerUser, resetAuthStatus } from "../../store/slice/authSlice";
 const roles = ["Learner", "Instructor", "Admin"];
 
 const Register = () => {
   const navigate = useNavigate();
-
   const dispatch = useDispatch();
-  const { loading, error, success } = useSelector((state) => state.auth);
+
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
+  const [success, setSuccess] = useState(false);
 
   const [role, setRole] = useState("Learner");
   const [showPassword, setShowPassword] = useState(false);
 
   const profileImageRef = useRef(null);
   const [imagePreview, setImagePreview] = useState(null);
+
+  const [uploadedImageUrl, setUploadedImageUrl] = useState("");
+  const [uploading, setUploading] = useState(false);
 
   const [formData, setFormData] = useState({
     fullName: "",
@@ -41,7 +48,9 @@ const Register = () => {
 
     if (!formData.email.trim()) {
       newErrors.email = "Email address is required.";
-    } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email.trim())) {
+    } else if (
+      !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email.trim())
+    ) {
       newErrors.email = "Please enter a valid email address.";
     }
 
@@ -89,6 +98,9 @@ const Register = () => {
       ...(name === "password" ? { confirmPassword: "" } : {}),
       ...(name === "confirmPassword" ? { confirmPassword: "" } : {}),
     }));
+
+    setError("");
+    setSuccess(false);
   };
 
   function handleImageChange(event) {
@@ -121,6 +133,7 @@ const Register = () => {
     }
 
     profileImageRef.current = file;
+    setUploadedImageUrl("");
 
     setImagePreview(URL.createObjectURL(file));
 
@@ -130,28 +143,84 @@ const Register = () => {
     }));
   }
 
+  async function handleUploadImage() {
+    if (!profileImageRef.current) {
+      setErrors((prevErrors) => ({
+        ...prevErrors,
+        profileImage: "Please select an image first.",
+      }));
+      return;
+    }
+
+    setUploading(true);
+
+    setErrors((prevErrors) => ({
+      ...prevErrors,
+      profileImage: "",
+    }));
+
+    try {
+      const imageUrl = await dispatch(
+        uploadProfileImage(profileImageRef.current)
+      );
+
+      if (!imageUrl) {
+        throw new Error("Image URL was not received from the server.");
+      }
+
+      setUploadedImageUrl(imageUrl);
+    } catch (error) {
+      setErrors((prevErrors) => ({
+        ...prevErrors,
+        profileImage:
+          error.response?.data?.message || error.message || "Image upload failed.",
+      }));
+    } finally {
+      setUploading(false);
+    }
+  }
+
   async function handleSubmit(event) {
     event.preventDefault();
 
     if (!validateForm()) return;
 
-    const registerData = {
-      role: role.toLowerCase(),
-      fullName: formData.fullName.trim(),
-      email: formData.email.trim(),
-      phone: formData.phone.trim(),
-      password: formData.password,
-      profileImage: "",
-    };
+    if (profileImageRef.current && !uploadedImageUrl) {
+      setErrors((prevErrors) => ({
+        ...prevErrors,
+        profileImage: "Please upload your selected image first.",
+      }));
+      return;
+    }
 
-    dispatch(resetAuthStatus());
+    setLoading(true);
+    setError("");
+    setSuccess(false);
 
     try {
+      const registerData = {
+        role: role.toLowerCase(),
+        fullName: formData.fullName.trim(),
+        email: formData.email.trim(),
+        phone: formData.phone.trim(),
+        password: formData.password,
+        profileImage: uploadedImageUrl,
+      };
+
       await dispatch(registerUser(registerData));
+
+      setSuccess(true);
     } catch (error) {
-      // Error is already stored in Redux.
+      setError(
+        error.response?.data?.message ||
+          error.message ||
+          "Registration failed. Please try again."
+      );
+    } finally {
+      setLoading(false);
     }
   }
+
   return (
     <main className="min-h-screen w-full bg-[#f7f7fb]">
       <div className="mx-auto flex min-h-screen w-full max-w-[1600px] justify-center bg-white">
@@ -199,6 +268,7 @@ const Register = () => {
                             ...prevErrors,
                             role: "",
                           }));
+                          setError("");
                         }}
                         className={`rounded-xl border px-2 py-3 text-xs font-semibold transition sm:px-4 sm:text-sm ${
                           role === item
@@ -304,6 +374,21 @@ const Register = () => {
                         PNG, JPG or JPEG. Maximum file size 5MB.
                       </p>
 
+                      <button
+                        type="button"
+                        onClick={handleUploadImage}
+                        disabled={!imagePreview || uploading}
+                        className="mt-3 rounded-lg bg-violet-100 px-4 py-2 text-xs font-semibold text-violet-700 hover:bg-violet-200 disabled:cursor-not-allowed disabled:opacity-50"
+                      >
+                        {uploading ? "Uploading..." : "Upload Image"}
+                      </button>
+
+                      {uploadedImageUrl && (
+                        <p className="mt-2 text-xs font-medium text-green-600">
+                          Image uploaded successfully.
+                        </p>
+                      )}
+
                       {errors.profileImage && (
                         <p className="mt-1 text-xs font-medium text-red-500">
                           {errors.profileImage}
@@ -339,6 +424,7 @@ const Register = () => {
                         </button>
                       }
                     />
+
                     <FormInput
                       label="Confirm password"
                       name="confirmPassword"
@@ -350,16 +436,20 @@ const Register = () => {
                     />
                   </div>
                 </div>
-                {error && <p className="text-sm text-red-600">{error}</p>}
+
+                {error && (
+                  <p className="text-sm text-red-600">{error}</p>
+                )}
 
                 {success && (
                   <p className="text-sm text-green-600">
                     Account created successfully. Please sign in.
                   </p>
                 )}
+
                 <button
                   type="submit"
-                  disabled={loading}
+                  disabled={loading || uploading}
                   className="w-full rounded-xl bg-violet-600 px-5 py-4 text-sm font-bold text-white shadow-sm transition hover:bg-violet-700 focus:outline-none focus:ring-4 focus:ring-violet-200 disabled:cursor-not-allowed disabled:opacity-60"
                 >
                   {loading ? "Creating account..." : "Create account →"}

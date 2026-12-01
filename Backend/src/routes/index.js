@@ -11,15 +11,13 @@ import assignmentRoutes from './assignment.routes.js'
 
 const router = express.Router();
 
-
 router.use("/auth", authRoutes);
 router.use("/users", userRoutes);
 router.use("/instructor/courses", courseRoutes);
 router.use("/instructor/modules", moduleRoutes);
 router.use("/instructor/lessons", lessonRoutes);
-router.use("/instructor/assignments",assignmentRoutes)
+router.use("/instructor/assignments", assignmentRoutes);
 
 router.use("/upload", uploadRoutes);
-
 
 export default router;

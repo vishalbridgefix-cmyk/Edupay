@@ -7,7 +7,6 @@ const assignmentSchema = new mongoose.Schema(
       ref: "Module",
       required: true,
     },
-
     title: {
       type: String,
       required: true,

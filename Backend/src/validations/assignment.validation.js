@@ -1,7 +1,8 @@
 import Joi from "joi";
 import { validationMessages } from "../constants/messages.js";
+import { HttpStatusCode } from "../constants/httpStatus.js";
 
-// ASSIGNMENT VALIDATION SCHEMA
+// ASSIGNMENT VALIDATION SCHEMA (used for create; update is forked from it)
 const assignmentSchema = Joi.object({
   title: Joi.string().trim().min(3).max(100).required().messages({
     "string.empty": validationMessages.ASSIGNMENT_TITLE_REQUIRED,
@@ -17,16 +18,16 @@ const assignmentSchema = Joi.object({
     "any.required": validationMessages.ASSIGNMENT_INSTRUCTIONS_REQUIRED,
   }),
 
-url: Joi.when("format", {
-  is: "github",
-  then: Joi.string().trim().uri().required().messages({
-    "string.empty": validationMessages.ASSIGNMENT_URL_REQUIRED,
-    "string.uri": validationMessages.ASSIGNMENT_URL_INVALID,
-    "string.base": validationMessages.ASSIGNMENT_URL_INVALID,
-    "any.required": validationMessages.ASSIGNMENT_URL_REQUIRED,
+  url: Joi.when("format", {
+    is: "github",
+    then: Joi.string().trim().uri().required().messages({
+      "string.empty": validationMessages.ASSIGNMENT_URL_REQUIRED,
+      "string.uri": validationMessages.ASSIGNMENT_URL_INVALID,
+      "string.base": validationMessages.ASSIGNMENT_URL_INVALID,
+      "any.required": validationMessages.ASSIGNMENT_URL_REQUIRED,
+    }),
+    otherwise: Joi.forbidden(),
   }),
-  otherwise: Joi.forbidden(),
-}),
 
   format: Joi.string()
     .valid("video", "github", "pdf", "ppt")
@@ -88,6 +89,15 @@ url: Joi.when("format", {
   })
   .unknown(false);
 
+// UPDATE ASSIGNMENT STATUS SCHEMA
+const updateAssignmentStatusSchema = Joi.object({
+  status: Joi.string().valid("draft", "publish").required().messages({
+    "any.required": "Assignment status is required",
+    "any.only": validationMessages.ASSIGNMENT_STATUS_INVALID,
+    "string.base": validationMessages.ASSIGNMENT_STATUS_INVALID,
+  }),
+}).unknown(false);
+
 // VALIDATE CREATE ASSIGNMENT
 export const validateCreateAssignment = (req, res, next) => {
   const { error, value } = assignmentSchema.validate(req.body, {
@@ -96,7 +106,7 @@ export const validateCreateAssignment = (req, res, next) => {
   });
 
   if (error) {
-    return res.status(400).json({
+    return res.status(HttpStatusCode.BAD_REQUEST).json({
       success: false,
       message: error.details[0].message,
       errors: error.details.map((detail) => detail.message),
@@ -121,24 +131,24 @@ export const validateUpdateAssignment = (req, res, next) => {
         "level",
         "totalMarks",
         "passingMarks",
-        "status",
         "deadline",
       ],
       (schema) => schema.optional(),
     )
-    .custom((value, helpers) => {
-      if (
-        value.totalMarks !== undefined &&
-        value.passingMarks !== undefined &&
-        value.passingMarks > value.totalMarks
-      ) {
-        return helpers.error("assignment.marks");
-      }
-
-      return value;
-    })
-    .messages({
-      "assignment.marks": validationMessages.ASSIGNMENT_PASSING_MARKS_EXCEEDED,
+    // status: optional AND no default, so updating other fields never resets it to "draft"
+    .fork(["status"], () =>
+      Joi.string().valid("draft", "publish").messages({
+        "any.only": validationMessages.ASSIGNMENT_STATUS_INVALID,
+        "string.base": validationMessages.ASSIGNMENT_STATUS_INVALID,
+      }),
+    )
+    // order: allowed on update (for reordering assignments)
+    .keys({
+      order: Joi.number().integer().min(1).messages({
+        "number.base": "Order must be a number",
+        "number.integer": "Order must be a whole number",
+        "number.min": "Order must be at least 1",
+      }),
     })
     .min(1)
     .messages({
@@ -151,9 +161,29 @@ export const validateUpdateAssignment = (req, res, next) => {
   });
 
   if (error) {
-    return res.status(400).json({
+    return res.status(HttpStatusCode.BAD_REQUEST).json({
       success: false,
       message: error.details[0].message,
+      errors: error.details.map((detail) => detail.message),
+    });
+  }
+
+  req.body = value;
+
+  next();
+};
+
+// VALIDATE UPDATE ASSIGNMENT STATUS
+export const validateUpdateAssignmentStatus = (req, res, next) => {
+  const { error, value } = updateAssignmentStatusSchema.validate(req.body, {
+    abortEarly: false,
+    stripUnknown: true,
+  });
+
+  if (error) {
+    return res.status(HttpStatusCode.BAD_REQUEST).json({
+      success: false,
+      message: validationMessages.ASSIGNMENT_VALIDATION_FAILED,
       errors: error.details.map((detail) => detail.message),
     });
   }

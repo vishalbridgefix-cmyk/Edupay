@@ -212,5 +212,234 @@ const getAssignmentById = async (req, res) => {
   }
 };
 
+// 4. UPDATE ASSIGNMENT
+const updateAssignment = async (req, res) => {
+  try {
+    const { assignmentId } = req.params;
+    const instructorId = req.user?.userId;
+
+    if (!instructorId) {
+      return res.status(HttpStatusCode.UNAUTHORIZED).json({
+        success: false,
+        message: Messages.INSTRUCTOR_ID_NOT_FOUND,
+      });
+    }
+
+    if (!mongoose.Types.ObjectId.isValid(assignmentId)) {
+      return res.status(HttpStatusCode.BAD_REQUEST).json({
+        success: false,
+        message: Messages.INVALID_ID,
+      });
+    }
+
+    const assignment = await Assignment.findById(assignmentId);
+
+    if (!assignment) {
+      return res.status(HttpStatusCode.NOT_FOUND).json({
+        success: false,
+        message: Messages.ASSIGNMENT_NOT_FOUND,
+      });
+    }
+
+    // Verify the instructor owns the course this assignment belongs to
+    const result = await verifyModuleOwnership(
+      assignment.moduleId,
+      instructorId,
+    );
+
+    if (result.error === "MODULE_NOT_FOUND") {
+      return res.status(HttpStatusCode.NOT_FOUND).json({
+        success: false,
+        message: Messages.MODULE_NOT_FOUND,
+      });
+    }
+
+    if (result.error === "UNAUTHORIZED") {
+      return res.status(HttpStatusCode.FORBIDDEN).json({
+        success: false,
+        message: Messages.ASSIGNMENT_UNAUTHORIZED,
+      });
+    }
+
+    // Update allowed fields only
+    allowedFields.forEach((field) => {
+      if (req.body[field] !== undefined) {
+        assignment[field] = req.body[field];
+      }
+    });
+
+    await assignment.save();
+
+    return res.status(HttpStatusCode.SUCCESS).json({
+      success: true,
+      message: Messages.ASSIGNMENT_UPDATED,
+      data: assignment,
+    });
+  } catch (error) {
+    console.error("Update Assignment Error:", error);
+
+    const isValidationError =
+      error.name === "ValidationError" || error.name === "CastError";
+
+    return res
+      .status(
+        isValidationError
+          ? HttpStatusCode.BAD_REQUEST
+          : HttpStatusCode.INTERNAL_SERVER_ERROR,
+      )
+      .json({
+        success: false,
+        message: isValidationError
+          ? error.message
+          : Messages.INTERNAL_SERVER_ERROR,
+      });
+  }
+};
+
+// 5. UPDATE ASSIGNMENT STATUS
+const updateAssignmentStatus = async (req, res) => {
+  try {
+    const { assignmentId } = req.params;
+    const { status } = req.body;
+    const instructorId = req.user?.userId;
+
+    if (!instructorId) {
+      return res.status(HttpStatusCode.UNAUTHORIZED).json({
+        success: false,
+        message: Messages.INSTRUCTOR_ID_NOT_FOUND,
+      });
+    }
+
+    if (!mongoose.Types.ObjectId.isValid(assignmentId)) {
+      return res.status(HttpStatusCode.BAD_REQUEST).json({
+        success: false,
+        message: Messages.INVALID_ID,
+      });
+    }
+
+    if (!["draft", "publish"].includes(status)) {
+      return res.status(HttpStatusCode.BAD_REQUEST).json({
+        success: false,
+        message: Messages.ASSIGNMENT_INVALID_STATUS,
+      });
+    }
+
+    const assignment = await Assignment.findById(assignmentId);
+
+    if (!assignment) {
+      return res.status(HttpStatusCode.NOT_FOUND).json({
+        success: false,
+        message: Messages.ASSIGNMENT_NOT_FOUND,
+      });
+    }
+
+    const result = await verifyModuleOwnership(
+      assignment.moduleId,
+      instructorId,
+    );
+
+    if (result.error === "MODULE_NOT_FOUND") {
+      return res.status(HttpStatusCode.NOT_FOUND).json({
+        success: false,
+        message: Messages.MODULE_NOT_FOUND,
+      });
+    }
+
+    if (result.error === "UNAUTHORIZED") {
+      return res.status(HttpStatusCode.FORBIDDEN).json({
+        success: false,
+        message: Messages.ASSIGNMENT_UNAUTHORIZED,
+      });
+    }
+
+    assignment.status = status;
+    await assignment.save();
+
+    return res.status(HttpStatusCode.SUCCESS).json({
+      success: true,
+      message: Messages.ASSIGNMENT_STATUS_UPDATED,
+      data: assignment,
+    });
+  } catch (error) {
+    console.error("Update Assignment Status Error:", error);
+
+    return res.status(HttpStatusCode.INTERNAL_SERVER_ERROR).json({
+      success: false,
+      message: Messages.INTERNAL_SERVER_ERROR,
+    });
+  }
+};
+
+// 6. DELETE ASSIGNMENT
+const deleteAssignment = async (req, res) => {
+  try {
+    const { assignmentId } = req.params;
+    const instructorId = req.user?.userId;
+
+    if (!instructorId) {
+      return res.status(HttpStatusCode.UNAUTHORIZED).json({
+        success: false,
+        message: Messages.INSTRUCTOR_ID_NOT_FOUND,
+      });
+    }
+
+    if (!mongoose.Types.ObjectId.isValid(assignmentId)) {
+      return res.status(HttpStatusCode.BAD_REQUEST).json({
+        success: false,
+        message: Messages.INVALID_ID,
+      });
+    }
+
+    const assignment = await Assignment.findById(assignmentId);
+
+    if (!assignment) {
+      return res.status(HttpStatusCode.NOT_FOUND).json({
+        success: false,
+        message: Messages.ASSIGNMENT_NOT_FOUND,
+      });
+    }
+
+    const result = await verifyModuleOwnership(
+      assignment.moduleId,
+      instructorId,
+    );
+
+    if (result.error === "MODULE_NOT_FOUND") {
+      return res.status(HttpStatusCode.NOT_FOUND).json({
+        success: false,
+        message: Messages.MODULE_NOT_FOUND,
+      });
+    }
+
+    if (result.error === "UNAUTHORIZED") {
+      return res.status(HttpStatusCode.FORBIDDEN).json({
+        success: false,
+        message: Messages.ASSIGNMENT_UNAUTHORIZED,
+      });
+    }
+
+    await assignment.deleteOne();
+
+    return res.status(HttpStatusCode.SUCCESS).json({
+      success: true,
+      message: Messages.ASSIGNMENT_DELETED,
+    });
+  } catch (error) {
+    console.error("Delete Assignment Error:", error);
+
+    return res.status(HttpStatusCode.INTERNAL_SERVER_ERROR).json({
+      success: false,
+      message: Messages.INTERNAL_SERVER_ERROR,
+    });
+  }
+};
+
 // EXPORT CONTROLLERS
-export { createAssignment, getAssignmentsByModule, getAssignmentById };
+export {
+  createAssignment,
+  getAssignmentsByModule,
+  getAssignmentById,
+  updateAssignment,
+  updateAssignmentStatus,
+  deleteAssignment,
+};

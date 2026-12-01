@@ -1,17 +1,17 @@
 import express from "express";
 
 import {
-  createAssignment,
-  getAssignmentsByModule,
-  getAssignmentById,
-} from "../controllers/assignment.controller.js";
-
-import {
   isAuthenticated,
   instructorMiddleware,
 } from "../middleware/authMiddleware.js";
 
-import { validateCreateAssignment } from "../validations/assignment.validation.js";
+import {
+  validateCreateAssignment,
+  validateUpdateAssignment,
+  validateUpdateAssignmentStatus,
+} from "../validations/assignment.validation.js";
+
+import * as assignmentController from "../controllers/assignment.controller.js";
 
 const router = express.Router();
 
@@ -20,15 +20,42 @@ router.post(
   isAuthenticated,
   instructorMiddleware,
   validateCreateAssignment,
-  createAssignment,
+  assignmentController.createAssignment,
 );
 
 router.get(
   "/modules/:moduleId",
   isAuthenticated,
-  getAssignmentsByModule,
+  assignmentController.getAssignmentsByModule,
 );
 
-router.get("/:assignmentId", isAuthenticated, getAssignmentById);
+router.get(
+  "/:assignmentId",
+  isAuthenticated,
+  assignmentController.getAssignmentById,
+);
+
+router.put(
+  "/:assignmentId",
+  isAuthenticated,
+  instructorMiddleware,
+  validateUpdateAssignment,
+  assignmentController.updateAssignment,
+);
+
+router.patch(
+  "/status/:assignmentId",
+  isAuthenticated,
+  instructorMiddleware,
+  validateUpdateAssignmentStatus,
+  assignmentController.updateAssignmentStatus,
+);
+
+router.delete(
+  "/:assignmentId",
+  isAuthenticated,
+  instructorMiddleware,
+  assignmentController.deleteAssignment,
+);
 
 export default router;

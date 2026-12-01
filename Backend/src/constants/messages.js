@@ -90,6 +90,15 @@ export const Messages = Object.freeze({
   MODULE_DELETED: "Module deleted successfully",
   COURSE_VIEW_FORBIDDEN: "You are not allowed to view this course",
 
+  // Assignment Messages
+  ASSIGNMENT_CREATED: "Assignment created successfully",
+  ASSIGNMENT_UPDATED: "Assignment updated successfully",
+  ASSIGNMENT_STATUS_UPDATED: "Assignment status updated successfully",
+  ASSIGNMENT_DELETED: "Assignment deleted successfully",
+  ASSIGNMENT_NOT_FOUND: "Assignment not found",
+  ASSIGNMENT_UNAUTHORIZED: "You are not authorized to manage this assignment",
+  ASSIGNMENT_INVALID_STATUS: "Status must be either draft or publish",
+
   // Common
   NO_VALID_FIELDS: "No valid fields provided to update",
 
@@ -229,6 +238,20 @@ export const validationMessages = Object.freeze({
   LESSON_UPDATED: "Lesson updated successfully",
   LESSON_DELETED: "Lesson deleted successfully",
 
+  // Error Messages
+  LESSON_NOT_FOUND: "Lesson not found",
+  LESSON_CREATION_FAILED: "Failed to create lesson",
+  LESSON_FETCH_FAILED: "Failed to fetch lessons",
+  LESSON_UPDATE_FAILED: "Failed to update lesson",
+  LESSON_DELETE_FAILED: "Failed to delete lesson",
+  LESSON_MODULE_REQUIRED: "Module ID is required",
+  LESSON_MODULE_NOT_FOUND: "Module not found",
+  LESSON_UNAUTHORIZED: "You are not authorized to modify this lesson",
+
+  // Assignment Validation
+  ASSIGNMENT_VALIDATION_FAILED: "Assignment validation failed",
+  ASSIGNMENT_UPDATE_FIELD_REQUIRED:
+    "At least one field is required to update the assignment",
   // Lesson Error Messages
   LESSON_NOT_FOUND: "Lesson not found",
   LESSON_CREATION_FAILED: "Failed to create lesson",

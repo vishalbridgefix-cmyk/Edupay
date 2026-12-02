@@ -6,15 +6,15 @@ import {
   continueLearningCourses,
   upcomingSchedule,
   recommendedCourses,
-} from "../../helper/LearnerData";
+} from "../../../helper/LearnerData";
 
-import EmptyState from "../../components/LearnerDashboard/EmptyState";
-import SectionHeading from "../../components/LearnerDashboard/SectionHeading";
-import ContinueLearningCard from "../../components/LearnerDashboard/ContinueLearningCard";
-import ScheduleItem from "../../components/LearnerDashboard/ScheduleItem";
-import RecommendedCourseCard from "../../components/LearnerDashboard/RecommendedCourseCard";
-import LearnerJourneyBanner from "../../components/LearnerDashboard/LearnerJourneyBanner";
-import StatCard from "../../components/LearnerDashboard/statCard";
+import EmptyState from "../Sub Component/EmptyState.jsx";
+import SectionHeading from "../Sub Component/SectionHeading.jsx";
+import ContinueLearningCard from "../Sub Component/ContinueLearningCard.jsx";
+import ScheduleItem from "../Sub Component/ScheduleItem.jsx";
+import RecommendedCourseCard from "../Sub Component/RecommendedCourseCard.jsx";
+import LearnerJourneyBanner from "../Sub Component/LearnerJourneyBanner.jsx";
+import StatCard from "../Sub Component/StatCard.jsx";
 
 function Dashboard() {
   const navigate = useNavigate();

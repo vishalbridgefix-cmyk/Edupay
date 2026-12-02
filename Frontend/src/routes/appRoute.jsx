@@ -14,7 +14,7 @@ import Register from "../pages/auth/Register";
 import MyCourses from "../pages/instructor/MyCourses";
 import CourseBuilder from "../pages/instructor/CourseBuilder";
 import Dashboard from "../pages/instructor/Dashboard";
-import Curriculum from "../pages/instructor/Curriculum";
+
 
 
 import Curriculum, {

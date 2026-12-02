@@ -1,5 +1,5 @@
 import { createSlice } from "@reduxjs/toolkit";
-import api from "../../service/api";
+import api from "../../service/api.js";
 import { setToken, removeToken } from "../../helper/storage";
 import { STATUS_CODES } from "../../enums/statusCode";
 

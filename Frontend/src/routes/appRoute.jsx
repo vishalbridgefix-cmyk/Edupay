@@ -16,6 +16,8 @@ import MyCourses from "../pages/instructor/MyCourses";
 import CourseBuilder from "../pages/instructor/CourseBuilder";
 import Dashboard from "../pages/instructor/Dashboard";
 
+import LearnerDashboard from "../pages/learner/Dashboard";
+
 import Curriculum, {
   CurriculumOverview,
   CurriculumLessonEditor,
@@ -28,7 +30,7 @@ function AppRoutes() {
 
   const [authInitialized, setAuthInitialized] = useState(false);
 
-  // Restore authentication from localStorage
+  // Restore authentication on page refresh
   useEffect(() => {
     try {
       const storedUser = JSON.parse(localStorage.getItem("user"));
@@ -91,7 +93,35 @@ function AppRoutes() {
       children: [
         {
           path: "dashboard",
-          element: <h1>Dashboard Page</h1>,
+          element: <LearnerDashboard />,
+        },
+        {
+          path: "explore-courses",
+          element: <h1>Coming Soon ....</h1>,
+        },
+        {
+          path: "my-learning",
+          element: <h1>Coming Soon .....</h1>,
+        },
+        {
+          path: "assignments",
+          element: <h1>Coming Soon ....</h1>,
+        },
+        {
+          path: "schedule",
+          element: <h1>Coming Soon ....</h1>,
+        },
+        {
+          path: "messages",
+          element: <h1>Coming Soon ....</h1>,
+        },
+        {
+          path: "certificates",
+          element: <h1>Coming Soon ....</h1>,
+        },
+        {
+          path: "settings",
+          element: <h1>Coming Soon ....</h1>,
         },
         {
           path: "explore-courses",
@@ -175,6 +205,23 @@ function AppRoutes() {
       children: [
         {
           path: "dashboard",
+          element: <h1>Dashboard Page</h1>,
+        },
+      ],
+    },
+
+    // Admin routes
+    {
+      path: "/admin",
+      element:
+        isAuthenticated && role === "admin" ? (
+          <MainLayout role="admin" />
+        ) : (
+          <Navigate to="/" replace />
+        ),
+      children: [
+        {
+          path: "dashboard",
           element: <h1>Admin Dashboard</h1>,
         },
       ],
@@ -187,7 +234,6 @@ function AppRoutes() {
     },
   ]);
 
-  // Wait until authentication is restored
   if (!authInitialized) {
     return null;
   }

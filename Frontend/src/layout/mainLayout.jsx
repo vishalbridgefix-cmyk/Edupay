@@ -1,9 +1,7 @@
 
 import { Outlet, useNavigate } from "react-router-dom";
-
 import Sidebar from "../components/common/Sidebar";
 import Navbar from "../components/common/Navbar";
-
 import { getNavigation } from "../helper/Navigation";
 
 import { useSelector, useDispatch } from "react-redux";
@@ -22,14 +20,12 @@ function MainLayout({ role }) {
   const handleLogout = async () => {
     try {
       await dispatch(logoutUser()).unwrap();
-
       navigate("/", { replace: true });
     } catch (error) {
       console.error("Logout failed:", error);
     }
   };
 
-  // Navbar content according to role
   const navbarContent = {
     admin: {
       title: "Platform overview",
@@ -68,7 +64,6 @@ function MainLayout({ role }) {
           onLogout={handleLogout}
         />
 
-        {/* Page Content */}
         <main className="mt-4 w-full min-w-0">
           <Outlet />
         </main>

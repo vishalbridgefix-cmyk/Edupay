@@ -1,9 +1,11 @@
-import { Outlet , useNavigate } from "react-router-dom";
+
+import { Outlet, useNavigate } from "react-router-dom";
 import Sidebar from "../components/common/Sidebar";
 import Navbar from "../components/common/Navbar";
 import { getNavigation } from "../helper/Navigation";
 import { useSelector, useDispatch } from "react-redux";
 import { logoutUser } from "../store/slice/authSlice";
+
 function MainLayout({ role }) {
   const { user } = useSelector((state) => state.auth);
 
@@ -14,7 +16,7 @@ function MainLayout({ role }) {
 
   const handleLogout = async () => {
     try {
-      await dispatch(logoutUser());
+      await dispatch(logoutUser()).unwrap();
       navigate("/", { replace: true });
     } catch (error) {
       console.error("Logout failed:", error);
@@ -27,8 +29,12 @@ function MainLayout({ role }) {
       subtitle: "Monitor platform health, growth and activity.",
     },
     instructor: {
-      title: "Welcome back, Instructor ",
+      title: "Welcome back, Instructor",
       subtitle: "Here's your teaching activity at a glance.",
+    },
+    learner: {
+      title: "Welcome back!",
+      subtitle: "Continue your learning journey and achieve your goals.",
     },
   };
 
@@ -36,7 +42,7 @@ function MainLayout({ role }) {
     <div className="flex min-h-screen w-full bg-[#f5f5f5]">
       <Sidebar navigation={navigation} user={user} />
 
-      <div className="ml-16 sm:ml-56 lg:ml-65 flex-1 min-w-0 p-3 sm:p-5">
+      <div className="ml-16 sm:ml-56 lg:ml-65 flex-1 min-w-0 px-3 py-3 sm:px-4 sm:py-4 lg:px-5 lg:py-4">
         <Navbar
           user={user}
           title={navbarContent[role]?.title}
@@ -44,7 +50,7 @@ function MainLayout({ role }) {
           onLogout={handleLogout}
         />
 
-        <main className="mt-5 w-full min-w-0">
+        <main className="mt-4 w-full min-w-0">
           <Outlet />
         </main>
       </div>

@@ -1,32 +1,32 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import { useDispatch, useSelector } from "react-redux";
+import {
+  fetchMyCourses,
+  deleteCourse as deleteCourseAPI,
+} from "../../store/slice/instructorSlice";
 import { useNavigate } from "react-router-dom";
-import {
-  Plus,
-  MoreHorizontal,
-  BookOpen,
-  Pencil,
-  Trash2,
-} from "lucide-react";
+import { Plus, MoreHorizontal, BookOpen, Pencil, Trash2 } from "lucide-react";
 
-import {
-  tabs,
-  getAllCourses,
-  deleteCourse,
-} from "../../helper/coursesData";
+import { tabs } from "../../helper/coursesData";
 
 function MyCourses() {
   const navigate = useNavigate();
+  const dispatch = useDispatch();
+
+  const { courses, loading, error } = useSelector((state) => state.instructor);
+
+  useEffect(() => {
+    dispatch(fetchMyCourses());
+  }, [dispatch]);
 
   const [activeTab, setActiveTab] = useState("All courses");
   const [openMenuId, setOpenMenuId] = useState(null);
-  const [allCourses, setAllCourses] = useState(() => getAllCourses());
 
   const filteredCourses =
     activeTab === "All courses"
-      ? allCourses
-      : allCourses.filter((course) => {
-          const status =
-            activeTab === "Drafts" ? "Draft" : activeTab;
+      ? courses
+      : courses.filter((course) => {
+          const status = activeTab === "Drafts" ? "Draft" : activeTab;
 
           return course.status === status;
         });
@@ -56,17 +56,23 @@ function MyCourses() {
   };
 
   // Delete selected course
-  const handleDeleteCourse = (courseId) => {
+  const handleDeleteCourse = async (courseId) => {
     const confirmDelete = window.confirm(
-      "Are you sure you want to delete this course?"
+      "Are you sure you want to delete this course?",
     );
 
     if (!confirmDelete) return;
 
-    const updatedCourses = deleteCourse(courseId);
-
-    setAllCourses(updatedCourses);
-    setOpenMenuId(null);
+    try {
+      await dispatch(deleteCourseAPI(courseId));
+      setOpenMenuId(null);
+    } catch (error) {
+      alert(
+        error.response?.data?.message ||
+          error.message ||
+          "Failed to delete course.",
+      );
+    }
   };
 
   // Navigate to create course
@@ -79,9 +85,7 @@ function MyCourses() {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-5">
         <div>
-          <h1 className="text-xl font-bold text-gray-900">
-            My courses
-          </h1>
+          <h1 className="text-xl font-bold text-gray-900">My courses</h1>
 
           <p className="text-xs text-gray-400 mt-1">
             Manage drafts, published courses and performance.
@@ -133,17 +137,33 @@ function MyCourses() {
                 <th className="py-3 font-medium">Learners</th>
                 <th className="py-3 font-medium">Rating</th>
                 <th className="py-3 font-medium">Updated</th>
-                <th className="py-3 font-medium text-center">
-                  Actions
-                </th>
+                <th className="py-3 font-medium text-center">Actions</th>
               </tr>
             </thead>
 
             <tbody>
-              {filteredCourses.length > 0 ? (
+              {loading ? (
+                <tr>
+                  <td
+                    colSpan="6"
+                    className="py-12 text-center text-xs text-gray-400"
+                  >
+                    Loading courses...
+                  </td>
+                </tr>
+              ) : error ? (
+                <tr>
+                  <td
+                    colSpan="6"
+                    className="py-12 text-center text-xs text-red-500"
+                  >
+                    {error}
+                  </td>
+                </tr>
+              ) : filteredCourses.length > 0 ? (
                 filteredCourses.map((course) => (
                   <tr
-                    key={course.id}
+                    key={course._id}
                     className="border-b border-gray-100 last:border-0"
                   >
                     <td className="py-4 pr-4 text-xs font-semibold text-gray-700">
@@ -167,15 +187,17 @@ function MyCourses() {
                     </td>
 
                     <td className="py-4 text-xs text-gray-500">
-                      {course.learners}
+                      {course.learners ?? "-"}
                     </td>
 
                     <td className="py-4 text-xs text-gray-500">
-                      {course.rating}
+                      {course.rating ?? "-"}
                     </td>
 
                     <td className="py-4 text-xs text-gray-400">
-                      {course.updated}
+                      {course.updatedAt
+                        ? new Date(course.updatedAt).toLocaleDateString()
+                        : "-"}
                     </td>
 
                     {/* Three Dot Menu */}
@@ -185,9 +207,7 @@ function MyCourses() {
                         aria-label={`Actions for ${course.title}`}
                         onClick={() =>
                           setOpenMenuId(
-                            openMenuId === course.id
-                              ? null
-                              : course.id
+                            openMenuId === course._id ? null : course._id,
                           )
                         }
                         className="text-gray-500 hover:text-violet-600"
@@ -195,9 +215,8 @@ function MyCourses() {
                         <MoreHorizontal size={17} />
                       </button>
 
-                      {openMenuId === course.id && (
+                      {openMenuId === course._id && (
                         <div className="absolute right-4 top-12 z-20 w-48 bg-white border border-gray-100 rounded-lg shadow-lg py-2 text-left">
-                        
                           <button
                             onClick={() => handleEditCourse(course)}
                             className="w-full flex items-center gap-2 px-4 py-3 text-xs text-gray-700 hover:bg-violet-50 hover:text-violet-600"
@@ -215,9 +234,7 @@ function MyCourses() {
                           </button>
 
                           <button
-                            onClick={() =>
-                              handleDeleteCourse(course.id)
-                            }
+                            onClick={() => handleDeleteCourse(course._id)}
                             className="w-full flex items-center gap-2 px-4 py-3 text-xs text-red-600 hover:bg-red-50"
                           >
                             <Trash2 size={15} />

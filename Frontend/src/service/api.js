@@ -1,16 +1,17 @@
+
 import axios from "axios";
+import { STATUS_CODES } from "../enums/statusCode";
+import { getToken, removeToken } from "../helper/storage";
 
 const api = axios.create({
-  baseURL: import.meta.env.BASE_URL,
+  baseURL: import.meta.env.VITE_BASE_URL,
   withCredentials: true,
-  headers: {
-    "Content-Type": "application/json",
-  },
+  
 });
 
 api.interceptors.request.use(
   (config) => {
-    const token = localStorage.getItem("token");
+    const token = getToken();
 
     if (token) {
       config.headers.Authorization = `Bearer ${token}`;
@@ -27,14 +28,15 @@ api.interceptors.response.use(
   (error) => {
     const status = error.response?.status;
 
-    if (status === 401) {
-      localStorage.removeItem("token");
+    if (status === STATUS_CODES.UNAUTHORIZED) {
+      removeToken();
+      localStorage.removeItem("user");
       window.location.href = "/";
-    } else if (status === 403) {
+    } else if (status === STATUS_CODES.FORBIDDEN) {
       console.error("Access denied. You don't have permission.");
-    } else if (status === 404) {
+    } else if (status === STATUS_CODES.NOT_FOUND) {
       console.error("Requested resource not found.");
-    } else if (status === 500) {
+    } else if (status === STATUS_CODES.INTERNAL_SERVER_ERROR) {
       console.error("Internal server error. Please try again later.");
     } else if (!error.response) {
       console.error("Network error. Please check your connection.");

@@ -1,5 +1,11 @@
 
-import { useRoutes,Navigate } from "react-router-dom";
+import { useEffect, useState } from "react";
+import { useDispatch, useSelector } from "react-redux";
+import { useRoutes, Navigate } from "react-router-dom";
+
+import { getToken, removeToken } from "../helper/storage";
+import { restoreAuth } from "../store/slice/authSlice";
+
 import MainLayout from "../layout/mainLayout";
 import AuthLayout from "../layout/AuthLayout";
 
@@ -9,20 +15,59 @@ import Register from "../pages/auth/Register";
 import MyCourses from "../pages/instructor/MyCourses";
 import CourseBuilder from "../pages/instructor/CourseBuilder";
 import Dashboard from "../pages/instructor/Dashboard";
+
 import LearnerDashboard from "../pages/learner/Dashboard";
 
-
+import Curriculum, {
+  CurriculumOverview,
+  CurriculumLessonEditor,
+} from "../pages/instructor/Curriculum";
 
 function AppRoutes() {
-  const isAuthenticate = "learner";
+  const dispatch = useDispatch();
+  const { user, token } = useSelector((state) => state.auth);
 
-  console.log("set is", isAuthenticate);
+  const [authInitialized, setAuthInitialized] = useState(false);
+
+  // Restore authentication on page refresh
+  useEffect(() => {
+    try {
+      const storedUser = JSON.parse(localStorage.getItem("user"));
+      const storedToken = getToken();
+
+      dispatch(
+        restoreAuth({
+          user: storedUser && storedToken ? storedUser : null,
+          token: storedUser && storedToken ? storedToken : null,
+        })
+      );
+    } catch (error) {
+      localStorage.removeItem("user");
+      removeToken();
+
+      dispatch(
+        restoreAuth({
+          user: null,
+          token: null,
+        })
+      );
+    } finally {
+      setAuthInitialized(true);
+    }
+  }, [dispatch]);
+
+  const isAuthenticated = Boolean(user && token);
+  const role = user?.role;
 
   const routes = useRoutes([
-    // Authentication Routes
+    // Authentication routes
     {
       path: "/",
-      element: <AuthLayout />,
+      element: isAuthenticated ? (
+        <Navigate to={`/${role}/dashboard`} replace />
+      ) : (
+        <AuthLayout />
+      ),
       children: [
         {
           index: true,
@@ -35,56 +80,56 @@ function AppRoutes() {
       ],
     },
 
-    // Learner Routes
+    // Learner routes
     {
-  path: "/learner",
-  element:
-    isAuthenticate === "learner" ? (
-      <MainLayout role="learner" />
-    ) : (
-      <Navigate to="/" replace />
-    ),
-  children: [
-    {
-      path: "dashboard",
-      element:<LearnerDashboard/>,
+      path: "/learner",
+      element:
+        isAuthenticated && role === "learner" ? (
+          <MainLayout role="learner" />
+        ) : (
+          <Navigate to="/" replace />
+        ),
+      children: [
+        {
+          path: "dashboard",
+          element: <LearnerDashboard />,
+        },
+        {
+          path: "explore-courses",
+          element: <h1>Coming Soon ....</h1>,
+        },
+        {
+          path: "my-learning",
+          element: <h1>Coming Soon .....</h1>,
+        },
+        {
+          path: "assignments",
+          element: <h1>Coming Soon ....</h1>,
+        },
+        {
+          path: "schedule",
+          element: <h1>Coming Soon ....</h1>,
+        },
+        {
+          path: "messages",
+          element: <h1>Coming Soon ....</h1>,
+        },
+        {
+          path: "certificates",
+          element: <h1>Coming Soon ....</h1>,
+        },
+        {
+          path: "settings",
+          element: <h1>Coming Soon ....</h1>,
+        },
+      ],
     },
-    {
-      path: "explore-courses",
-      element: <h1>Coming Soon ....</h1>,
-    },
-    {
-      path: "my-learning",
-      element: <h1>Coming Soon .....</h1>,
-    },
-    {
-      path: "assignments",
-      element: <h1>Coming Soon ....</h1>,
-    },
-    {
-      path: "schedule",
-      element: <h1>Coming Soon ....</h1>,
-    },
-    {
-      path: "messages",
-      element: <h1>Coming Soon ....</h1>,
-    },
-    {
-      path: "certificates",
-      element: <h1>Coming Soon ....</h1>,
-    },
-    {
-      path: "settings",
-      element: <h1>Coming Soon ....</h1>,
-    },
-  ],
-},
 
-    // Instructor Routes
+    // Instructor routes
     {
       path: "/instructor",
       element:
-        isAuthenticate === "instructor" ? (
+        isAuthenticated && role === "instructor" ? (
           <MainLayout role="instructor" />
         ) : (
           <Navigate to="/" replace />
@@ -92,7 +137,7 @@ function AppRoutes() {
       children: [
         {
           path: "dashboard",
-          element: <Dashboard/>,
+          element: <Dashboard />,
         },
         {
           path: "my-courses",
@@ -102,14 +147,28 @@ function AppRoutes() {
           path: "course-builder",
           element: <CourseBuilder />,
         },
+        {
+          path: "curriculum",
+          element: <Curriculum />,
+          children: [
+            {
+              index: true,
+              element: <CurriculumOverview />,
+            },
+            {
+              path: "lesson-editor",
+              element: <CurriculumLessonEditor />,
+            },
+          ],
+        },
       ],
     },
 
-    // Admin Routes
+    // Admin routes
     {
       path: "/admin",
       element:
-        isAuthenticate === "admin" ? (
+        isAuthenticated && role === "admin" ? (
           <MainLayout role="admin" />
         ) : (
           <Navigate to="/" replace />
@@ -121,8 +180,13 @@ function AppRoutes() {
         },
       ],
     },
-    
   ]);
-return routes;
+
+  if (!authInitialized) {
+    return null;
+  }
+
+  return routes;
 }
+
 export default AppRoutes;

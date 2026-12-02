@@ -1,26 +1,26 @@
 
-import { Outlet } from "react-router-dom";
-import Sidebar from "../components/Sidebar";
-import Navbar from "../components/Navbar";
+import { Outlet, useNavigate } from "react-router-dom";
+import Sidebar from "../components/common/Sidebar";
+import Navbar from "../components/common/Navbar";
 import { getNavigation } from "../helper/Navigation";
+import { useSelector, useDispatch } from "react-redux";
+import { logoutUser } from "../store/slice/authSlice";
 
 function MainLayout({ role }) {
-  const users = {
-    admin: {
-      name: "Admin",
-      email: "admin@gmail.com",
-      role: "admin",
-    },
-    instructor: {
-      name: "John Instructor",
-      email: "instructor@gmail.com",
-      role: "instructor",
-    },
-    learner: {
-      name: "Alex Morgan",
-      email: "alex@gmail.com",
-      role: "learner",
-    },
+  const { user } = useSelector((state) => state.auth);
+
+  const navigation = getNavigation(role);
+
+  const dispatch = useDispatch();
+  const navigate = useNavigate();
+
+  const handleLogout = async () => {
+    try {
+      await dispatch(logoutUser()).unwrap();
+      navigate("/", { replace: true });
+    } catch (error) {
+      console.error("Logout failed:", error);
+    }
   };
 
   const navbarContent = {
@@ -33,13 +33,10 @@ function MainLayout({ role }) {
       subtitle: "Here's your teaching activity at a glance.",
     },
     learner: {
-      title: "Welcome back, Alex!",
+      title: "Welcome back!",
       subtitle: "Continue your learning journey and achieve your goals.",
     },
   };
-
-  const user = users[role] || users.learner;
-  const navigation = getNavigation(role);
 
   return (
     <div className="flex min-h-screen w-full bg-[#f5f5f5]">
@@ -50,9 +47,10 @@ function MainLayout({ role }) {
           user={user}
           title={navbarContent[role]?.title}
           subtitle={navbarContent[role]?.subtitle}
+          onLogout={handleLogout}
         />
 
-       <main className="mt-4 w-full min-w-0">
+        <main className="mt-4 w-full min-w-0">
           <Outlet />
         </main>
       </div>

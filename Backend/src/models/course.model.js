@@ -1,6 +1,5 @@
 import mongoose from "mongoose";
 
-// Main Course Schema
 const courseSchema = new mongoose.Schema(
   {
     title: {
@@ -18,6 +17,10 @@ const courseSchema = new mongoose.Schema(
     thumbnail: {
       type: String,
       default: "",
+<<<<<<< HEAD
+=======
+      trim: true,
+>>>>>>> 53371ef03052a04a9f8d3d9b5df16cecbd8802dd
     },
 
     category: {
@@ -49,17 +52,22 @@ const courseSchema = new mongoose.Schema(
       enum: ["Draft", "Published"],
       default: "Draft",
     },
+<<<<<<< HEAD
     rating: {
       type: Number,
       min: 0,
       max: 5,
       default: null,
     },
+=======
+
+>>>>>>> 53371ef03052a04a9f8d3d9b5df16cecbd8802dd
     instructor: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "User",
       required: true,
     },
+<<<<<<< HEAD
 
     lessons: [
       {
@@ -67,6 +75,8 @@ const courseSchema = new mongoose.Schema(
         ref: "Lesson",
       },
     ],
+=======
+>>>>>>> 53371ef03052a04a9f8d3d9b5df16cecbd8802dd
   },
   { timestamps: true },
 );

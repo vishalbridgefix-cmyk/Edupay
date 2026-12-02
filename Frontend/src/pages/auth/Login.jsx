@@ -1,10 +1,15 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-
+import { useDispatch } from "react-redux";
+import { loginUser } from "../../store/slice/authSlice";
 import FormInput from "../../components/auth/FormInput";
 
 export default function Login() {
   const navigate = useNavigate();
+  const dispatch = useDispatch();
+
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
 
   const [formData, setFormData] = useState({
     email: "",
@@ -19,7 +24,9 @@ export default function Login() {
 
     if (!formData.email.trim()) {
       newErrors.email = "Email address is required.";
-    } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email)) {
+    } else if (
+      !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email.trim())
+    ) {
       newErrors.email = "Please enter a valid email address.";
     }
 
@@ -34,19 +41,30 @@ export default function Login() {
     return Object.keys(newErrors).length === 0;
   };
 
-  function handleSubmit(event) {
+  async function handleSubmit(event) {
     event.preventDefault();
 
-    if (!validateForm()) {
-      return;
-    }
+    if (!validateForm()) return;
+
+    setLoading(true);
+    setError("");
 
     const loginData = {
-      email: formData?.email,
-      password: formData?.password,
+      email: formData.email.trim(),
+      password: formData.password,
     };
 
-    console.log("Login Data:", loginData);
+    try {
+      await dispatch(loginUser(loginData, navigate));
+    } catch (error) {
+      setError(
+        error.response?.data?.message ||
+          error.message ||
+          "Login failed. Please try again."
+      );
+    } finally {
+      setLoading(false);
+    }
   }
 
   const handleChange = (e) => {
@@ -61,22 +79,24 @@ export default function Login() {
       ...prevErrors,
       [name]: "",
     }));
+
+    setError("");
   };
 
   return (
-    <main className="h-screen w-full overflow-hidden bg-[#f7f7fb]">
+    <main className="min-h-screen w-full bg-[#f7f7fb]">
       <div className="mx-auto flex h-full w-full max-w-[1600px] justify-center bg-white">
-        <section className="flex w-full items-center justify-center px-4 py-4 sm:px-8 sm:py-6 lg:px-12 lg:py-4">
+        <section className="flex min-h-screen w-full items-center justify-center px-4 py-6 sm:px-8 sm:py-8 lg:px-12 lg:py-6">
           <div className="w-full max-w-xl">
             <h2 className="text-2xl font-bold text-[#19182f] sm:text-3xl">
               Welcome to EduPay
             </h2>
 
-            <p className="mt-2 text-sm text-gray-500">
+            <p className="mt-1.5 text-sm text-gray-500">
               Sign in or create your account to continue.
             </p>
 
-            <div className="mt-8 rounded-2xl border border-gray-200 bg-white p-5 shadow-sm sm:mt-10 sm:p-8">
+            <div className="mt-5 rounded-2xl border border-gray-200 bg-white p-5 shadow-sm sm:mt-6 sm:p-7">
               <div>
                 <h3 className="text-xl font-bold text-[#19182f]">
                   Good to see you again
@@ -90,7 +110,7 @@ export default function Login() {
               <form
                 onSubmit={handleSubmit}
                 noValidate
-                className="mt-7 space-y-5"
+                className="mt-7 space-y-4"
               >
                 <FormInput
                   label="Email address"
@@ -139,11 +159,16 @@ export default function Login() {
                   </button>
                 </div>
 
+                {error && (
+                  <p className="text-sm text-red-600">{error}</p>
+                )}
+
                 <button
                   type="submit"
-                  className="w-full rounded-xl bg-violet-600 px-5 py-4 text-sm font-bold text-white transition hover:bg-violet-700 focus:outline-none focus:ring-4 focus:ring-violet-200"
+                  disabled={loading}
+                  className="w-full rounded-xl bg-violet-600 px-5 py-4 text-sm font-bold text-white transition hover:bg-violet-700 focus:outline-none focus:ring-4 focus:ring-violet-200 disabled:cursor-not-allowed disabled:opacity-60"
                 >
-                  Sign in →
+                  {loading ? "Signing in..." : "Sign in →"}
                 </button>
               </form>
 

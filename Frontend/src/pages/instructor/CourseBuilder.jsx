@@ -1,7 +1,11 @@
+
 import { useState, useEffect, useRef } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { ImagePlus, Check, Eye, CircleAlert } from "lucide-react";
 import { useDispatch, useSelector } from "react-redux";
+import { toast } from "react-toastify";
+
+import api from "../../service/api";
 
 import {
   createCourse,
@@ -26,9 +30,8 @@ import {
   COURSE_STATUS,
   COURSE_MESSAGES,
   COURSE_STEPS,
+  COURSE_LEVELS,
 } from "../../enums/courseEnums";
-
-const COURSE_LEVELS = ["Beginner", "Intermediate", "Advanced"];
 
 const cloneData = (data) => JSON.parse(JSON.stringify(data));
 
@@ -39,33 +42,21 @@ function CourseBuilder() {
 
   const { courseDetails } = useSelector((state) => state.instructor);
 
-  const [message, setMessage] = useState("");
-  const [messageType, setMessageType] = useState("success");
+  const [loading, setLoading] = useState(false);
+  const [thumbnailLoading, setThumbnailLoading] = useState(false);
+
+  const [step, setStep] = useState(COURSE_STEPS.DETAILS);
+
+  useEffect(() => {
+    if (location.state?.showPreview) {
+      setStep(COURSE_STEPS.PREVIEW);
+    }
+  }, [location.state?.showPreview]);
+
   const hasEditedCourse = useRef(false);
-
-  const showMessage = (text, type = "success") => {
-    setMessage(text);
-    setMessageType(type);
-
-    setTimeout(() => {
-      setMessage("");
-    }, 3000);
-  };
 
   const selectedCourse = location.state?.selectedCourse;
   const isEditing = Boolean(selectedCourse?._id || selectedCourse?.id);
-
-  useEffect(() => {
-    const courseId = selectedCourse?._id || selectedCourse?.id;
-
-    if (courseId) {
-      dispatch(fetchCourseById(courseId));
-    }
-  }, [dispatch, selectedCourse?._id, selectedCourse?.id]);
-
-  const [step, setStep] = useState(
-    location.state?.showPreview ? COURSE_STEPS.PREVIEW : COURSE_STEPS.DETAILS,
-  );
 
   const [course, setCourse] = useState(() =>
     selectedCourse
@@ -85,6 +76,26 @@ function CourseBuilder() {
           thumbnail: "",
         },
   );
+
+  useEffect(() => {
+    const courseId = selectedCourse?._id || selectedCourse?.id;
+
+    if (!courseId) return;
+
+    const loadCourse = async () => {
+      try {
+        await dispatch(fetchCourseById(courseId));
+      } catch (error) {
+        toast.error(
+          error.response?.data?.message ||
+            error.message ||
+            COURSE_MESSAGES.COURSE_FETCH_FAILED,
+        );
+      }
+    };
+
+    loadCourse();
+  }, [dispatch, selectedCourse?._id, selectedCourse?.id]);
 
   useEffect(() => {
     if (
@@ -163,48 +174,88 @@ function CourseBuilder() {
     const { name, value } = e.target;
 
     hasEditedCourse.current = true;
+
     setCourse((prev) => ({
       ...prev,
       [name]: value,
     }));
   };
 
-  const handleThumbnail = (e) => {
+  // Upload Course Thumbnail to Cloudinary
+  const handleThumbnail = async (e) => {
     const file = e.target.files?.[0];
 
-    if (file) {
+    if (!file) return;
+
+    if (!file.type.startsWith("image/")) {
+      toast.error("Please select a valid image.");
+      e.target.value = "";
+      return;
+    }
+
+    if (file.size > 5 * 1024 * 1024) {
+      toast.error("Image size must be less than 5 MB.");
+      e.target.value = "";
+      return;
+    }
+
+    const formData = new FormData();
+    formData.append("thumbnail", file);
+
+    setThumbnailLoading(true);
+
+    try {
+      const response = await api.post(
+        "/upload/course-thumbnail",
+        formData,
+      );
+
+      const thumbnailUrl = response.data.data.thumbnail;
+
       hasEditedCourse.current = true;
+
       setCourse((prev) => ({
         ...prev,
-        thumbnail: URL.createObjectURL(file),
+        thumbnail: thumbnailUrl,
       }));
+
+      toast.success("Course thumbnail uploaded successfully.");
+    } catch (error) {
+      toast.error(
+        error.response?.data?.message || "Course thumbnail upload failed.",
+      );
+    } finally {
+      setThumbnailLoading(false);
+      e.target.value = "";
     }
   };
 
   const handleSave = async (status) => {
-    if (!course.title.trim()) {
-      showMessage(COURSE_MESSAGES.TITLE_REQUIRED, "error");
+    if (thumbnailLoading) {
+      toast.info("Please wait for thumbnail upload to complete.");
+      return;
+    }
+
+    if (!course.title?.trim()) {
+      toast.error(COURSE_MESSAGES.TITLE_REQUIRED);
       setStep(COURSE_STEPS.DETAILS);
       return;
     }
 
     if (!course.description?.trim() || course.description.trim().length < 10) {
-      showMessage(
-        "Course description must be at least 10 characters.",
-        "error",
-      );
+      toast.error(COURSE_MESSAGES.DESCRIPTION_REQUIRED);
       setStep(COURSE_STEPS.DETAILS);
       return;
     }
 
-    if (!course.category.trim()) {
-      showMessage("Please enter a course category.", "error");
+    if (!course.category?.trim()) {
+      toast.error(COURSE_MESSAGES.CATEGORY_REQUIRED);
       setStep(COURSE_STEPS.DETAILS);
       return;
     }
 
     if (!COURSE_LEVELS.includes(course.level)) {
-      showMessage("Please select a valid course level.", "error");
+      toast.error(COURSE_MESSAGES.INVALID_LEVEL);
       setStep(COURSE_STEPS.DETAILS);
       return;
     }
@@ -212,7 +263,7 @@ function CourseBuilder() {
     const duration = Number(course.duration);
 
     if (!course.duration || !Number.isFinite(duration) || duration < 1) {
-      showMessage("Please enter a duration of at least 1 hour.", "error");
+      toast.error(COURSE_MESSAGES.INVALID_DURATION);
       setStep(COURSE_STEPS.DETAILS);
       return;
     }
@@ -227,12 +278,13 @@ function CourseBuilder() {
       price: Number(course.price || 0),
     };
 
+    setLoading(true);
+
     try {
       let savedCourse;
 
       if (isEditing) {
         const courseId = selectedCourse._id || selectedCourse.id;
-
         savedCourse = await dispatch(updateCourseAPI(courseId, courseData));
       } else {
         savedCourse = await dispatch(createCourse(courseData));
@@ -245,7 +297,7 @@ function CourseBuilder() {
         savedCourse?.data?._id;
 
       if (!courseId) {
-        throw new Error("Course saved, but course ID was not returned.");
+        throw new Error(COURSE_MESSAGES.COURSE_ID_MISSING);
       }
 
       if (
@@ -261,35 +313,31 @@ function CourseBuilder() {
         await dispatch(draftCourse(courseId));
       }
 
-      // Refresh instructor courses after saving or updating
       await dispatch(fetchMyCourses());
 
       const successMessage =
         status === COURSE_STATUS.PUBLISHED
-          ? "Course published successfully."
+          ? COURSE_MESSAGES.COURSE_PUBLISHED
           : isEditing
             ? COURSE_MESSAGES.COURSE_UPDATED
             : COURSE_MESSAGES.DRAFT_SAVED;
 
-      navigate("/instructor/my-courses", {
-        state: {
-          message: successMessage,
-          messageType: "success",
-        },
-      });
+      toast.success(successMessage);
+      navigate("/instructor/my-courses");
     } catch (error) {
-      showMessage(
+      toast.error(
         error.response?.data?.message ||
           error.message ||
-          "Failed to save course.",
-        "error",
+          COURSE_MESSAGES.COURSE_SAVE_FAILED,
       );
+    } finally {
+      setLoading(false);
     }
   };
 
   const openCurriculum = () => {
-    if (!course.title.trim()) {
-      showMessage(COURSE_MESSAGES.TITLE_REQUIRED_FOR_CURRICULUM, "error");
+    if (!course.title?.trim()) {
+      toast.error(COURSE_MESSAGES.TITLE_REQUIRED_FOR_CURRICULUM);
       return;
     }
 
@@ -308,18 +356,6 @@ function CourseBuilder() {
 
   return (
     <div className="space-y-6">
-      {message && (
-        <div
-          className={`rounded-lg border px-4 py-3 text-sm ${
-            messageType === "error"
-              ? "border-red-200 bg-red-50 text-red-600"
-              : "border-green-200 bg-green-50 text-green-600"
-          }`}
-        >
-          {message}
-        </div>
-      )}
-
       <div>
         <h1 className="text-2xl font-bold text-gray-900">
           {step === COURSE_STEPS.DETAILS
@@ -448,9 +484,10 @@ function CourseBuilder() {
             <div className="flex justify-between gap-3 mt-7 pt-5 border-t border-gray-100">
               <button
                 onClick={() => handleSave(COURSE_STATUS.DRAFT)}
-                className="border border-gray-200 rounded-lg px-6 py-3 text-xs font-semibold"
+                disabled={loading || thumbnailLoading}
+                className="border border-gray-200 rounded-lg px-6 py-3 text-xs font-semibold disabled:opacity-50"
               >
-                Save draft
+                {loading ? "Saving..." : "Save draft"}
               </button>
 
               <button
@@ -484,13 +521,21 @@ function CourseBuilder() {
                 Recommended: 16:9 image
               </p>
 
-              <label className="inline-flex items-center gap-2 border border-gray-200 rounded-lg px-4 py-2.5 mt-4 text-xs text-violet-600 cursor-pointer">
+              <label
+                className={`inline-flex items-center gap-2 border border-gray-200 rounded-lg px-4 py-2.5 mt-4 text-xs text-violet-600 ${
+                  thumbnailLoading
+                    ? "opacity-50 cursor-not-allowed"
+                    : "cursor-pointer"
+                }`}
+              >
                 <ImagePlus size={14} />
-                Upload image
+                {thumbnailLoading ? "Uploading..." : "Upload image"}
+
                 <input
                   type="file"
                   accept="image/*"
                   onChange={handleThumbnail}
+                  disabled={thumbnailLoading}
                   className="hidden"
                 />
               </label>
@@ -535,7 +580,7 @@ function CourseBuilder() {
               </p>
 
               <button
-                onClick={() => showMessage(COURSE_MESSAGES.LEARNER_PREVIEW)}
+                onClick={() => toast.info(COURSE_MESSAGES.LEARNER_PREVIEW)}
                 className="flex items-center gap-2 bg-white text-violet-600 rounded-full px-4 py-2 text-xs mt-5"
               >
                 <Eye size={14} />
@@ -640,6 +685,7 @@ function CourseBuilder() {
               setEnrollment={setEnrollment}
               onPublish={() => handleSave(COURSE_STATUS.PUBLISHED)}
               isEditing={isEditing}
+              loading={loading || thumbnailLoading}
             />
           </div>
         </div>
@@ -655,6 +701,7 @@ function PublishingOptions({
   setEnrollment,
   onPublish,
   isEditing,
+  loading,
 }) {
   return (
     <div className="bg-white border border-gray-100 rounded-xl p-5">
@@ -700,9 +747,10 @@ function PublishingOptions({
 
       <button
         onClick={onPublish}
-        className="w-full bg-violet-600 text-white rounded-lg py-3 mt-7 text-xs font-semibold"
+        disabled={loading}
+        className="w-full bg-violet-600 text-white rounded-lg py-3 mt-7 text-xs font-semibold disabled:opacity-50"
       >
-        {isEditing ? "Update course" : "Publish course"}
+        {loading ? "Saving..." : isEditing ? "Update course" : "Publish course"}
       </button>
 
       <p className="text-[10px] text-gray-400 mt-4">
@@ -713,3 +761,4 @@ function PublishingOptions({
 }
 
 export default CourseBuilder;
+

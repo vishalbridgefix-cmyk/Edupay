@@ -1,4 +1,3 @@
-
 import axios from "axios";
 import { STATUS_CODES } from "../enums/statusCode";
 import { getToken, removeToken } from "../helper/storage";
@@ -6,7 +5,6 @@ import { getToken, removeToken } from "../helper/storage";
 const api = axios.create({
   baseURL: import.meta.env.VITE_API_BASE_URL,
   withCredentials: true,
-  
 });
 
 api.interceptors.request.use(

@@ -1,16 +1,21 @@
-import { Outlet , useNavigate } from "react-router-dom";
+import { useState } from "react";
+import { Outlet, useNavigate } from "react-router-dom";
+import { useSelector, useDispatch } from "react-redux";
+
 import Sidebar from "../components/common/Sidebar";
 import Navbar from "../components/common/Navbar";
 import { getNavigation } from "../helper/Navigation";
-import { useSelector, useDispatch } from "react-redux";
 import { logoutUser } from "../store/slice/authSlice";
+
 function MainLayout({ role }) {
   const { user } = useSelector((state) => state.auth);
 
-  const navigation = getNavigation(role);
-
   const dispatch = useDispatch();
   const navigate = useNavigate();
+
+  const [isSidebarOpen, setIsSidebarOpen] = useState(false);
+
+  const navigation = getNavigation(role);
 
   const handleLogout = async () => {
     try {
@@ -27,16 +32,36 @@ function MainLayout({ role }) {
       subtitle: "Monitor platform health, growth and activity.",
     },
     instructor: {
-      title: "Welcome back, Instructor ",
+      title: "Welcome back, Instructor",
       subtitle: "Here's your teaching activity at a glance.",
+    },
+    learner: {
+      title: "Welcome back, Learner",
+      subtitle: "Continue learning and explore your courses.",
     },
   };
 
   return (
-    <div className="flex min-h-screen w-full bg-[#f5f5f5]">
-      <Sidebar navigation={navigation} user={user} />
+    <div className="min-h-screen w-full bg-[#f5f5f5]">
+      <Sidebar
+        navigation={navigation}
+        user={user}
+        isOpen={isSidebarOpen}
+        onClose={() => setIsSidebarOpen(false)}
+      />
 
-      <div className="ml-16 sm:ml-56 lg:ml-65 flex-1 min-w-0 p-3 sm:p-5">
+      <div className="ml-0 sm:ml-56 lg:ml-65 min-w-0 p-3 sm:p-5">
+        {/* Mobile hamburger button */}
+        <button
+          type="button"
+          onClick={() => setIsSidebarOpen(true)}
+          aria-label="Open sidebar"
+          aria-expanded={isSidebarOpen}
+          className="sm:hidden mb-3 flex items-center justify-center w-10 h-10 rounded-lg bg-white text-gray-700 shadow-sm"
+        >
+          <span className="text-2xl leading-none">☰</span>
+        </button>
+
         <Navbar
           user={user}
           title={navbarContent[role]?.title}

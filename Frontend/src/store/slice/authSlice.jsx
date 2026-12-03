@@ -43,7 +43,7 @@ export const registerUser = (registerData) => async () => {
 export const uploadProfileImage = (image) => async () => {
   const formData = new FormData();
   formData.append("image", image);
-
+ const response = await api.post(API_URL.Auth.uploadImg, formData);
   
   if (response?.status === STATUS_CODES.OK) {
     return response.data.data.imageUrl;
@@ -72,4 +72,4 @@ export const logoutUser = () => async (dispatch) => {
 
 export default authSlice.reducer;
 
-  const response = await api.post(API_URL.Auth.uploadImg, formData);
+ 

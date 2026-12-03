@@ -1,16 +1,15 @@
 import { createSlice } from "@reduxjs/toolkit";
 import api from "../../service/api";
-import { setToken, removeToken } from "../../helper/storage";
+import secureLocalStorage from "react-secure-storage";
 import { STATUS_CODES } from "../../enums/statusCode";
-
-const initialState = {
-  user: null,
-  token: null,
-};
+import { API_URL } from "../../service/apiConstant";
 
 const authSlice = createSlice({
   name: "auth",
-  initialState,
+  initialState: {
+    user: null,
+    token: null,
+  },
 
   reducers: {
     authSuccess: (state, action) => {
@@ -34,7 +33,7 @@ export const { authSuccess, restoreAuth, clearAuth } = authSlice.actions;
 
 // Register
 export const registerUser = (registerData) => async () => {
-  const response = await api.post("/auth/register", registerData);
+  const response = await api.post(API_URL.Auth.register, registerData);
   if (response?.status === STATUS_CODES.CREATED) {
     return response.data;
   }
@@ -45,8 +44,7 @@ export const uploadProfileImage = (image) => async () => {
   const formData = new FormData();
   formData.append("image", image);
 
-  const response = await api.post("/upload/image", formData);
-
+  
   if (response?.status === STATUS_CODES.OK) {
     return response.data.data.imageUrl;
   }
@@ -54,10 +52,10 @@ export const uploadProfileImage = (image) => async () => {
 
 // Login
 export const loginUser = (data, navigate) => async (dispatch) => {
-  const response = await api.post("/auth/login", data);
+  const response = await api.post(API_URL.Auth.login, data);
   if (response?.status === STATUS_CODES.OK) {
     const { token, user } = response.data;
-    setToken(token);
+    secureLocalStorage.setItem("token", token);
     localStorage.setItem("user", JSON.stringify(user));
     dispatch(authSuccess({ user, token }));
     navigate("/");
@@ -66,10 +64,12 @@ export const loginUser = (data, navigate) => async (dispatch) => {
 
 // Logout
 export const logoutUser = () => async (dispatch) => {
-  await api.post("/auth/logout");
-  removeToken();
+  await api.post(API_URL.Auth.logout);
+  secureLocalStorage.removeItem("token");
   localStorage.removeItem("user");
   dispatch(clearAuth());
 };
 
 export default authSlice.reducer;
+
+  const response = await api.post(API_URL.Auth.uploadImg, formData);

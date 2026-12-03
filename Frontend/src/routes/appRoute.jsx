@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { useRoutes, Navigate } from "react-router-dom";
 
-import { getToken, removeToken } from "../helper/storage";
+import secureLocalStorage from "react-secure-storage";
 import { restoreAuth } from "../store/slice/authSlice";
 
 import MainLayout from "../layout/mainLayout";
@@ -24,16 +24,14 @@ function AppRoutes() {
   useEffect(() => {
   try {
     const user = JSON.parse(localStorage.getItem("user"));
-    const token = getToken();
-
+    const token = secureLocalStorage.getItem("token");
     dispatch(restoreAuth({
       user: user && token ? user : null,
       token: user && token ? token : null,
     }));
   } catch (error) {
     localStorage.removeItem("user");
-    removeToken();
-
+    secureLocalStorage.removeItem("token");
     dispatch(restoreAuth({
       user: null,
       token: null,

@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { useDispatch } from "react-redux";
 import FormInput from "../../components/auth/FormInput";
 import { UserPlus } from "lucide-react";
+import { toast } from "react-toastify";
 import {
   registerUser,
   uploadProfileImage,
@@ -15,9 +16,6 @@ const Register = () => {
   const dispatch = useDispatch();
 
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState("");
-  const [success, setSuccess] = useState(false);
-
   const [role, setRole] = useState("Learner");
   const [showPassword, setShowPassword] = useState(false);
 
@@ -98,9 +96,6 @@ const Register = () => {
       ...(name === "password" ? { confirmPassword: "" } : {}),
       ...(name === "confirmPassword" ? { confirmPassword: "" } : {}),
     }));
-
-    setError("");
-    setSuccess(false);
   };
 
   function handleImageChange(event) {
@@ -145,10 +140,7 @@ const Register = () => {
 
   async function handleUploadImage() {
     if (!profileImageRef.current) {
-      setErrors((prevErrors) => ({
-        ...prevErrors,
-        profileImage: "Please select an image first.",
-      }));
+      toast.error("Please select an image first.");
       return;
     }
 
@@ -169,12 +161,13 @@ const Register = () => {
       }
 
       setUploadedImageUrl(imageUrl);
+      toast.success("Profile image uploaded successfully.");
     } catch (error) {
-      setErrors((prevErrors) => ({
-        ...prevErrors,
-        profileImage:
-          error.response?.data?.message || error.message || "Image upload failed.",
-      }));
+      toast.error(
+        error.response?.data?.message ||
+          error.message ||
+          "Image upload failed."
+      );
     } finally {
       setUploading(false);
     }
@@ -186,16 +179,11 @@ const Register = () => {
     if (!validateForm()) return;
 
     if (profileImageRef.current && !uploadedImageUrl) {
-      setErrors((prevErrors) => ({
-        ...prevErrors,
-        profileImage: "Please upload your selected image first.",
-      }));
+      toast.error("Please upload your selected image first.");
       return;
     }
 
     setLoading(true);
-    setError("");
-    setSuccess(false);
 
     try {
       const registerData = {
@@ -209,9 +197,10 @@ const Register = () => {
 
       await dispatch(registerUser(registerData));
 
-      setSuccess(true);
+      toast.success("Account created successfully. Please sign in.");
+      navigate("/");
     } catch (error) {
-      setError(
+      toast.error(
         error.response?.data?.message ||
           error.message ||
           "Registration failed. Please try again."
@@ -268,7 +257,6 @@ const Register = () => {
                             ...prevErrors,
                             role: "",
                           }));
-                          setError("");
                         }}
                         className={`rounded-xl border px-2 py-3 text-xs font-semibold transition sm:px-4 sm:text-sm ${
                           role === item
@@ -383,12 +371,6 @@ const Register = () => {
                         {uploading ? "Uploading..." : "Upload Image"}
                       </button>
 
-                      {uploadedImageUrl && (
-                        <p className="mt-2 text-xs font-medium text-green-600">
-                          Image uploaded successfully.
-                        </p>
-                      )}
-
                       {errors.profileImage && (
                         <p className="mt-1 text-xs font-medium text-red-500">
                           {errors.profileImage}
@@ -436,16 +418,6 @@ const Register = () => {
                     />
                   </div>
                 </div>
-
-                {error && (
-                  <p className="text-sm text-red-600">{error}</p>
-                )}
-
-                {success && (
-                  <p className="text-sm text-green-600">
-                    Account created successfully. Please sign in.
-                  </p>
-                )}
 
                 <button
                   type="submit"

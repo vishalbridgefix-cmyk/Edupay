@@ -12,7 +12,7 @@ import {
   instructorMiddleware,
 } from "../middleware/authMiddleware.js";
 
-const router = express.Router();
+const ssrouter = express.Router();
 
 // Create Course
 router.post(
@@ -22,7 +22,6 @@ router.post(
   validateCourse,
   courseController.createCourse,
 );
-
 // Get All Published Courses (Public API)
 router.get("/", courseController.getAllCourses);
 

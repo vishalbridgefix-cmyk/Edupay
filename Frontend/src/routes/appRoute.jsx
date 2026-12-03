@@ -15,8 +15,6 @@ import MyCourses from "../pages/instructor/MyCourses";
 import CourseBuilder from "../pages/instructor/CourseBuilder";
 import Dashboard from "../pages/instructor/Dashboard";
 
-
-
 import Curriculum, {
   CurriculumOverview,
   CurriculumLessonEditor,

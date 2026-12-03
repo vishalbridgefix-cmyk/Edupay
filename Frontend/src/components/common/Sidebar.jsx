@@ -17,7 +17,6 @@ function Sidebar({ navigation, user, isOpen = false, onClose = () => {} }) {
 
   return (
     <>
-      {/* Mobile overlay */}
       {isOpen && (
         <button
           type="button"
@@ -36,7 +35,6 @@ function Sidebar({ navigation, user, isOpen = false, onClose = () => {} }) {
       >
         <div className="h-full bg-white rounded-xl sm:rounded-2xl flex flex-col px-3 sm:px-5">
 
-          {/* Logo */}
           <div className="flex items-center justify-between gap-2 py-6 sm:py-7 border-b border-gray-100">
             <h1 className="text-2xl font-bold">
               <span className="text-violet-600">edu</span>
@@ -47,7 +45,6 @@ function Sidebar({ navigation, user, isOpen = false, onClose = () => {} }) {
               {roleLabel}
             </span>
 
-            {/* Mobile close button */}
             <button
               type="button"
               onClick={onClose}
@@ -58,14 +55,12 @@ function Sidebar({ navigation, user, isOpen = false, onClose = () => {} }) {
             </button>
           </div>
 
-          {/* Section label */}
           <div className="pt-8 pb-3">
             <p className="text-[10px] font-semibold tracking-wider text-gray-400">
               {navigation?.sectionLabel}
             </p>
           </div>
 
-          {/* Navigation */}
           <nav className="flex-1 space-y-1">
             {navigation?.menu?.map((item) => {
               const Icon = item.icon;
@@ -91,7 +86,6 @@ function Sidebar({ navigation, user, isOpen = false, onClose = () => {} }) {
             })}
           </nav>
 
-          {/* User profile */}
           <div className="border-t border-gray-100 py-5">
             <div className="flex items-center gap-3">
               <div className="w-10 h-10 shrink-0 rounded-full bg-[#e9e2ff] text-violet-600 flex items-center justify-center text-xs font-semibold">

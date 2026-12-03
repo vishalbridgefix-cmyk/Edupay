@@ -51,7 +51,7 @@ function MainLayout({ role }) {
       />
 
       <div className="ml-0 sm:ml-56 lg:ml-65 min-w-0 p-3 sm:p-5">
-        {/* Mobile hamburger button */}
+      
         <button
           type="button"
           onClick={() => setIsSidebarOpen(true)}

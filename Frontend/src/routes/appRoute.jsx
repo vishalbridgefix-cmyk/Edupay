@@ -17,6 +17,8 @@ import CourseBuilder from "../pages/instructor/CourseBuilder";
 import Dashboard from "../pages/instructor/Dashboard";
 
 import LearnerDashboard from "../pages/learner/Dashboard/index.jsx";
+import ExploreCourses from "../pages/learner/Explore courses/ExploreCourses.jsx";
+import CourseDetail from "../pages/learner/Course Detail/CourseDetail.jsx";
 
 import Curriculum, {
   CurriculumOverview,
@@ -97,7 +99,11 @@ function AppRoutes() {
         },
         {
           path: "explore-courses",
-          element: <h1>Coming Soon ....</h1>,
+          element: <ExploreCourses />,
+        },
+        {
+          path: "courses/:courseId",
+          element: <CourseDetail />,
         },
         {
           path: "my-learning",
@@ -122,34 +128,6 @@ function AppRoutes() {
         {
           path: "settings",
           element: <h1>Coming Soon ....</h1>,
-        },
-        {
-          path: "explore-courses",
-          element: <h1>Coming Soon...</h1>,
-        },
-        {
-          path: "my-learning",
-          element: <h1>Coming Soon...</h1>,
-        },
-        {
-          path: "assignments",
-          element: <h1>Coming Soon...</h1>,
-        },
-        {
-          path: "schedule",
-          element: <h1>Coming Soon...</h1>,
-        },
-        {
-          path: "messages",
-          element: <h1>Coming Soon...</h1>,
-        },
-        {
-          path: "certificates",
-          element: <h1>Coming Soon...</h1>,
-        },
-        {
-          path: "settings",
-          element: <h1>Coming Soon...</h1>,
         },
       ],
     },

@@ -16,7 +16,7 @@ import MyCourses from "../pages/instructor/MyCourses";
 import CourseBuilder from "../pages/instructor/CourseBuilder";
 import Dashboard from "../pages/instructor/Dashboard";
 
-import LearnerDashboard from "../pages/learner/Dashboard";
+import LearnerDashboard from "../pages/learner/Dashboard/index.jsx";
 
 import Curriculum, {
   CurriculumOverview,
@@ -25,6 +25,7 @@ import Curriculum, {
 
 function AppRoutes() {
   const dispatch = useDispatch();
+
   const { user, token } = useSelector((state) => state.auth);
 
   const [authInitialized, setAuthInitialized] = useState(false);
@@ -122,6 +123,34 @@ function AppRoutes() {
           path: "settings",
           element: <h1>Coming Soon ....</h1>,
         },
+        {
+          path: "explore-courses",
+          element: <h1>Coming Soon...</h1>,
+        },
+        {
+          path: "my-learning",
+          element: <h1>Coming Soon...</h1>,
+        },
+        {
+          path: "assignments",
+          element: <h1>Coming Soon...</h1>,
+        },
+        {
+          path: "schedule",
+          element: <h1>Coming Soon...</h1>,
+        },
+        {
+          path: "messages",
+          element: <h1>Coming Soon...</h1>,
+        },
+        {
+          path: "certificates",
+          element: <h1>Coming Soon...</h1>,
+        },
+        {
+          path: "settings",
+          element: <h1>Coming Soon...</h1>,
+        },
       ],
     },
 
@@ -179,6 +208,29 @@ function AppRoutes() {
           element: <h1>Dashboard Page</h1>,
         },
       ],
+    },
+
+    // Admin routes
+    {
+      path: "/admin",
+      element:
+        isAuthenticated && role === "admin" ? (
+          <MainLayout role="admin" />
+        ) : (
+          <Navigate to="/" replace />
+        ),
+      children: [
+        {
+          path: "dashboard",
+          element: <h1>Admin Dashboard</h1>,
+        },
+      ],
+    },
+
+    // Fallback route
+    {
+      path: "*",
+      element: <Navigate to="/" replace />,
     },
   ]);
 

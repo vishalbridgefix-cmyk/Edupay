@@ -7,6 +7,7 @@ import moduleRoutes from "./module.routes.js";
 
 import uploadRoutes from './upload.routes.js'
 import lessonRoutes from './lesson.routes.js'
+import learnerDashboardRoutes from './learnerDashboard.routes.js'
 
 
 const router = express.Router();
@@ -14,6 +15,8 @@ const router = express.Router();
 
 router.use("/auth", authRoutes);
 router.use("/users", userRoutes);
+router.use("/upload", uploadRoutes);
+router.use("/learner/dashboard", learnerDashboardRoutes);
 router.use("/instructor/courses", courseRoutes);
 router.use("/instructor/modules", moduleRoutes);
 router.use("/instructor/lessons", lessonRoutes);

@@ -19,7 +19,19 @@ app.use(express.urlencoded({ extended: true }));
 app.use(cookieParser());
 app.use(
   cors({
-    origin: "http://localhost:5173",
+    origin: (origin, callback) => {
+      const configuredOrigins = (process.env.FRONTEND_URL || "http://localhost:5173")
+        .split(",")
+        .map((url) => url.trim());
+      const isLocalDevelopmentOrigin =
+        process.env.NODE_ENV !== "production" &&
+        /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin || "");
+
+      callback(
+        null,
+        !origin || configuredOrigins.includes(origin) || isLocalDevelopmentOrigin,
+      );
+    },
     credentials: true,
   })
 );

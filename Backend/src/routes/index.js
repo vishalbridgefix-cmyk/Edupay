@@ -20,7 +20,6 @@ router.use("/instructor/courses", courseRoutes);
 router.use("/instructor/modules", moduleRoutes);
 router.use("/instructor/lessons", lessonRoutes);
 
-router.use("/upload", uploadRoutes);
 
 
 export default router;

@@ -19,7 +19,7 @@ function Navbar({ user, title, subtitle, onLogout }) {
     .toUpperCase();
 
   return (
-    <header className="w-full min-h-18 bg-[#f7f7fb] px-6 py-4 rounded-2xl flex items-center justify-between gap-4">
+    <header className="sticky top-[-1px] z-40 flex min-h-18 w-full items-center justify-between gap-4 bg-[#f7f7fb] pb-6 py-4">
       <div>
         <h2 className="text-[17px] font-bold text-[#24243b]">
           {title}

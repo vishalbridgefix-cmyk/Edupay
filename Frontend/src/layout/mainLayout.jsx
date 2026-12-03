@@ -1,5 +1,5 @@
 
-import { Outlet, useNavigate } from "react-router-dom";
+import { Outlet, useLocation, useNavigate } from "react-router-dom";
 import Sidebar from "../components/common/Sidebar";
 import Navbar from "../components/common/Navbar";
 import { getNavigation } from "../helper/Navigation";
@@ -12,6 +12,7 @@ function MainLayout({ role }) {
 
   const dispatch = useDispatch();
   const navigate = useNavigate();
+  const location = useLocation();
 
   // Get navigation according to user role
   const navigation = getNavigation(role);
@@ -43,6 +44,14 @@ function MainLayout({ role }) {
         "Continue your learning journey and achieve your goals.",
     },
   };
+  const currentNavbarContent =
+    role === "learner" && location.pathname === "/learner/explore-courses"
+      ? {
+          title: "Explore courses",
+          subtitle:
+            "Discover your next skill and learn from industry experts.",
+        }
+      : navbarContent[role];
 
   return (
     <div className="flex min-h-screen w-full bg-[#f5f5f5]">
@@ -59,8 +68,8 @@ function MainLayout({ role }) {
         {/* Navbar */}
         <Navbar
           user={user}
-          title={navbarContent[role]?.title}
-          subtitle={navbarContent[role]?.subtitle}
+          title={currentNavbarContent?.title}
+          subtitle={currentNavbarContent?.subtitle}
           onLogout={handleLogout}
         />
 

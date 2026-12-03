@@ -8,15 +8,33 @@ import { useNavigate } from "react-router-dom";
 import { Plus, MoreHorizontal, BookOpen, Pencil, Trash2 } from "lucide-react";
 
 import { tabs } from "../../helper/coursesData";
+import { COURSE_MESSAGES } from "../../enums/courseEnums";
 
 function MyCourses() {
   const navigate = useNavigate();
   const dispatch = useDispatch();
 
-  const { courses, loading, error } = useSelector((state) => state.instructor);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
+
+  const { courses } = useSelector((state) => state.instructor);
 
   useEffect(() => {
-    dispatch(fetchMyCourses());
+    const loadCourses = async () => {
+      setError("");
+
+      try {
+        await dispatch(fetchMyCourses(setLoading));
+      } catch (error) {
+        setError(
+          error.response?.data?.message ||
+            error.message ||
+            COURSE_MESSAGES.COURSES_FETCH_FAILED,
+        );
+      }
+    };
+
+    loadCourses();
   }, [dispatch]);
 
   const [activeTab, setActiveTab] = useState("All courses");
@@ -58,19 +76,20 @@ function MyCourses() {
   // Delete selected course
   const handleDeleteCourse = async (courseId) => {
     const confirmDelete = window.confirm(
-      "Are you sure you want to delete this course?",
+      COURSE_MESSAGES.COURSE_DELETE_CONFIRMATION,
     );
 
     if (!confirmDelete) return;
 
     try {
+      setError("");
       await dispatch(deleteCourseAPI(courseId));
       setOpenMenuId(null);
     } catch (error) {
-      alert(
+      setError(
         error.response?.data?.message ||
           error.message ||
-          "Failed to delete course.",
+          COURSE_MESSAGES.COURSE_DELETE_FAILED,
       );
     }
   };
@@ -127,6 +146,8 @@ function MyCourses() {
             Your course catalog and publishing status
           </p>
         </div>
+
+        {error && <p className="text-xs text-red-500 mb-3">{error}</p>}
 
         <div className="w-full overflow-x-auto">
           <table className="w-full min-w-175 text-left">

@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useDispatch } from "react-redux";
+import { toast } from "react-toastify";
 import { loginUser } from "../../store/slice/authSlice";
 import FormInput from "../../components/auth/FormInput";
 
@@ -9,7 +10,6 @@ export default function Login() {
   const dispatch = useDispatch();
 
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState("");
 
   const [formData, setFormData] = useState({
     email: "",
@@ -47,7 +47,6 @@ export default function Login() {
     if (!validateForm()) return;
 
     setLoading(true);
-    setError("");
 
     const loginData = {
       email: formData.email.trim(),
@@ -56,8 +55,9 @@ export default function Login() {
 
     try {
       await dispatch(loginUser(loginData, navigate));
+      toast.success("Login successful. Welcome back!");
     } catch (error) {
-      setError(
+      toast.error(
         error.response?.data?.message ||
           error.message ||
           "Login failed. Please try again."
@@ -67,8 +67,8 @@ export default function Login() {
     }
   }
 
-  const handleChange = (e) => {
-    const { name, value } = e.target;
+  const handleChange = (event) => {
+    const { name, value } = event.target;
 
     setFormData((prevData) => ({
       ...prevData,
@@ -79,8 +79,6 @@ export default function Login() {
       ...prevErrors,
       [name]: "",
     }));
-
-    setError("");
   };
 
   return (
@@ -158,10 +156,6 @@ export default function Login() {
                     Forgot password?
                   </button>
                 </div>
-
-                {error && (
-                  <p className="text-sm text-red-600">{error}</p>
-                )}
 
                 <button
                   type="submit"

@@ -116,35 +116,7 @@ function AppRoutes() {
         {
           path: "settings",
           element: <h1>Coming Soon ....</h1>,
-        },
-        {
-          path: "explore-courses",
-          element: <h1>Coming Soon...</h1>,
-        },
-        {
-          path: "my-learning",
-          element: <h1>Coming Soon...</h1>,
-        },
-        {
-          path: "assignments",
-          element: <h1>Coming Soon...</h1>,
-        },
-        {
-          path: "schedule",
-          element: <h1>Coming Soon...</h1>,
-        },
-        {
-          path: "messages",
-          element: <h1>Coming Soon...</h1>,
-        },
-        {
-          path: "certificates",
-          element: <h1>Coming Soon...</h1>,
-        },
-        {
-          path: "settings",
-          element: <h1>Coming Soon...</h1>,
-        },
+        }
       ],
     },
 

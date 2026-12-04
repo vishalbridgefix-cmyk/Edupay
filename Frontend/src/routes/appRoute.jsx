@@ -5,8 +5,8 @@ import { useRoutes, Navigate } from "react-router-dom";
 import secureLocalStorage from "react-secure-storage";
 import { restoreAuth } from "../store/slice/authSlice";
 
-import MainLayout from "../layout/mainLayout";
-import AuthLayout from "../layout/AuthLayout";
+import MainLayout from "../layout/mainLayout.jsx";
+import AuthLayout from "../layout/authLayout.jsx";
 
 import Login from "../pages/auth/Login";
 import Register from "../pages/auth/Register";
@@ -126,7 +126,7 @@ function AppRoutes() {
         {
           path: "settings",
           element: <h1>Coming Soon ....</h1>,
-        },
+        }
       ],
     },
 

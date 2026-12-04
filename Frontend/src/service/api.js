@@ -1,7 +1,7 @@
 
 import axios from "axios";
 import { STATUS_CODES } from "../enums/statusCode";
-import { getToken, removeToken } from "../helper/storage";
+import secureLocalStorage from "react-secure-storage";
 
 const api = axios.create({
   baseURL: import.meta.env.VITE_API_BASE_URL,
@@ -11,7 +11,7 @@ const api = axios.create({
 
 api.interceptors.request.use(
   (config) => {
-    const token = getToken();
+    const token =secureLocalStorage.getItem("token");
 
     if (token) {
       config.headers.Authorization = `Bearer ${token}`;
@@ -29,7 +29,7 @@ api.interceptors.response.use(
     const status = error.response?.status;
 
     if (status === STATUS_CODES.UNAUTHORIZED) {
-      removeToken();
+      secureLocalStorage.removeItem("token");
       localStorage.removeItem("user");
       window.location.href = "/";
     } else if (status === STATUS_CODES.FORBIDDEN) {

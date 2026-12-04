@@ -6,7 +6,7 @@ import { useRoutes, Navigate } from "react-router-dom";
 import secureLocalStorage from "react-secure-storage";
 import { restoreAuth } from "../store/slice/authSlice";
 
-import MainLayout from "../layout/mainLayout.jsx";
+import MainLayout from "../layout/MainLayout.jsx";
 import AuthLayout from "../layout/AuthLayout.jsx";
 
 import Login from "../pages/auth/Login";

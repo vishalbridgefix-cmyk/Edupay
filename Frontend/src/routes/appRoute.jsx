@@ -25,33 +25,29 @@ function AppRoutes() {
   const [authInitialized, setAuthInitialized] = useState(false);
 
   useEffect(() => {
-  try {
-    const user = JSON.parse(localStorage.getItem("user"));
+    const user = JSON.parse(localStorage.getItem("user") || "null");
     const token = secureLocalStorage.getItem("token");
-    dispatch(restoreAuth({
-      user: user && token ? user : null,
-      token: user && token ? token : null,
-    }));
-  } catch (error) {
-    localStorage.removeItem("user");
-    secureLocalStorage.removeItem("token");
-    dispatch(restoreAuth({
-      user: null,
-      token: null,
-    }));
-  } finally {
+
+    dispatch(
+      restoreAuth({
+        user: user && token ? user : null,
+        token: user && token ? token : null,
+      }),
+    );
+
     setAuthInitialized(true);
-  }
-}, [dispatch]);
+  }, [dispatch]);
 
   const isAuthenticated = Boolean(user && token);
   const role = user?.role;
   const routes = useRoutes([
     {
       path: "/",
-      element: isAuthenticated
-        ? <Navigate to={`/${role}/dashboard`} replace />
-        : <AuthLayout />,
+      element: isAuthenticated ? (
+        <Navigate to={`/${role}/dashboard`} replace />
+      ) : (
+        <AuthLayout />
+      ),
       children: [
         {
           index: true,
@@ -67,9 +63,11 @@ function AppRoutes() {
     {
       path: "/learner",
       element:
-        isAuthenticated && role === "learner"
-          ? <MainLayout role="learner" />
-          : <Navigate to="/" replace />,
+        isAuthenticated && role === "learner" ? (
+          <MainLayout role="learner" />
+        ) : (
+          <Navigate to="/" replace />
+        ),
       children: [
         {
           path: "dashboard",
@@ -81,9 +79,11 @@ function AppRoutes() {
     {
       path: "/instructor",
       element:
-        isAuthenticated && role === "instructor"
-          ? <MainLayout role="instructor" />
-          : <Navigate to="/" replace />,
+        isAuthenticated && role === "instructor" ? (
+          <MainLayout role="instructor" />
+        ) : (
+          <Navigate to="/" replace />
+        ),
       children: [
         {
           path: "dashboard",
@@ -98,28 +98,30 @@ function AppRoutes() {
           element: <CourseBuilder />,
         },
         {
-  path: "curriculum",
-  element: <Curriculum />,
-  children: [
-    {
-      index: true,
-      element: <CurriculumOverview />,
-    },
-    {
-      path: "lesson-editor",
-      element: <CurriculumLessonEditor />,
-    },
-  ],
-},
+          path: "curriculum",
+          element: <Curriculum />,
+          children: [
+            {
+              index: true,
+              element: <CurriculumOverview />,
+            },
+            {
+              path: "lesson-editor",
+              element: <CurriculumLessonEditor />,
+            },
+          ],
+        },
       ],
     },
 
     {
       path: "/admin",
       element:
-        isAuthenticated && role === "admin"
-          ? <MainLayout role="admin" />
-          : <Navigate to="/" replace />,
+        isAuthenticated && role === "admin" ? (
+          <MainLayout role="admin" />
+        ) : (
+          <Navigate to="/" replace />
+        ),
       children: [
         {
           path: "dashboard",
@@ -128,7 +130,7 @@ function AppRoutes() {
       ],
     },
   ]);
-   if (!authInitialized) {
+  if (!authInitialized) {
     return null;
   }
 

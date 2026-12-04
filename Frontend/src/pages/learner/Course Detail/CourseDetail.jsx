@@ -4,6 +4,7 @@ import { useNavigate, useParams } from "react-router-dom";
 
 import api from "../../../service/api";
 import CoursePaymentCard from "./Sub Component/CoursePaymentCard.jsx";
+import CourseCheckoutForm from "./Sub Component/CourseCheckoutForm.jsx";
 
 function CourseDetail() {
   const { courseId } = useParams();
@@ -11,6 +12,7 @@ function CourseDetail() {
   const [course, setCourse] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [isCheckoutOpen, setIsCheckoutOpen] = useState(false);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -95,6 +97,29 @@ function CourseDetail() {
 
       <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-[minmax(0,1fr)_340px]">
         <div className="min-w-0 space-y-5">
+          {isCheckoutOpen && (
+            <div
+              className="fixed inset-0 z-[100] flex items-start justify-center overflow-y-auto bg-black/40 px-4 py-8 sm:py-12"
+              role="presentation"
+              onMouseDown={(event) => {
+                if (event.target === event.currentTarget) {
+                  setIsCheckoutOpen(false);
+                }
+              }}
+            >
+              <div
+                role="dialog"
+                aria-modal="true"
+                aria-label="Demo payment checkout"
+              >
+                <CourseCheckoutForm
+                  course={course}
+                  onClose={() => setIsCheckoutOpen(false)}
+                />
+              </div>
+            </div>
+          )}
+
           <section className="overflow-hidden rounded-2xl border border-gray-100 bg-white">
             {course.thumbnail ? (
               <img
@@ -144,7 +169,10 @@ function CourseDetail() {
         </div>
 
         <div className="lg:sticky lg:top-28">
-          <CoursePaymentCard course={course} />
+          <CoursePaymentCard
+            course={course}
+            onContinuePayment={() => setIsCheckoutOpen(true)}
+          />
         </div>
       </div>
     </div>

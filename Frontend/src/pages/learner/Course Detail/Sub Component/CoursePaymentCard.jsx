@@ -1,20 +1,7 @@
 import { CreditCard, ShieldCheck } from "lucide-react";
+import { formatPrice } from "./paymentUtils.js";
 
-function formatPrice(price) {
-  const amount = Number(price);
-
-  if (!Number.isFinite(amount)) {
-    return "Price unavailable";
-  }
-
-  return new Intl.NumberFormat("en-IN", {
-    style: "currency",
-    currency: "INR",
-    maximumFractionDigits: 2,
-  }).format(amount);
-}
-
-function CoursePaymentCard({ course }) {
+function CoursePaymentCard({ course, onContinuePayment }) {
   const price = formatPrice(course.price);
 
   return (
@@ -55,19 +42,19 @@ function CoursePaymentCard({ course }) {
 
       <button
         type="button"
-        disabled
-        className="mt-5 w-full cursor-not-allowed rounded-xl bg-violet-300 px-4 py-3 text-sm font-semibold text-white"
+        onClick={onContinuePayment}
+        className="mt-5 w-full rounded-xl bg-violet-600 px-4 py-3 text-sm font-semibold text-white transition hover:bg-violet-700"
       >
-        Payment coming soon
+        Continue Payment
       </button>
 
       <p className="mt-3 text-center text-xs text-gray-500">
-        Checkout will be available when payment processing is connected.
+        Demo checkout only. No payment will be processed.
       </p>
 
       <div className="mt-5 flex items-center justify-center gap-2 border-t border-gray-100 pt-4 text-xs text-gray-500">
         <ShieldCheck size={15} className="text-emerald-600" />
-        Secure payment processing will be added soon
+        Payment details are not stored
       </div>
     </aside>
   );

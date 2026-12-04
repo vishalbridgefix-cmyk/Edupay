@@ -1,4 +1,3 @@
-
 import { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { useRoutes, Navigate } from "react-router-dom";
@@ -19,6 +18,7 @@ import Dashboard from "../pages/instructor/Dashboard";
 import LearnerDashboard from "../pages/learner/Dashboard/index.jsx";
 import ExploreCourses from "../pages/learner/Explore courses/ExploreCourses.jsx";
 import CourseDetail from "../pages/learner/Course Detail/CourseDetail.jsx";
+import MyLearning from "../pages/learner/My Learning/MyLearning.jsx";
 
 import Curriculum, {
   CurriculumOverview,
@@ -34,24 +34,28 @@ function AppRoutes() {
 
   // Restore authentication on page refresh
   useEffect(() => {
-  try {
-    const user = JSON.parse(localStorage.getItem("user"));
-    const token = secureLocalStorage.getItem("token");
-    dispatch(restoreAuth({
-      user: user && token ? user : null,
-      token: user && token ? token : null,
-    }));
-  } catch (error) {
-    localStorage.removeItem("user");
-    secureLocalStorage.removeItem("token");
-    dispatch(restoreAuth({
-      user: null,
-      token: null,
-    }));
-  } finally {
-    setAuthInitialized(true);
-  }
-}, [dispatch]);
+    try {
+      const user = JSON.parse(localStorage.getItem("user"));
+      const token = secureLocalStorage.getItem("token");
+      dispatch(
+        restoreAuth({
+          user: user && token ? user : null,
+          token: user && token ? token : null,
+        }),
+      );
+    } catch (error) {
+      localStorage.removeItem("user");
+      secureLocalStorage.removeItem("token");
+      dispatch(
+        restoreAuth({
+          user: null,
+          token: null,
+        }),
+      );
+    } finally {
+      setAuthInitialized(true);
+    }
+  }, [dispatch]);
 
   const isAuthenticated = Boolean(user && token);
   const role = user?.role;
@@ -101,7 +105,7 @@ function AppRoutes() {
         },
         {
           path: "my-learning",
-          element: <h1>Coming Soon .....</h1>,
+          element: <MyLearning />,
         },
         {
           path: "assignments",

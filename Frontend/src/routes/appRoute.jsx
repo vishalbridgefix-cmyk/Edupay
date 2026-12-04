@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { useRoutes, Navigate } from "react-router-dom";
 
-import { getToken, removeToken } from "../helper/storage";
+import secureLocalStorage from "react-secure-storage";
 import { restoreAuth } from "../store/slice/authSlice";
 
 import MainLayout from "../layout/mainLayout";
@@ -34,30 +34,24 @@ function AppRoutes() {
 
   // Restore authentication on page refresh
   useEffect(() => {
-    try {
-      const storedUser = JSON.parse(localStorage.getItem("user"));
-      const storedToken = getToken();
-
-      dispatch(
-        restoreAuth({
-          user: storedUser && storedToken ? storedUser : null,
-          token: storedUser && storedToken ? storedToken : null,
-        })
-      );
-    } catch (error) {
-      localStorage.removeItem("user");
-      removeToken();
-
-      dispatch(
-        restoreAuth({
-          user: null,
-          token: null,
-        })
-      );
-    } finally {
-      setAuthInitialized(true);
-    }
-  }, [dispatch]);
+  try {
+    const user = JSON.parse(localStorage.getItem("user"));
+    const token = secureLocalStorage.getItem("token");
+    dispatch(restoreAuth({
+      user: user && token ? user : null,
+      token: user && token ? token : null,
+    }));
+  } catch (error) {
+    localStorage.removeItem("user");
+    secureLocalStorage.removeItem("token");
+    dispatch(restoreAuth({
+      user: null,
+      token: null,
+    }));
+  } finally {
+    setAuthInitialized(true);
+  }
+}, [dispatch]);
 
   const isAuthenticated = Boolean(user && token);
   const role = user?.role;

@@ -1,6 +1,6 @@
-
 import { useState } from "react";
 import { Search, Bell, ChevronDown, LogOut } from "lucide-react";
+import { toast } from "react-toastify";
 
 function Navbar({ user, title, subtitle, onLogout }) {
   const [search, setSearch] = useState("");
@@ -18,15 +18,23 @@ function Navbar({ user, title, subtitle, onLogout }) {
     .slice(0, 2)
     .toUpperCase();
 
+  const handleLogout = async () => {
+    try {
+      await onLogout?.();
+      toast.success("Logged out successfully.");
+      setShowProfile(false);
+    } catch (error) {
+      toast.error(
+        error.response?.data?.message || "Logout failed. Please try again.",
+      );
+    }
+  };
+
   return (
     <header className="sticky top-[-1px] z-40 flex min-h-18 w-full items-center justify-between gap-4 bg-[#f7f7fb] pb-6 py-4">
       <div>
-        <h2 className="text-[17px] font-bold text-[#24243b]">
-          {title}
-        </h2>
-        <p className="text-[11px] text-gray-400 mt-1">
-          {subtitle}
-        </p>
+        <h2 className="text-[17px] font-bold text-[#24243b]">{title}</h2>
+        <p className="text-[11px] text-gray-400 mt-1">{subtitle}</p>
       </div>
 
       <div className="flex items-center gap-3">
@@ -76,20 +84,13 @@ function Navbar({ user, title, subtitle, onLogout }) {
           {showProfile && (
             <div className="absolute right-0 top-12 z-50 w-48 bg-white border border-gray-200 rounded-xl shadow-lg p-2">
               <div className="px-3 py-2 border-b border-gray-100">
-                <p className="text-sm font-semibold text-gray-800">
-                  {name}
-                </p>
-                <p className="text-xs text-gray-400">
-                  {user?.email}
-                </p>
+                <p className="text-sm font-semibold text-gray-800">{name}</p>
+                <p className="text-xs text-gray-400">{user?.email}</p>
               </div>
 
               <button
                 type="button"
-                onClick={() => {
-                  setShowProfile(false);
-                  onLogout?.();
-                }}
+                onClick={handleLogout}
                 className="w-full flex items-center gap-2 px-3 py-2 mt-1 text-sm text-red-600 rounded-lg hover:bg-red-50"
               >
                 <LogOut size={15} />

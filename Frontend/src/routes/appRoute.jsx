@@ -3,11 +3,11 @@ import { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { useRoutes, Navigate } from "react-router-dom";
 
-import { getToken, removeToken } from "../helper/storage";
+import secureLocalStorage from "react-secure-storage";
 import { restoreAuth } from "../store/slice/authSlice";
 
-import MainLayout from "../layout/mainLayout";
-import AuthLayout from "../layout/AuthLayout";
+import MainLayout from "../layout/mainLayout.jsx";
+import AuthLayout from "../layout/authLayout.jsx";
 
 import Login from "../pages/auth/Login";
 import Register from "../pages/auth/Register";
@@ -32,29 +32,17 @@ function AppRoutes() {
 
   // Restore authentication on page refresh
   useEffect(() => {
-    try {
-      const storedUser = JSON.parse(localStorage.getItem("user"));
-      const storedToken = getToken();
+    const user = JSON.parse(localStorage.getItem("user") || "null");
+    const token = secureLocalStorage.getItem("token");
 
-      dispatch(
-        restoreAuth({
-          user: storedUser && storedToken ? storedUser : null,
-          token: storedUser && storedToken ? storedToken : null,
-        })
-      );
-    } catch (error) {
-      localStorage.removeItem("user");
-      removeToken();
+    dispatch(
+      restoreAuth({
+        user: user && token ? user : null,
+        token: user && token ? token : null,
+      }),
+    );
 
-      dispatch(
-        restoreAuth({
-          user: null,
-          token: null,
-        })
-      );
-    } finally {
-      setAuthInitialized(true);
-    }
+    setAuthInitialized(true);
   }, [dispatch]);
 
   const isAuthenticated = Boolean(user && token);
@@ -123,34 +111,6 @@ function AppRoutes() {
           path: "settings",
           element: <h1>Coming Soon ....</h1>,
         },
-        {
-          path: "explore-courses",
-          element: <h1>Coming Soon...</h1>,
-        },
-        {
-          path: "my-learning",
-          element: <h1>Coming Soon...</h1>,
-        },
-        {
-          path: "assignments",
-          element: <h1>Coming Soon...</h1>,
-        },
-        {
-          path: "schedule",
-          element: <h1>Coming Soon...</h1>,
-        },
-        {
-          path: "messages",
-          element: <h1>Coming Soon...</h1>,
-        },
-        {
-          path: "certificates",
-          element: <h1>Coming Soon...</h1>,
-        },
-        {
-          path: "settings",
-          element: <h1>Coming Soon...</h1>,
-        },
       ],
     },
 
@@ -192,24 +152,7 @@ function AppRoutes() {
         },
       ],
     },
-
-    // Admin routes
-    {
-      path: "/admin",
-      element:
-        isAuthenticated && role === "admin" ? (
-          <MainLayout role="admin" />
-        ) : (
-          <Navigate to="/" replace />
-        ),
-      children: [
-        {
-          path: "dashboard",
-          element: <h1>Dashboard Page</h1>,
-        },
-      ],
-    },
-
+    
     // Admin routes
     {
       path: "/admin",
@@ -233,7 +176,6 @@ function AppRoutes() {
       element: <Navigate to="/" replace />,
     },
   ]);
-
   if (!authInitialized) {
     return null;
   }

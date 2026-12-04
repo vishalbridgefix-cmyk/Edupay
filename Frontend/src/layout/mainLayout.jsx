@@ -1,10 +1,9 @@
-
 import { Outlet, useNavigate } from "react-router-dom";
+import { useSelector, useDispatch } from "react-redux";
+
 import Sidebar from "../components/common/Sidebar";
 import Navbar from "../components/common/Navbar";
 import { getNavigation } from "../helper/Navigation";
-
-import { useSelector, useDispatch } from "react-redux";
 import { logoutUser } from "../store/slice/authSlice";
 
 function MainLayout({ role }) {
@@ -13,10 +12,8 @@ function MainLayout({ role }) {
   const dispatch = useDispatch();
   const navigate = useNavigate();
 
-  // Get navigation according to user role
   const navigation = getNavigation(role);
 
-  // Logout handler
   const handleLogout = async () => {
     try {
       await dispatch(logoutUser()).unwrap();
@@ -36,27 +33,17 @@ function MainLayout({ role }) {
       title: "Welcome back, Instructor",
       subtitle: "Here's your teaching activity at a glance.",
     },
-
     learner: {
-      title: `Welcome back, ${user?.name || "Learner"}!`,
-      subtitle:
-        "Continue your learning journey and achieve your goals.",
+      title: "Welcome back, Learner",
+      subtitle: "Continue learning and explore your courses.",
     },
   };
 
   return (
-    <div className="flex min-h-screen w-full bg-[#f5f5f5]">
+    <div className="min-h-screen w-full bg-[#f5f5f5]">
+      <Sidebar navigation={navigation} user={user} />
 
-      {/* Sidebar */}
-      <Sidebar
-        navigation={navigation}
-        user={user}
-      />
-
-      {/* Main Content */}
-      <div className="ml-16 sm:ml-56 lg:ml-65 flex-1 min-w-0 p-3 sm:p-5">
-
-        {/* Navbar */}
+      <div className="ml-0 sm:ml-56 lg:ml-65 min-w-0 p-3 pt-16 sm:p-5">
         <Navbar
           user={user}
           title={navbarContent[role]?.title}

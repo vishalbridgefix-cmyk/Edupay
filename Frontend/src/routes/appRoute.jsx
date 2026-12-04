@@ -1,3 +1,4 @@
+
 import { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { useRoutes, Navigate } from "react-router-dom";
@@ -15,15 +16,21 @@ import MyCourses from "../pages/instructor/MyCourses";
 import CourseBuilder from "../pages/instructor/CourseBuilder";
 import Dashboard from "../pages/instructor/Dashboard";
 
+import LearnerDashboard from "../pages/learner/Dashboard/index.jsx";
+
 import Curriculum, {
   CurriculumOverview,
   CurriculumLessonEditor,
 } from "../pages/instructor/Curriculum";
+
 function AppRoutes() {
   const dispatch = useDispatch();
+
   const { user, token } = useSelector((state) => state.auth);
+
   const [authInitialized, setAuthInitialized] = useState(false);
 
+  // Restore authentication on page refresh
   useEffect(() => {
     const user = JSON.parse(localStorage.getItem("user") || "null");
     const token = secureLocalStorage.getItem("token");
@@ -40,7 +47,9 @@ function AppRoutes() {
 
   const isAuthenticated = Boolean(user && token);
   const role = user?.role;
+
   const routes = useRoutes([
+    // Authentication routes
     {
       path: "/",
       element: isAuthenticated ? (
@@ -60,6 +69,7 @@ function AppRoutes() {
       ],
     },
 
+    // Learner routes
     {
       path: "/learner",
       element:
@@ -71,11 +81,40 @@ function AppRoutes() {
       children: [
         {
           path: "dashboard",
-          element: <h1>Dashboard Page</h1>,
+          element: <LearnerDashboard />,
+        },
+        {
+          path: "explore-courses",
+          element: <h1>Coming Soon ....</h1>,
+        },
+        {
+          path: "my-learning",
+          element: <h1>Coming Soon .....</h1>,
+        },
+        {
+          path: "assignments",
+          element: <h1>Coming Soon ....</h1>,
+        },
+        {
+          path: "schedule",
+          element: <h1>Coming Soon ....</h1>,
+        },
+        {
+          path: "messages",
+          element: <h1>Coming Soon ....</h1>,
+        },
+        {
+          path: "certificates",
+          element: <h1>Coming Soon ....</h1>,
+        },
+        {
+          path: "settings",
+          element: <h1>Coming Soon ....</h1>,
         },
       ],
     },
 
+    // Instructor routes
     {
       path: "/instructor",
       element:
@@ -113,7 +152,8 @@ function AppRoutes() {
         },
       ],
     },
-
+    
+    // Admin routes
     {
       path: "/admin",
       element:
@@ -125,9 +165,15 @@ function AppRoutes() {
       children: [
         {
           path: "dashboard",
-          element: <h1>Dashboard Page</h1>,
+          element: <h1>Admin Dashboard</h1>,
         },
       ],
+    },
+
+    // Fallback route
+    {
+      path: "*",
+      element: <Navigate to="/" replace />,
     },
   ]);
   if (!authInitialized) {
@@ -136,4 +182,5 @@ function AppRoutes() {
 
   return routes;
 }
+
 export default AppRoutes;

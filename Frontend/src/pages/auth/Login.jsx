@@ -36,7 +36,7 @@ export default function Login() {
     return Object.keys(newErrors).length === 0;
   };
 
-  async function handleSubmit(event) {
+  function handleSubmit(event) {
     event.preventDefault();
 
     if (!validateForm()) return;
@@ -46,7 +46,7 @@ export default function Login() {
       password: formData.password,
     };
 
-    await dispatch(loginUser(loginData, navigate));
+    dispatch(loginUser(loginData, navigate));
   }
 
   const handleChange = (event) => {

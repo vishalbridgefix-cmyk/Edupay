@@ -156,7 +156,7 @@ const Register = () => {
     }
   };
 
-  const handleSubmit = async (event) => {
+  const handleSubmit = (event) => {
     event.preventDefault();
 
     if (!validateForm()) return;
@@ -178,11 +178,7 @@ const Register = () => {
       profileImage: uploadedImageUrl,
     };
 
-    const success = await dispatch(registerUser(registerData));
-
-    if (success) {
-      navigate("/");
-    }
+    dispatch(registerUser(registerData, navigate));
   };
 
   return (

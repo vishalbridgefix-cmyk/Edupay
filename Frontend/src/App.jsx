@@ -1,9 +1,9 @@
 import React from 'react'
-import AppRoutes from "./routes/AppRoutes.jsx";
+import Approutes from './routes/appRoute'
 
 const App = () => {
   return (
-    <AppRoutes />
+    <Approutes />
   )
 }
 

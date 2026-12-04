@@ -1,4 +1,3 @@
-
 import { useEffect, useMemo, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 
@@ -11,11 +10,8 @@ import { fetchPublishedCourses } from "../../../store/slice/learnerSlice";
 function ExploreCourses() {
   const dispatch = useDispatch();
 
-  const {
-    publishedCourses,
-    publishedCoursesLoading,
-    publishedCoursesError,
-  } = useSelector((state) => state.learner);
+  const { publishedCourses, publishedCoursesLoading, publishedCoursesError } =
+    useSelector((state) => state.learner);
 
   const [search, setSearch] = useState("");
   const [category, setCategory] = useState("All categories");
@@ -38,11 +34,7 @@ function ExploreCourses() {
 
       const matchesSearch =
         !query ||
-        [
-          course.title,
-          course.category,
-          instructorName,
-        ]
+        [course.title, course.category, instructorName]
           .join(" ")
           .toLowerCase()
           .includes(query);

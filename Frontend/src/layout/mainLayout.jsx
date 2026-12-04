@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Outlet, useNavigate } from "react-router-dom";
+import { Outlet, useLocation, useNavigate } from "react-router-dom";
 import { useSelector, useDispatch } from "react-redux";
 
 import Sidebar from "../components/common/Sidebar";
@@ -15,6 +15,9 @@ function MainLayout({ role }) {
   const location = useLocation();
 
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
+  const [learningSubtitle, setLearningSubtitle] = useState(
+    "Choose a course and module to begin.",
+  );
 
   const navigation = getNavigation(role);
 
@@ -49,7 +52,12 @@ function MainLayout({ role }) {
           subtitle:
             "Discover your next skill and learn from industry experts.",
         }
-      : navbarContent[role];
+      : role === "learner" && location.pathname === "/learner/my-learning"
+        ? {
+            title: "Learn at your own pace",
+            subtitle: learningSubtitle,
+          }
+        : navbarContent[role];
 
   return (
     <div className="min-h-screen w-full bg-[#f5f5f5]">
@@ -80,7 +88,7 @@ function MainLayout({ role }) {
         />
 
         <main className="mt-4 w-full min-w-0">
-          <Outlet />
+          <Outlet context={{ setLearningSubtitle }} />
         </main>
 
       </div>

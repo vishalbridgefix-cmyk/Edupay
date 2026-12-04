@@ -19,16 +19,15 @@ function Navbar({ user, title, subtitle, onLogout }) {
     .toUpperCase();
 
   const handleLogout = async () => {
-    try {
-      await onLogout?.();
-      toast.success("Logged out successfully.");
-      setShowProfile(false);
-    } catch (error) {
-      toast.error(
-        error.response?.data?.message || "Logout failed. Please try again.",
-      );
-    }
-  };
+  try {
+    await onLogout?.();
+    setShowProfile(false);
+  } catch (error) {
+    toast.error(
+      error.response?.data?.message || "Logout failed. Please try again."
+    );
+  }
+};
 
   return (
     <header className="w-full min-h-18 bg-[#f7f7fb] px-6 py-4 rounded-2xl flex items-center justify-between gap-4">

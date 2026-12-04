@@ -1,9 +1,9 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useDispatch } from "react-redux";
-import { toast } from "react-toastify";
 import { loginUser } from "../../store/slice/authSlice";
 import FormInput from "../../components/auth/FormInput";
+import { toast } from "react-toastify";
 
 export default function Login() {
   const navigate = useNavigate();
@@ -24,9 +24,7 @@ export default function Login() {
 
     if (!formData.email.trim()) {
       newErrors.email = "Email address is required.";
-    } else if (
-      !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email.trim())
-    ) {
+    } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email.trim())) {
       newErrors.email = "Please enter a valid email address.";
     }
 
@@ -55,13 +53,8 @@ export default function Login() {
 
     try {
       await dispatch(loginUser(loginData, navigate));
-      toast.success("Login successful. Welcome back!");
     } catch (error) {
-      toast.error(
-        error.response?.data?.message ||
-          error.message ||
-          "Login failed. Please try again."
-      );
+      toast.error(error.response?.data?.message);
     } finally {
       setLoading(false);
     }

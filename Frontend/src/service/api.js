@@ -1,4 +1,3 @@
-
 import axios from "axios";
 import { STATUS_CODES } from "../enums/statusCode";
 import secureLocalStorage from "react-secure-storage";
@@ -6,12 +5,11 @@ import secureLocalStorage from "react-secure-storage";
 const api = axios.create({
   baseURL: import.meta.env.VITE_API_BASE_URL,
   withCredentials: true,
-  
 });
 
 api.interceptors.request.use(
   (config) => {
-    const token =secureLocalStorage.getItem("token");
+    const token = secureLocalStorage.getItem("token");
 
     if (token) {
       config.headers.Authorization = `Bearer ${token}`;

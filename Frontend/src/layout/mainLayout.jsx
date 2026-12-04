@@ -1,4 +1,3 @@
-import { useState } from "react";
 import { Outlet, useNavigate } from "react-router-dom";
 import { useSelector, useDispatch } from "react-redux";
 
@@ -12,8 +11,6 @@ function MainLayout({ role }) {
 
   const dispatch = useDispatch();
   const navigate = useNavigate();
-
-  const [isSidebarOpen, setIsSidebarOpen] = useState(false);
 
   const navigation = getNavigation(role);
 
@@ -44,25 +41,9 @@ function MainLayout({ role }) {
 
   return (
     <div className="min-h-screen w-full bg-[#f5f5f5]">
-      <Sidebar
-        navigation={navigation}
-        user={user}
-        isOpen={isSidebarOpen}
-        onClose={() => setIsSidebarOpen(false)}
-      />
+      <Sidebar navigation={navigation} user={user} />
 
-      <div className="ml-0 sm:ml-56 lg:ml-65 min-w-0 p-3 sm:p-5">
-      
-        <button
-          type="button"
-          onClick={() => setIsSidebarOpen(true)}
-          aria-label="Open sidebar"
-          aria-expanded={isSidebarOpen}
-          className="sm:hidden mb-3 flex items-center justify-center w-10 h-10 rounded-lg bg-white text-gray-700 shadow-sm"
-        >
-          <span className="text-2xl leading-none">☰</span>
-        </button>
-
+      <div className="ml-0 sm:ml-56 lg:ml-65 min-w-0 p-3 pt-16 sm:p-5">
         <Navbar
           user={user}
           title={navbarContent[role]?.title}

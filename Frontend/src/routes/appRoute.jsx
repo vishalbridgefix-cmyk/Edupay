@@ -32,24 +32,18 @@ function AppRoutes() {
 
   // Restore authentication on page refresh
   useEffect(() => {
-  try {
-    const user = JSON.parse(localStorage.getItem("user"));
+    const user = JSON.parse(localStorage.getItem("user") || "null");
     const token = secureLocalStorage.getItem("token");
-    dispatch(restoreAuth({
-      user: user && token ? user : null,
-      token: user && token ? token : null,
-    }));
-  } catch (error) {
-    localStorage.removeItem("user");
-    secureLocalStorage.removeItem("token");
-    dispatch(restoreAuth({
-      user: null,
-      token: null,
-    }));
-  } finally {
+
+    dispatch(
+      restoreAuth({
+        user: user && token ? user : null,
+        token: user && token ? token : null,
+      }),
+    );
+
     setAuthInitialized(true);
-  }
-}, [dispatch]);
+  }, [dispatch]);
 
   const isAuthenticated = Boolean(user && token);
   const role = user?.role;
@@ -116,7 +110,7 @@ function AppRoutes() {
         {
           path: "settings",
           element: <h1>Coming Soon ....</h1>,
-        }
+        },
       ],
     },
 
@@ -158,24 +152,7 @@ function AppRoutes() {
         },
       ],
     },
-
-    // Admin routes
-    {
-      path: "/admin",
-      element:
-        isAuthenticated && role === "admin" ? (
-          <MainLayout role="admin" />
-        ) : (
-          <Navigate to="/" replace />
-        ),
-      children: [
-        {
-          path: "dashboard",
-          element: <h1>Dashboard Page</h1>,
-        },
-      ],
-    },
-
+    
     // Admin routes
     {
       path: "/admin",
@@ -199,7 +176,6 @@ function AppRoutes() {
       element: <Navigate to="/" replace />,
     },
   ]);
-
   if (!authInitialized) {
     return null;
   }

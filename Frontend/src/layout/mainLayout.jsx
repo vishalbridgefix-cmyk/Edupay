@@ -16,7 +16,7 @@ function MainLayout({ role }) {
 
   const handleLogout = async () => {
     try {
-      await dispatch(logoutUser());
+      await dispatch(logoutUser()).unwrap();
       navigate("/", { replace: true });
     } catch (error) {
       console.error("Logout failed:", error);
@@ -28,6 +28,7 @@ function MainLayout({ role }) {
       title: "Platform overview",
       subtitle: "Monitor platform health, growth and activity.",
     },
+
     instructor: {
       title: "Welcome back, Instructor",
       subtitle: "Here's your teaching activity at a glance.",
@@ -50,9 +51,10 @@ function MainLayout({ role }) {
           onLogout={handleLogout}
         />
 
-        <main className="mt-5 w-full min-w-0">
+        <main className="mt-4 w-full min-w-0">
           <Outlet />
         </main>
+
       </div>
     </div>
   );

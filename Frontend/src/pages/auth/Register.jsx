@@ -3,7 +3,6 @@ import { useNavigate } from "react-router-dom";
 import { useDispatch } from "react-redux";
 import FormInput from "../../components/auth/FormInput";
 import { UserPlus } from "lucide-react";
-import { toast } from "react-toastify";
 import { registerUser, uploadProfileImage } from "../../store/slice/authSlice";
 
 const roles = ["Learner", "Instructor", "Admin"];
@@ -12,14 +11,12 @@ const Register = () => {
   const navigate = useNavigate();
   const dispatch = useDispatch();
 
-  const [loading, setLoading] = useState(false);
   const [role, setRole] = useState("Learner");
   const [showPassword, setShowPassword] = useState(false);
 
   const profileImageRef = useRef(null);
   const [imagePreview, setImagePreview] = useState(null);
   const [uploadedImageUrl, setUploadedImageUrl] = useState("");
-  const [uploading, setUploading] = useState(false);
 
   const [formData, setFormData] = useState({
     fullName: "",
@@ -143,36 +140,19 @@ const Register = () => {
   };
 
   const handleUploadImage = async () => {
-    if (!profileImageRef.current) {
-      toast.error("Please select an image first.");
-      return;
-    }
-
-    setUploading(true);
+    if (!profileImageRef.current) return;
 
     setErrors((prevErrors) => ({
       ...prevErrors,
       profileImage: "",
     }));
 
-    try {
-      const imageUrl = await dispatch(
-        uploadProfileImage(profileImageRef.current),
-      );
+    const imageUrl = await dispatch(
+      uploadProfileImage(profileImageRef.current),
+    );
 
-      if (!imageUrl) {
-        throw new Error("Image URL was not received from the server.");
-      }
-
+    if (imageUrl) {
       setUploadedImageUrl(imageUrl);
-    } catch (error) {
-      const message = error.response?.data?.message;
-
-      toast.error(
-        Array.isArray(message) ? message.join(", ") : message || error.message,
-      );
-    } finally {
-      setUploading(false);
     }
   };
 
@@ -182,32 +162,26 @@ const Register = () => {
     if (!validateForm()) return;
 
     if (profileImageRef.current && !uploadedImageUrl) {
-      toast.error("Please upload your selected image first.");
+      setErrors((prevErrors) => ({
+        ...prevErrors,
+        profileImage: "Please upload your selected image first.",
+      }));
       return;
     }
 
-    setLoading(true);
+    const registerData = {
+      role: role.toLowerCase(),
+      fullName: formData.fullName.trim(),
+      email: formData.email.trim(),
+      phone: formData.phone.trim(),
+      password: formData.password,
+      profileImage: uploadedImageUrl,
+    };
 
-    try {
-      const registerData = {
-        role: role.toLowerCase(),
-        fullName: formData.fullName.trim(),
-        email: formData.email.trim(),
-        phone: formData.phone.trim(),
-        password: formData.password,
-        profileImage: uploadedImageUrl,
-      };
+    const success = await dispatch(registerUser(registerData));
 
-      await dispatch(registerUser(registerData));
+    if (success) {
       navigate("/");
-    } catch (error) {
-      const message = error.response?.data?.message;
-
-      toast.error(
-        Array.isArray(message) ? message.join(", ") : message || error.message,
-      );
-    } finally {
-      setLoading(false);
     }
   };
 
@@ -359,10 +333,10 @@ const Register = () => {
                       <button
                         type="button"
                         onClick={handleUploadImage}
-                        disabled={!imagePreview || uploading || loading}
+                        disabled={!imagePreview}
                         className="mt-3 rounded-lg bg-violet-100 px-4 py-2 text-xs font-semibold text-violet-700 hover:bg-violet-200 disabled:cursor-not-allowed disabled:opacity-50"
                       >
-                        {uploading ? "Uploading..." : "Upload Image"}
+                        Upload Image
                       </button>
 
                       {errors.profileImage && (
@@ -415,10 +389,9 @@ const Register = () => {
 
                 <button
                   type="submit"
-                  disabled={loading || uploading}
-                  className="w-full rounded-xl bg-violet-600 px-5 py-4 text-sm font-bold text-white shadow-sm transition hover:bg-violet-700 focus:outline-none focus:ring-4 focus:ring-violet-200 disabled:cursor-not-allowed disabled:opacity-60"
+                  className="w-full rounded-xl bg-violet-600 px-5 py-4 text-sm font-bold text-white shadow-sm transition hover:bg-violet-700 focus:outline-none focus:ring-4 focus:ring-violet-200"
                 >
-                  {loading ? "Creating account..." : "Create account →"}
+                  Create account →
                 </button>
               </form>
 

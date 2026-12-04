@@ -3,13 +3,10 @@ import { useNavigate } from "react-router-dom";
 import { useDispatch } from "react-redux";
 import { loginUser } from "../../store/slice/authSlice";
 import FormInput from "../../components/auth/FormInput";
-import { toast } from "react-toastify";
 
 export default function Login() {
   const navigate = useNavigate();
   const dispatch = useDispatch();
-
-  const [loading, setLoading] = useState(false);
 
   const [formData, setFormData] = useState({
     email: "",
@@ -44,20 +41,12 @@ export default function Login() {
 
     if (!validateForm()) return;
 
-    setLoading(true);
-
     const loginData = {
       email: formData.email.trim(),
       password: formData.password,
     };
 
-    try {
-      await dispatch(loginUser(loginData, navigate));
-    } catch (error) {
-      toast.error(error.response?.data?.message);
-    } finally {
-      setLoading(false);
-    }
+    await dispatch(loginUser(loginData, navigate));
   }
 
   const handleChange = (event) => {
@@ -152,10 +141,9 @@ export default function Login() {
 
                 <button
                   type="submit"
-                  disabled={loading}
-                  className="w-full rounded-xl bg-violet-600 px-5 py-4 text-sm font-bold text-white transition hover:bg-violet-700 focus:outline-none focus:ring-4 focus:ring-violet-200 disabled:cursor-not-allowed disabled:opacity-60"
+                  className="w-full rounded-xl bg-violet-600 px-5 py-4 text-sm font-bold text-white transition hover:bg-violet-700 focus:outline-none focus:ring-4 focus:ring-violet-200"
                 >
-                  {loading ? "Signing in..." : "Sign in →"}
+                  Sign in →
                 </button>
               </form>
 

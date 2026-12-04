@@ -3,10 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { useDispatch } from "react-redux";
 import FormInput from "../../components/auth/FormInput";
 import { UserPlus } from "lucide-react";
-import {
-  registerUser,
-  uploadProfileImage,
-} from "../../store/slice/authSlice";
+import { registerUser, uploadProfileImage } from "../../store/slice/authSlice";
 
 const roles = ["Learner", "Instructor", "Admin"];
 
@@ -14,18 +11,12 @@ const Register = () => {
   const navigate = useNavigate();
   const dispatch = useDispatch();
 
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState("");
-  const [success, setSuccess] = useState(false);
-
   const [role, setRole] = useState("Learner");
   const [showPassword, setShowPassword] = useState(false);
 
   const profileImageRef = useRef(null);
   const [imagePreview, setImagePreview] = useState(null);
-
   const [uploadedImageUrl, setUploadedImageUrl] = useState("");
-  const [uploading, setUploading] = useState(false);
 
   const [formData, setFormData] = useState({
     fullName: "",
@@ -36,6 +27,16 @@ const Register = () => {
   });
 
   const [errors, setErrors] = useState({});
+
+  const clearImage = () => {
+    if (imagePreview) {
+      URL.revokeObjectURL(imagePreview);
+    }
+
+    profileImageRef.current = null;
+    setImagePreview(null);
+    setUploadedImageUrl("");
+  };
 
   const validateForm = () => {
     const newErrors = {};
@@ -48,9 +49,7 @@ const Register = () => {
 
     if (!formData.email.trim()) {
       newErrors.email = "Email address is required.";
-    } else if (
-      !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email.trim())
-    ) {
+    } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email.trim())) {
       newErrors.email = "Please enter a valid email address.";
     }
 
@@ -98,17 +97,16 @@ const Register = () => {
       ...(name === "password" ? { confirmPassword: "" } : {}),
       ...(name === "confirmPassword" ? { confirmPassword: "" } : {}),
     }));
-
-    setError("");
-    setSuccess(false);
   };
 
-  function handleImageChange(event) {
+  const handleImageChange = (event) => {
     const file = event.target.files?.[0];
 
     if (!file) return;
 
     if (!file.type.startsWith("image/")) {
+      clearImage();
+
       setErrors((prevErrors) => ({
         ...prevErrors,
         profileImage: "Please select a valid image.",
@@ -119,6 +117,8 @@ const Register = () => {
     }
 
     if (file.size > 5 * 1024 * 1024) {
+      clearImage();
+
       setErrors((prevErrors) => ({
         ...prevErrors,
         profileImage: "Image size must be less than 5MB.",
@@ -128,59 +128,35 @@ const Register = () => {
       return;
     }
 
-    if (imagePreview) {
-      URL.revokeObjectURL(imagePreview);
-    }
+    clearImage();
 
     profileImageRef.current = file;
-    setUploadedImageUrl("");
-
     setImagePreview(URL.createObjectURL(file));
 
     setErrors((prevErrors) => ({
       ...prevErrors,
       profileImage: "",
     }));
-  }
+  };
 
-  async function handleUploadImage() {
-    if (!profileImageRef.current) {
-      setErrors((prevErrors) => ({
-        ...prevErrors,
-        profileImage: "Please select an image first.",
-      }));
-      return;
-    }
-
-    setUploading(true);
+  const handleUploadImage = async () => {
+    if (!profileImageRef.current) return;
 
     setErrors((prevErrors) => ({
       ...prevErrors,
       profileImage: "",
     }));
 
-    try {
-      const imageUrl = await dispatch(
-        uploadProfileImage(profileImageRef.current)
-      );
+    const imageUrl = await dispatch(
+      uploadProfileImage(profileImageRef.current),
+    );
 
-      if (!imageUrl) {
-        throw new Error("Image URL was not received from the server.");
-      }
-
+    if (imageUrl) {
       setUploadedImageUrl(imageUrl);
-    } catch (error) {
-      setErrors((prevErrors) => ({
-        ...prevErrors,
-        profileImage:
-          error.response?.data?.message || error.message || "Image upload failed.",
-      }));
-    } finally {
-      setUploading(false);
     }
-  }
+  };
 
-  async function handleSubmit(event) {
+  const handleSubmit = (event) => {
     event.preventDefault();
 
     if (!validateForm()) return;
@@ -193,33 +169,17 @@ const Register = () => {
       return;
     }
 
-    setLoading(true);
-    setError("");
-    setSuccess(false);
+    const registerData = {
+      role: role.toLowerCase(),
+      fullName: formData.fullName.trim(),
+      email: formData.email.trim(),
+      phone: formData.phone.trim(),
+      password: formData.password,
+      profileImage: uploadedImageUrl,
+    };
 
-    try {
-      const registerData = {
-        role: role.toLowerCase(),
-        fullName: formData.fullName.trim(),
-        email: formData.email.trim(),
-        phone: formData.phone.trim(),
-        password: formData.password,
-        profileImage: uploadedImageUrl,
-      };
-
-      await dispatch(registerUser(registerData));
-
-      setSuccess(true);
-    } catch (error) {
-      setError(
-        error.response?.data?.message ||
-          error.message ||
-          "Registration failed. Please try again."
-      );
-    } finally {
-      setLoading(false);
-    }
-  }
+    dispatch(registerUser(registerData, navigate));
+  };
 
   return (
     <main className="min-h-screen w-full bg-[#f7f7fb]">
@@ -268,7 +228,6 @@ const Register = () => {
                             ...prevErrors,
                             role: "",
                           }));
-                          setError("");
                         }}
                         className={`rounded-xl border px-2 py-3 text-xs font-semibold transition sm:px-4 sm:text-sm ${
                           role === item
@@ -280,13 +239,6 @@ const Register = () => {
                       </button>
                     ))}
                   </div>
-
-                  {role === "Admin" && (
-                    <p className="mt-3 rounded-lg bg-amber-50 px-3 py-2 text-xs leading-5 text-amber-700">
-                      Admin access should only be granted through an authorized
-                      process.
-                    </p>
-                  )}
 
                   {errors.role && (
                     <p className="mt-2 text-xs font-medium text-red-500">
@@ -377,17 +329,11 @@ const Register = () => {
                       <button
                         type="button"
                         onClick={handleUploadImage}
-                        disabled={!imagePreview || uploading}
+                        disabled={!imagePreview}
                         className="mt-3 rounded-lg bg-violet-100 px-4 py-2 text-xs font-semibold text-violet-700 hover:bg-violet-200 disabled:cursor-not-allowed disabled:opacity-50"
                       >
-                        {uploading ? "Uploading..." : "Upload Image"}
+                        Upload Image
                       </button>
-
-                      {uploadedImageUrl && (
-                        <p className="mt-2 text-xs font-medium text-green-600">
-                          Image uploaded successfully.
-                        </p>
-                      )}
 
                       {errors.profileImage && (
                         <p className="mt-1 text-xs font-medium text-red-500">
@@ -437,22 +383,11 @@ const Register = () => {
                   </div>
                 </div>
 
-                {error && (
-                  <p className="text-sm text-red-600">{error}</p>
-                )}
-
-                {success && (
-                  <p className="text-sm text-green-600">
-                    Account created successfully. Please sign in.
-                  </p>
-                )}
-
                 <button
                   type="submit"
-                  disabled={loading || uploading}
-                  className="w-full rounded-xl bg-violet-600 px-5 py-4 text-sm font-bold text-white shadow-sm transition hover:bg-violet-700 focus:outline-none focus:ring-4 focus:ring-violet-200 disabled:cursor-not-allowed disabled:opacity-60"
+                  className="w-full rounded-xl bg-violet-600 px-5 py-4 text-sm font-bold text-white shadow-sm transition hover:bg-violet-700 focus:outline-none focus:ring-4 focus:ring-violet-200"
                 >
-                  {loading ? "Creating account..." : "Create account →"}
+                  Create account →
                 </button>
               </form>
 

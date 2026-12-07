@@ -76,6 +76,23 @@ export const Messages = Object.freeze({
   MODULE_DELETED: "Module deleted successfully",
   COURSE_VIEW_FORBIDDEN: "You are not allowed to view this course",
 
+  CARD_HOLDER_REQUIRED: "Card holder name is required",
+  CARD_HOLDER_MIN: "Card holder name must be at least 3 characters",
+  CARD_HOLDER_MAX: "Card holder name cannot exceed 100 characters",
+  LAST_FOUR_REQUIRED: "Last four digits are required",
+  LAST_FOUR_INVALID: "Last four digits must contain exactly 4 digits",
+  EXPIRY_MONTH_REQUIRED: "Expiry month is required",
+  EXPIRY_MONTH_INVALID: "Expiry month must be between 01 and 12",
+  EXPIRY_YEAR_REQUIRED: "Expiry year is required",
+  EXPIRY_YEAR_INVALID: "Expiry year must contain 4 digits",
+  CARD_TYPE_INVALID: "Invalid card type",
+  CARD_NOT_FOUND: "Saved card not found",
+  CARD_CREATED: "Card saved successfully",
+  CARDS_FETCHED: "Saved cards fetched successfully",
+  CARD_UPDATED: "Saved card updated successfully",
+  CARD_DELETED: "Saved card deleted successfully",
+  SAVE_CARD_UPDATE_FIELD_REQUIRED: "At least one valid field is required",
+
   // Common
   NO_VALID_FIELDS: "No valid fields provided to update",
 // Authorization Messages

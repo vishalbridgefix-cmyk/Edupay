@@ -1,14 +1,41 @@
 import { useState } from "react";
-import { CreditCard, QrCode, X } from "lucide-react";
+import { ChevronDown, CreditCard, QrCode, X } from "lucide-react";
+import {
+  siAmericanexpress,
+  siDiscover,
+  siMastercard,
+  siVisa,
+} from "simple-icons";
 
 import { formatPrice } from "./paymentUtils.js";
 
 const QR_CODE_IMAGE_URL =
   "/Screenshot_2026-12-07-11-44-32-63_944a2809ea1b4cda6ef12d1db9048ed3.jpg";
+const CARD_BRANDS = [
+  { label: "Visa", icon: siVisa },
+  { label: "Mastercard", icon: siMastercard },
+  { label: "American Express", icon: siAmericanexpress },
+  { label: "Discover", icon: siDiscover },
+];
+
+function CardBrandLogo({ icon, label }) {
+  return (
+    <svg
+      aria-label={`${label} logo`}
+      role="img"
+      viewBox={icon.viewBox}
+      className="h-5 w-9 shrink-0"
+    >
+      <path d={icon.path} fill={`#${icon.hex}`} />
+    </svg>
+  );
+}
 
 function CourseCheckoutForm({ course, onClose }) {
   const [submitted, setSubmitted] = useState(false);
   const [paymentMethod, setPaymentMethod] = useState(null);
+  const [selectedCardBrand, setSelectedCardBrand] = useState(CARD_BRANDS[0]);
+  const [isCardBrandMenuOpen, setIsCardBrandMenuOpen] = useState(false);
 
   const handleSubmit = (event) => {
     event.preventDefault();
@@ -132,6 +159,79 @@ function CourseCheckoutForm({ course, onClose }) {
                 <legend className="text-sm font-semibold text-gray-800">
                   Card details
                 </legend>
+                <div
+                  className="relative pt-1"
+                  onBlur={(event) => {
+                    if (!event.currentTarget.contains(event.relatedTarget)) {
+                      setIsCardBrandMenuOpen(false);
+                    }
+                  }}
+                  onKeyDown={(event) => {
+                    if (event.key === "Escape") {
+                      setIsCardBrandMenuOpen(false);
+                    }
+                  }}
+                >
+                  <span className="mb-1.5 block text-xs font-medium text-gray-700">
+                    Card network
+                  </span>
+                  <button
+                    type="button"
+                    role="combobox"
+                    aria-label="Select card network"
+                    aria-haspopup="listbox"
+                    aria-expanded={isCardBrandMenuOpen}
+                    aria-controls="card-brand-options"
+                    onClick={() =>
+                      setIsCardBrandMenuOpen((isOpen) => !isOpen)
+                    }
+                    className="flex h-11 w-full items-center justify-between rounded-md border border-gray-300 bg-white px-3 text-sm text-gray-700 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                  >
+                    <span className="flex items-center gap-2">
+                      <CardBrandLogo
+                        icon={selectedCardBrand.icon}
+                        label={selectedCardBrand.label}
+                      />
+                      {selectedCardBrand.label}
+                    </span>
+                    <ChevronDown
+                      size={16}
+                      className={`transition-transform ${
+                        isCardBrandMenuOpen ? "rotate-180" : ""
+                      }`}
+                    />
+                  </button>
+                  {isCardBrandMenuOpen && (
+                    <div
+                      id="card-brand-options"
+                      role="listbox"
+                      aria-label="Card networks"
+                      className="absolute z-10 mt-1 w-full rounded-md border border-gray-200 bg-white p-1 shadow-lg"
+                    >
+                      {CARD_BRANDS.map((brand) => (
+                        <button
+                          key={brand.label}
+                          type="button"
+                          role="option"
+                          aria-selected={
+                            selectedCardBrand.label === brand.label
+                          }
+                          onClick={() => {
+                            setSelectedCardBrand(brand);
+                            setIsCardBrandMenuOpen(false);
+                          }}
+                          className="flex w-full items-center gap-2 rounded px-2 py-2 text-left text-sm text-gray-700 transition hover:bg-violet-50"
+                        >
+                          <CardBrandLogo
+                            icon={brand.icon}
+                            label={brand.label}
+                          />
+                          {brand.label}
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                </div>
                 <label className="block text-xs font-medium text-gray-700">
                   Card information
                   <input

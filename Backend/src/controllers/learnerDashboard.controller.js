@@ -1,6 +1,6 @@
 import mongoose from "mongoose";
 
-import Enrollment from "../models/enrollement.model.js";
+import Enrollment from "../models/enrollment.model.js";
 import LearningActivity from "../models/learningActivity.model.js";
 import userModel from "../models/user.model.js";
 import LearnerSchedule from "../models/learnerSchedule.model.js";

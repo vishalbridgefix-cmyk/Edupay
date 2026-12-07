@@ -1,15 +1,12 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useDispatch } from "react-redux";
-import { toast } from "react-toastify";
 import { loginUser } from "../../store/slice/authSlice";
 import FormInput from "../../components/auth/FormInput";
 
 export default function Login() {
   const navigate = useNavigate();
   const dispatch = useDispatch();
-
-  const [loading, setLoading] = useState(false);
 
   const [formData, setFormData] = useState({
     email: "",
@@ -24,9 +21,7 @@ export default function Login() {
 
     if (!formData.email.trim()) {
       newErrors.email = "Email address is required.";
-    } else if (
-      !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email.trim())
-    ) {
+    } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email.trim())) {
       newErrors.email = "Please enter a valid email address.";
     }
 
@@ -41,30 +36,17 @@ export default function Login() {
     return Object.keys(newErrors).length === 0;
   };
 
-  async function handleSubmit(event) {
+  function handleSubmit(event) {
     event.preventDefault();
 
     if (!validateForm()) return;
-
-    setLoading(true);
 
     const loginData = {
       email: formData.email.trim(),
       password: formData.password,
     };
 
-    try {
-      await dispatch(loginUser(loginData, navigate));
-      toast.success("Login successful. Welcome back!");
-    } catch (error) {
-      toast.error(
-        error.response?.data?.message ||
-          error.message ||
-          "Login failed. Please try again."
-      );
-    } finally {
-      setLoading(false);
-    }
+    dispatch(loginUser(loginData, navigate));
   }
 
   const handleChange = (event) => {
@@ -159,10 +141,9 @@ export default function Login() {
 
                 <button
                   type="submit"
-                  disabled={loading}
-                  className="w-full rounded-xl bg-violet-600 px-5 py-4 text-sm font-bold text-white transition hover:bg-violet-700 focus:outline-none focus:ring-4 focus:ring-violet-200 disabled:cursor-not-allowed disabled:opacity-60"
+                  className="w-full rounded-xl bg-violet-600 px-5 py-4 text-sm font-bold text-white transition hover:bg-violet-700 focus:outline-none focus:ring-4 focus:ring-violet-200"
                 >
-                  {loading ? "Signing in..." : "Sign in →"}
+                  Sign in →
                 </button>
               </form>
 

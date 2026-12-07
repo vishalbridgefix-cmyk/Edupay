@@ -14,6 +14,11 @@ function MainLayout({ role }) {
   const navigate = useNavigate();
   const location = useLocation();
 
+  const [isSidebarOpen, setIsSidebarOpen] = useState(false);
+  const [learningSubtitle, setLearningSubtitle] = useState(
+    "Choose a course and module to begin.",
+  );
+
   const navigation = getNavigation(role);
 
   const handleLogout = async () => {

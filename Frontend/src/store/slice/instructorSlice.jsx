@@ -1,77 +1,49 @@
 import { createSlice } from "@reduxjs/toolkit";
 import api from "../../service/api";
 import { STATUS_CODES } from "../../enums/statusCode";
-import moment from "moment";
+import { API_URL } from "../../service/apiConstant";
+import { toast } from "react-toastify";
 
-const slice = createSlice({
+const initialState = {
+  courses: [],
+  courseDetails: {},
+};
+
+const instructorSlice = createSlice({
   name: "instructor",
-  initialState: {
-    instructors: [],
-    courses: [],
-    courseDetails: null,
-  },
+  initialState,
   reducers: {
     fetchCoursesSuccess: (state, action) => {
       state.courses = action.payload;
     },
-
     createCourseSuccess: (state, action) => {
       state.courses.push(action.payload);
     },
-
     updateCourseSuccess: (state, action) => {
-      state.courseDetails = action.payload;
-
-      const index = state.courses.findIndex(
-        (course) => course._id === action.payload._id,
+      state.courses = state.courses.map((course) =>
+        course._id === action.payload._id ? action.payload : course
       );
-
-      if (index !== -1) {
-        state.courses[index] = {
-          ...state.courses[index],
-          ...action.payload,
-        };
-      }
+      state.courseDetails = action.payload;
     },
-
     deleteCourseSuccess: (state, action) => {
       state.courses = state.courses.filter(
-        (course) => course._id !== action.payload,
+        (course) => course._id !== action.payload
       );
     },
-
     fetchCourseByIdSuccess: (state, action) => {
       state.courseDetails = action.payload;
     },
-
     publishCourseSuccess: (state, action) => {
       state.courseDetails = action.payload;
-
-      const index = state.courses.findIndex(
-        (course) => course._id === action.payload._id,
+      state.courses = state.courses.map((course) =>
+        course._id === action.payload._id ? action.payload : course
       );
-
-      if (index !== -1) {
-        state.courses[index] = {
-          ...state.courses[index],
-          ...action.payload,
-        };
-      }
     },
-
     draftCourseSuccess: (state, action) => {
       state.courseDetails = action.payload;
-
-      const index = state.courses.findIndex(
-        (course) => course._id === action.payload._id,
+      state.courses = state.courses.map((course) =>
+        course._id === action.payload._id ? action.payload : course
       );
-
-      if (index !== -1) {
-        state.courses[index] = {
-          ...state.courses[index],
-          ...action.payload,
-        };
-      }
     },
   },
 });
@@ -84,84 +56,144 @@ export const {
   fetchCourseByIdSuccess,
   publishCourseSuccess,
   draftCourseSuccess,
-} = slice.actions;
+} = instructorSlice.actions;
 
-// Fetch instructor courses
-export const fetchMyCourses = (setLoading) => async (dispatch) => {
-  setLoading?.(true);
+export const fetchMyCourses =
+  (setLoading) => async (dispatch) => {
+    try {
+      const response = await api.get(API_URL.Course.getCourses);
 
+      if (response.status === STATUS_CODES.OK) {
+        dispatch(fetchCoursesSuccess(response.data.data));
+      }
+    } catch (error) {
+      toast.error(
+        error.response?.data?.message || "Failed to fetch courses."
+      );
+    } finally {
+      setLoading?.(false);
+    }
+  };
+
+export const createCourse =
+  (courseData, showSuccessToast = true) => async (dispatch) => {
+    try {
+      const response = await api.post(
+        API_URL.Course.createCourse,
+        courseData
+      );
+
+      if (response.status === STATUS_CODES.CREATED) {
+        dispatch(createCourseSuccess(response.data.data));
+
+        if (showSuccessToast) {
+          toast.success(response.data.message || "Course created successfully.");
+        }
+
+        return response.data.data;
+      }
+    } catch (error) {
+      toast.error(
+        error.response?.data?.message || "Failed to create course."
+      );
+    }
+  };
+
+export const updateCourse =
+  (courseId, courseData, setLoading, showSuccessToast = true) =>
+  async (dispatch) => {
+    try {
+      const response = await api.patch(
+        `${API_URL.Course.updateCourse}/${courseId}`,
+        courseData
+      );
+
+      if (response.status === STATUS_CODES.OK) {
+        dispatch(updateCourseSuccess(response.data.data));
+
+        if (showSuccessToast) {
+          toast.success(response.data.message || "Course updated successfully.");
+        }
+
+        return response.data.data;
+      }
+    } catch (error) {
+      toast.error(
+        error.response?.data?.message || "Failed to update course."
+      );
+    } finally {
+      setLoading?.(false);
+    }
+  };
+
+export const deleteCourse = (courseId) => async (dispatch) => {
   try {
-    const response = await api.get("/instructor/courses/getCourses", {
-      params: { _t: moment().valueOf() },
-    });
+    const response = await api.delete(
+      `${API_URL.Course.deleteCourse}/${courseId}`
+    );
 
     if (response.status === STATUS_CODES.OK) {
-      dispatch(fetchCoursesSuccess(response.data.data));
+      dispatch(deleteCourseSuccess(courseId));
+      toast.success(response.data.message || "Course deleted successfully.");
     }
-
-    return response.data.data;
-  } finally {
-    setLoading?.(false);
+  } catch (error) {
+    toast.error(
+      error.response?.data?.message || "Failed to delete course."
+    );
   }
 };
 
-// Create course
-export const createCourse = (courseData) => async (dispatch) => {
-  const response = await api.post("/instructor/courses", courseData);
-
-  dispatch(createCourseSuccess(response.data.data));
-
-  return response.data.data;
-};
-
-// Update course
-export const updateCourse = (courseId, courseData) => async (dispatch) => {
-  const response = await api.patch(
-    `/instructor/courses/${courseId}`,
-    courseData,
-  );
-
-  dispatch(updateCourseSuccess(response.data.data));
-
-  return response.data.data;
-};
-
-// Delete course
-export const deleteCourse = (courseId) => async (dispatch) => {
-  await api.delete(`/instructor/courses/${courseId}`);
-
-  dispatch(deleteCourseSuccess(courseId));
-
-  return courseId;
-};
-
-// Fetch course by ID
 export const fetchCourseById = (courseId) => async (dispatch) => {
-  const response = await api.get(`/instructor/courses/${courseId}`, {
-    params: { _t: moment().valueOf() },
-  });
+  try {
+    const response = await api.get(
+      `${API_URL.Course.getCourseById}/${courseId}`
+    );
 
-  dispatch(fetchCourseByIdSuccess(response.data.data));
-
-  return response.data.data;
+    if (response.status === STATUS_CODES.OK) {
+      dispatch(fetchCourseByIdSuccess(response.data.data));
+      return response.data.data;
+    }
+  } catch (error) {
+    toast.error(
+      error.response?.data?.message || "Failed to fetch course."
+    );
+  }
 };
 
-// Publish course
 export const publishCourse = (courseId) => async (dispatch) => {
-  const response = await api.patch(`/instructor/courses/publish/${courseId}`);
+  try {
+    const response = await api.patch(
+      `${API_URL.Course.publishCourse}/${courseId}`
+    );
 
-  dispatch(publishCourseSuccess(response.data.data));
-
-  return response.data.data;
+    if (response.status === STATUS_CODES.OK) {
+      dispatch(publishCourseSuccess(response.data.data));
+      toast.success(response.data.message || "Course published successfully.");
+      return response.data.data;
+    }
+  } catch (error) {
+    toast.error(
+      error.response?.data?.message || "Failed to publish course."
+    );
+  }
 };
 
-// Move course to draft
 export const draftCourse = (courseId) => async (dispatch) => {
-  const response = await api.patch(`/instructor/courses/draft/${courseId}`);
+  try {
+    const response = await api.patch(
+      `${API_URL.Course.draftCourse}/${courseId}`
+    );
 
-  dispatch(draftCourseSuccess(response.data.data));
-
-  return response.data.data;
+    if (response.status === STATUS_CODES.OK) {
+      dispatch(draftCourseSuccess(response.data.data));
+      toast.success(response.data.message || "Course moved to draft.");
+      return response.data.data;
+    }
+  } catch (error) {
+    toast.error(
+      error.response?.data?.message || "Failed to move course to draft."
+    );
+  }
 };
 
-export default slice.reducer;
+export default instructorSlice.reducer;

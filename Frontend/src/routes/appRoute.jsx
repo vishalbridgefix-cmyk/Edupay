@@ -1,27 +1,17 @@
-
 import { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { useRoutes, Navigate } from "react-router-dom";
-
 import secureLocalStorage from "react-secure-storage";
 import { restoreAuth } from "../store/slice/authSlice";
-
 import MainLayout from "../layout/mainLayout.jsx";
-import AuthLayout from "../layout/authLayout.jsx";
-
+import AuthLayout from "../layout/authLayout.jsx"; 
 import Login from "../pages/auth/Login";
 import Register from "../pages/auth/Register";
-
 import MyCourses from "../pages/instructor/MyCourses";
 import CourseBuilder from "../pages/instructor/CourseBuilder";
 import Dashboard from "../pages/instructor/Dashboard";
-
 import LearnerDashboard from "../pages/learner/Dashboard/index.jsx";
-
-import Curriculum, {
-  CurriculumOverview,
-  CurriculumLessonEditor,
-} from "../pages/instructor/Curriculum";
+import Curriculum, { CurriculumOverview,CurriculumLessonEditor,} from "../pages/instructor/Curriculum";
 
 function AppRoutes() {
   const dispatch = useDispatch();
@@ -136,6 +126,10 @@ function AppRoutes() {
           path: "course-builder",
           element: <CourseBuilder />,
         },
+        {
+  path: "course-builder/:courseId",
+  element: <CourseBuilder />,
+},
         {
           path: "curriculum",
           element: <Curriculum />,

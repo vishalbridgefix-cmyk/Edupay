@@ -1,11 +1,9 @@
 import express from "express";
-import cors from "cors";
 import saveCardRoutes from "./src/routes/saveCard.routes.js";
 
 const app = express();
 
 // Middlewares
-app.use(cors());
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 

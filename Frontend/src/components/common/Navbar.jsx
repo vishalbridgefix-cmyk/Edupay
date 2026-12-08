@@ -51,14 +51,6 @@ function Navbar({ user, title, subtitle, onLogout }) {
           />
         </div>
 
-        <button
-          type="button"
-          aria-label="Notifications"
-          className="w-9 h-9 bg-white border border-gray-200 rounded-full flex items-center justify-center text-gray-500 hover:bg-gray-50"
-        >
-          <Bell size={14} />
-        </button>
-
         <div className="relative">
           <button
             type="button"

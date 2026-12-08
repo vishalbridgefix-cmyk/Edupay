@@ -47,6 +47,12 @@ export const Messages = Object.freeze({
   COMPLETE_COURSE_DETAILS:
     "Please complete all required course details before publishing",
 
+  // Enrollment Messages
+  ENROLLMENT_CREATED: "Course enrolled successfully",
+  ENROLLMENT_COURSE_NOT_FOUND: "Published course not found",
+  ENROLLMENT_ALREADY_EXISTS: "You are already enrolled in this course",
+  ENROLLMENT_FAILED: "Unable to enroll in this course",
+
   // Instructor / Auth Messages
   INSTRUCTOR_AUTH_REQUIRED: "Instructor authentication is required",
   INSTRUCTOR_ID_NOT_FOUND: "Instructor id not found",
@@ -186,6 +192,11 @@ export const validationMessages = Object.freeze({
   FIELD_REQUIRED: "This field is required",
   VALUE_INVALID: "Invalid value provided",
   COURSE_VALIDATION_FAILED: "Course validation failed",
+  ENROLLMENT_COURSE_REQUIRED: "Course ID is required",
+  ENROLLMENT_COURSE_INVALID: "Course ID must be a valid MongoDB ID",
+  ENROLLMENT_PAYMENT_METHOD_REQUIRED: "Payment method is required",
+  ENROLLMENT_PAYMENT_METHOD_INVALID: "Payment method must be card or qr",
+  ENROLLMENT_VALIDATION_FAILED: "Enrollment validation failed",
 
       LESSON_TITLE_REQUIRED: "Lesson title is required",
     LESSON_TITLE_MIN: "Lesson title must be at least 3 characters",

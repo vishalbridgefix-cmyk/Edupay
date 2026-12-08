@@ -9,13 +9,13 @@ import CourseCheckoutForm from "./Sub Component/CourseCheckoutForm.jsx";
 function CourseDetail() {
   const { courseId } = useParams();
   const navigate = useNavigate();
-  const [course, setCourse] = useState(null);
-  const [loading, setLoading] = useState(true);
+  const [course, setCourse] = useState(null);//Store courses details come from backend
+  const [loading, setLoading] = useState(true);//Track course data is load or not
   const [error, setError] = useState("");
-  const [isCheckoutOpen, setIsCheckoutOpen] = useState(false);
+  const [isCheckoutOpen, setIsCheckoutOpen] = useState(false);//For check out pop up
 
   useEffect(() => {
-    const controller = new AbortController();
+    const controller = new AbortController();//For cancel the api request 
 
     const loadCourse = async () => {
       setLoading(true);
@@ -82,7 +82,7 @@ function CourseDetail() {
   const instructorName =
     typeof course.instructor === "object"
       ? course.instructor?.fullName || course.instructor?.name || "Instructor"
-      : "Instructor";
+      : "Instructor"; //For showing the instructor name comes from backend
 
   return (
     <div className="space-y-5 pb-4">

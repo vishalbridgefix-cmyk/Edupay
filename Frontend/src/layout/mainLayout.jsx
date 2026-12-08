@@ -17,7 +17,7 @@ function MainLayout({ role }) {
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const [learningSubtitle, setLearningSubtitle] = useState(
     "Choose a course and module to begin.",
-  );
+  );//Used for learning page subtitle dynamically
 
   const navigation = getNavigation(role);
 

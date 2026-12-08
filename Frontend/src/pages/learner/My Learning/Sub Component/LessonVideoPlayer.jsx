@@ -1,6 +1,8 @@
+
 import { useEffect, useState } from "react";
 
 import api from "../../../../service/api";
+import { LESSON_MESSAGES } from "../../../../helper/lessonEnums";
 
 function LessonVideoPlayer({ moduleId }) {
   const [lessons, setLessons] = useState([]);
@@ -30,6 +32,7 @@ function LessonVideoPlayer({ moduleId }) {
           `/instructor/lessons/module/${moduleId}`,
           { signal: controller.signal },
         );
+
         const moduleLessons = response.data.data || [];
 
         if (!controller.signal.aborted) {
@@ -41,7 +44,7 @@ function LessonVideoPlayer({ moduleId }) {
           setError(
             requestError.response?.data?.message ||
               requestError.message ||
-              "Unable to load module lessons.",
+              LESSON_MESSAGES.LOAD_ERROR,
           );
         }
       } finally {
@@ -74,20 +77,23 @@ function LessonVideoPlayer({ moduleId }) {
         ) : (
           <div className="flex aspect-video items-center justify-center rounded-xl bg-[#252143] px-5 text-center text-sm text-white">
             {loading
-              ? "Loading lesson..."
+              ? LESSON_MESSAGES.LOADING
               : selectedLesson
-                ? "This lesson does not have a video."
-                : "No lessons are available in this module yet."}
+                ? LESSON_MESSAGES.NO_VIDEO
+                : LESSON_MESSAGES.NO_LESSONS}
           </div>
         )}
 
-        {error && <p className="mt-3 text-xs text-red-600">{error}</p>}
+        {error && (
+          <p className="mt-3 text-xs text-red-600">{error}</p>
+        )}
 
         {selectedLesson && (
           <div className="mt-4">
             <h2 className="text-base font-bold text-[#24213d]">
               {selectedLesson.title}
             </h2>
+
             {(selectedLesson.notes || selectedLesson.description) && (
               <p className="mt-2 whitespace-pre-line text-sm leading-6 text-gray-500">
                 {selectedLesson.notes || selectedLesson.description}
@@ -98,9 +104,14 @@ function LessonVideoPlayer({ moduleId }) {
       </div>
 
       <aside className="rounded-xl border border-gray-100 p-4">
-        <h2 className="text-sm font-bold text-[#24213d]">Lessons</h2>
+        <h2 className="text-sm font-bold text-[#24213d]">
+          Lessons
+        </h2>
+
         {loading ? (
-          <p className="mt-3 text-xs text-gray-500">Loading lessons...</p>
+          <p className="mt-3 text-xs text-gray-500">
+            {LESSON_MESSAGES.LOADING_LESSONS}
+          </p>
         ) : lessons.length > 0 ? (
           <div className="mt-3 max-h-80 space-y-1 overflow-y-auto">
             {lessons.map((lesson, index) => {
@@ -111,7 +122,9 @@ function LessonVideoPlayer({ moduleId }) {
                 <button
                   key={lesson._id}
                   type="button"
-                  onClick={() => setSelectedLessonId(String(lesson._id))}
+                  onClick={() =>
+                    setSelectedLessonId(String(lesson._id))
+                  }
                   aria-current={isSelected ? "true" : undefined}
                   className={`w-full rounded-lg px-3 py-2 text-left text-xs transition ${
                     isSelected
@@ -126,7 +139,7 @@ function LessonVideoPlayer({ moduleId }) {
           </div>
         ) : (
           <p className="mt-3 text-xs text-gray-500">
-            No lessons in this module yet.
+            {LESSON_MESSAGES.EMPTY_MODULE}
           </p>
         )}
       </aside>

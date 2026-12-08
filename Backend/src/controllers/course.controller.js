@@ -72,7 +72,7 @@ const getAllCourses = async (req, res) => {
       status: "Published",
     })
       .populate("instructor", "fullName")
-      .sort({ createdAt: -1 });
+      .sort({ createdAt: -1 });//ive changed this becuase i want the name of instructore in explore course page so i add populate 
 
     return res.status(HttpStatusCode.SUCCESS).json({
       success: true,
@@ -103,7 +103,7 @@ const getCourseById = async (req, res) => {
     const course = await Course.findById(courseId).populate(
       "instructor",
       "fullName",
-    );
+    );//ive changed this becuase i want the name of instructore in explore course page so i add populate 
 
     if (!course) {
       return res.status(HttpStatusCode.NOT_FOUND).json({

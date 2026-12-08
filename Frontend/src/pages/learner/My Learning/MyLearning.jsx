@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import { useOutletContext } from "react-router-dom";
+import { useOutletContext } from "react-router-dom";//used for recive parent layout data or function
 
 import api from "../../../service/api";
 import { fetchContinueLearning } from "../../../store/slice/learnerSlice";
@@ -13,9 +13,9 @@ function MyLearning() {
     useSelector((state) => state.learner);
   const [selectedCourseId, setSelectedCourseId] = useState("");
   const [selectedModuleId, setSelectedModuleId] = useState("");
-  const [modules, setModules] = useState([]);
-  const [modulesLoading, setModulesLoading] = useState(false);
-  const [modulesError, setModulesError] = useState("");
+  const [modules, setModules] = useState([]);//module list fetched from backend
+  const [modulesLoading, setModulesLoading] = useState(false);//Check that module is fetched or not
+  const [modulesError, setModulesError] = useState("");//Check that any error comes or not in module fetched time
 
   const selectedCourse =
     continueLearning.find(
@@ -51,7 +51,6 @@ function MyLearning() {
 
         if (!controller.signal.aborted) {
           setModules(courseModules);
-          setSelectedModuleId(courseModules[0]?._id || "");
         }
       } catch (error) {
         if (!controller.signal.aborted) {

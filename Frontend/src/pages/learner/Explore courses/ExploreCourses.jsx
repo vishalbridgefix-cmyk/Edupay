@@ -8,10 +8,10 @@ import ExploreCoursesLoader from "./Sub Component/ExploreCoursesLoader.jsx";
 import { fetchPublishedCourses } from "../../../store/slice/learnerSlice";
 
 function ExploreCourses() {
-  const dispatch = useDispatch();
+  const dispatch = useDispatch();//use to execute redux actions
 
   const { publishedCourses, publishedCoursesLoading, publishedCoursesError } =
-    useSelector((state) => state.learner);
+    useSelector((state) => state.learner);//Using for access the data from redux to learner
 
   const [search, setSearch] = useState("");
   const [category, setCategory] = useState("All categories");

@@ -10,21 +10,27 @@ import { toast } from "react-toastify";
 
 import api from "../../../../service/api";
 import { API_URL } from "../../../../service/apiConstant";
+import {
+  CHECKOUT_CARD_TYPES,
+  CHECKOUT_COUNTRIES,
+  CHECKOUT_MESSAGES,
+  CHECKOUT_PAYMENT_METHODS,
+} from "../../../../enums/lessonEnums";
 import { formatPrice } from "./paymentUtils.js";
 
 const QR_CODE_IMAGE_URL =
   "/Screenshot_2026-12-07-11-44-32-63_944a2809ea1b4cda6ef12d1db9048ed3.jpg";
 const CARD_BRANDS = [
-  { label: "Visa", icon: siVisa },
-  { label: "Mastercard", icon: siMastercard },
-  { label: "American Express", icon: siAmericanexpress },
-  { label: "Discover", icon: siDiscover },
+  { label: CHECKOUT_CARD_TYPES.VISA, icon: siVisa },
+  { label: CHECKOUT_CARD_TYPES.MASTERCARD, icon: siMastercard },
+  { label: CHECKOUT_CARD_TYPES.AMERICAN_EXPRESS, icon: siAmericanexpress },
+  { label: CHECKOUT_CARD_TYPES.DISCOVER, icon: siDiscover },
 ];
 
 function CardBrandLogo({ icon, label }) {
   return (
     <svg
-      aria-label={`${label} logo`}
+      aria-label={CHECKOUT_MESSAGES.CARD_BRAND_LOGO(label)}
       role="img"
       viewBox={icon.viewBox}
       className="h-5 w-9 shrink-0"
@@ -35,35 +41,32 @@ function CardBrandLogo({ icon, label }) {
 }
 
 function CourseCheckoutForm({ course, onClose }) {
-  const [submitted, setSubmitted] = useState(false);
-  const [submissionMessage, setSubmissionMessage] = useState("");
-  const [paymentMethod, setPaymentMethod] = useState(null);
-  const [selectedCardBrand, setSelectedCardBrand] = useState(CARD_BRANDS[0]);
+  const [paymentMethod, setPaymentMethod] = useState(null); // Selected payment method (card or QR).
   const [selectedCardType, setSelectedCardType] = useState(
     CARD_BRANDS[0].label,
+  ); // Selected card network.
+  const selectedCardBrand = CARD_BRANDS.find(
+    (brand) => brand.label === selectedCardType,
   );
-  const [cardNumber, setCardNumber] = useState("");
-  const [cvc, setCvc] = useState("");
-  const [cardholderName, setCardholderName] = useState("");
-  const [expiry, setExpiry] = useState("");
-  const [selectedSavedCardId, setSelectedSavedCardId] = useState("");
-  const [isCardBrandMenuOpen, setIsCardBrandMenuOpen] = useState(false);
-  const [savedCards, setSavedCards] = useState([]);
-  const [isLoadingSavedCards, setIsLoadingSavedCards] = useState(true);
-  const [savedCardError, setSavedCardError] = useState("");
-  const [saveCardError, setSaveCardError] = useState("");
-  const [shouldSaveCard, setShouldSaveCard] = useState(false);
-  const [isEnrolling, setIsEnrolling] = useState(false);
-  const [isEnrolled, setIsEnrolled] = useState(false);
-  const [deletingCardId, setDeletingCardId] = useState("");
+  const [cardNumber, setCardNumber] = useState(""); // Card number entered for checkout.
+  const [cvc, setCvc] = useState(""); // Security code entered for checkout.
+  const [cardholderName, setCardholderName] = useState(""); // Cardholder name, including saved-card autofill.
+  const [expiry, setExpiry] = useState(""); // Expiration date, including saved-card autofill.
+  const [selectedSavedCardId, setSelectedSavedCardId] = useState(""); // ID of the selected saved card.
+  const [isCardBrandMenuOpen, setIsCardBrandMenuOpen] = useState(false); // Controls the card network menu.
+  const [savedCards, setSavedCards] = useState([]); // Saved card summaries for this learner.
+  const [isLoadingSavedCards, setIsLoadingSavedCards] = useState(true); // Indicates saved cards are loading.
+  const [savedCardError, setSavedCardError] = useState(""); // Error loading or deleting a saved card.
+  const [saveCardError, setSaveCardError] = useState(""); // Validation or API error when saving a card summary.
+  const [shouldSaveCard, setShouldSaveCard] = useState(false); // Whether to save this card summary after enrollment.
+  const [isEnrolling, setIsEnrolling] = useState(false); // Indicates an enrollment request is in progress.
+  const [isEnrolled, setIsEnrolled] = useState(false); // Indicates enrollment succeeded.
+  const [deletingCardId, setDeletingCardId] = useState(""); // ID of the saved card currently being deleted.
 
   useEffect(() => {
     const controller = new AbortController();
 
     const loadSavedCards = async () => {
-      setIsLoadingSavedCards(true);
-      setSavedCardError("");
-
       try {
         const response = await api.get(API_URL.SavedCard.list, {
           signal: controller.signal,
@@ -72,7 +75,8 @@ function CourseCheckoutForm({ course, onClose }) {
       } catch (error) {
         if (!controller.signal.aborted) {
           setSavedCardError(
-            error.response?.data?.message || "Unable to load saved cards.",
+            error.response?.data?.message ||
+              CHECKOUT_MESSAGES.SAVED_CARDS_LOAD_FAILED,
           );
         }
       } finally {
@@ -90,12 +94,11 @@ function CourseCheckoutForm({ course, onClose }) {
   const handleSubmit = async (event) => {
     event.preventDefault();
     const form = event.currentTarget;
-    setSubmitted(false);
     setSaveCardError("");
 
     const formData = new FormData(form);
     const cardNumber = String(formData.get("cardNumber") || "").replace(
-      /\D/g,
+      /\D/g, //This line remove the space and hyperhence
       "",
     );
     const expiry = String(formData.get("expiry") || "").replace(/\D/g, "");
@@ -105,7 +108,7 @@ function CourseCheckoutForm({ course, onClose }) {
 
     if (shouldSaveCard) {
       if (cardNumber.length < 12 || cardNumber.length > 19) {
-        setSaveCardError("Enter a valid card number before saving.");
+        setSaveCardError(CHECKOUT_MESSAGES.INVALID_CARD_NUMBER);
         return;
       }
 
@@ -114,14 +117,12 @@ function CourseCheckoutForm({ course, onClose }) {
         Number(expiry.slice(0, 2)) < 1 ||
         Number(expiry.slice(0, 2)) > 12
       ) {
-        setSaveCardError("Enter the expiry date in MM / YY format.");
+        setSaveCardError(CHECKOUT_MESSAGES.INVALID_EXPIRY);
         return;
       }
 
       if (cardHolderName.length < 3 || cardHolderName.length > 100) {
-        setSaveCardError(
-          "Cardholder name must be between 3 and 100 characters.",
-        );
+        setSaveCardError(CHECKOUT_MESSAGES.INVALID_CARDHOLDER_NAME);
         return;
       }
 
@@ -142,9 +143,8 @@ function CourseCheckoutForm({ course, onClose }) {
         paymentMethod,
       });
 
-      toast.success("Course enrolled successfully");
-      setSubmissionMessage("Course enrolled successfully.");
-      setSubmitted(true);
+      toast.success(CHECKOUT_MESSAGES.ENROLLMENT_SUCCESS);
+      setIsEnrolled(true);
 
       if (savedCardPayload) {
         try {
@@ -157,12 +157,11 @@ function CourseCheckoutForm({ course, onClose }) {
         } catch (error) {
           setSaveCardError(
             error.response?.data?.message ||
-              "Course enrolled, but the card summary could not be saved.",
+              CHECKOUT_MESSAGES.SAVE_CARD_SUMMARY_FAILED,
           );
         }
       }
 
-      setIsEnrolled(true);
       setShouldSaveCard(false);
       form.reset();
       setCardNumber("");
@@ -174,10 +173,10 @@ function CourseCheckoutForm({ course, onClose }) {
       const errorMessage =
         error.response?.data?.message ||
         (error.response?.status === 404
-          ? "Enrollment API not found. Add POST /api/learner/enrollment."
+          ? CHECKOUT_MESSAGES.ENROLLMENT_API_NOT_FOUND
           : !error.response
-            ? "Cannot connect to the enrollment API."
-            : "Unable to enroll in this course.");
+            ? CHECKOUT_MESSAGES.ENROLLMENT_API_UNAVAILABLE
+            : CHECKOUT_MESSAGES.ENROLLMENT_FAILED);
       toast.error(errorMessage);
     } finally {
       setIsEnrolling(false);
@@ -194,10 +193,10 @@ function CourseCheckoutForm({ course, onClose }) {
       setSelectedSavedCardId((selectedId) =>
         selectedId === cardId ? "" : selectedId,
       );
-      setSavedCardError("");
     } catch (error) {
       setSavedCardError(
-        error.response?.data?.message || "Unable to delete this saved card.",
+        error.response?.data?.message ||
+          CHECKOUT_MESSAGES.SAVED_CARD_DELETE_FAILED,
       );
     } finally {
       setDeletingCardId("");
@@ -205,16 +204,6 @@ function CourseCheckoutForm({ course, onClose }) {
   };
 
   const handleSelectSavedCard = (card) => {
-    const savedBrand = CARD_BRANDS.find(
-      (brand) => brand.label === card.cardType,
-    );
-
-    if (savedBrand) {
-      setSelectedCardBrand(savedBrand);
-    } else {
-      setSelectedCardBrand(null);
-    }
-
     setSelectedCardType(card.cardType);
     setCardNumber("");
     setCvc("");
@@ -222,7 +211,6 @@ function CourseCheckoutForm({ course, onClose }) {
     setExpiry(`${card.expiryMonth} / ${card.expiryYear.slice(-2)}`);
     setSelectedSavedCardId(card._id);
     setSaveCardError("");
-    setSubmitted(false);
   };
 
   const selectPaymentMethod = (method) => {
@@ -231,7 +219,6 @@ function CourseCheckoutForm({ course, onClose }) {
     }
 
     setPaymentMethod(method);
-    setSubmitted(false);
     setSaveCardError("");
   };
 
@@ -241,7 +228,7 @@ function CourseCheckoutForm({ course, onClose }) {
         <button
           type="button"
           onClick={onClose}
-          aria-label="Close demo checkout"
+          aria-label={CHECKOUT_MESSAGES.CLOSE_DEMO_CHECKOUT}
           className="rounded-full p-1.5 text-gray-500 transition hover:bg-gray-100"
         >
           <X size={18} />
@@ -250,9 +237,11 @@ function CourseCheckoutForm({ course, onClose }) {
 
       <div className="mb-5 flex items-center justify-between gap-3">
         <span className="rounded bg-amber-100 px-2 py-1 text-[10px] font-bold uppercase tracking-wide text-amber-800">
-          Test mode
+          {CHECKOUT_MESSAGES.TEST_MODE}
         </span>
-        <span className="text-xs text-gray-500">Demo checkout</span>
+        <span className="text-xs text-gray-500">
+          {CHECKOUT_MESSAGES.DEMO_CHECKOUT}
+        </span>
       </div>
 
       <div className="mb-5 border-b border-gray-100 pb-5">
@@ -262,36 +251,38 @@ function CourseCheckoutForm({ course, onClose }) {
         </p>
       </div>
 
-      {submitted && (
+      {isEnrolled && (
         <p
           role="status"
           className="mb-4 rounded-lg bg-emerald-50 px-3 py-2 text-sm text-emerald-700"
         >
-          {submissionMessage}
+          {CHECKOUT_MESSAGES.ENROLLMENT_SUCCESS_STATUS}
         </p>
       )}
 
       {!paymentMethod ? (
         <div className="space-y-3">
           <h2 className="text-sm font-semibold text-gray-800">
-            Choose a payment method
+            {CHECKOUT_MESSAGES.CHOOSE_PAYMENT_METHOD}
           </h2>
           <button
             type="button"
-            onClick={() => selectPaymentMethod("card")}
+            onClick={() => selectPaymentMethod(CHECKOUT_PAYMENT_METHODS.CARD)}
             className="flex w-full items-center gap-3 rounded-lg border border-gray-200 p-4 text-left transition hover:border-violet-500 hover:bg-violet-50"
           >
             <CreditCard size={20} className="text-violet-600" />
-            <span className="text-sm font-semibold text-gray-800">Card</span>
+            <span className="text-sm font-semibold text-gray-800">
+              {CHECKOUT_MESSAGES.CARD}
+            </span>
           </button>
           <button
             type="button"
-            onClick={() => selectPaymentMethod("qr")}
+            onClick={() => selectPaymentMethod(CHECKOUT_PAYMENT_METHODS.QR)}
             className="flex w-full items-center gap-3 rounded-lg border border-gray-200 p-4 text-left transition hover:border-violet-500 hover:bg-violet-50"
           >
             <QrCode size={20} className="text-violet-600" />
             <span className="text-sm font-semibold text-gray-800">
-              QR code
+              {CHECKOUT_MESSAGES.QR_CODE}
             </span>
           </button>
         </div>
@@ -303,42 +294,44 @@ function CourseCheckoutForm({ course, onClose }) {
             disabled={isEnrolled}
             className="text-sm font-medium text-violet-600 transition hover:text-violet-800"
           >
-            Change payment method
+            {CHECKOUT_MESSAGES.CHANGE_PAYMENT_METHOD}
           </button>
 
-          {paymentMethod === "qr" ? (
+          {paymentMethod === CHECKOUT_PAYMENT_METHODS.QR ? (
             <div className="rounded-lg border border-gray-200 p-4 text-center">
               <h2 className="text-sm font-semibold text-gray-800">
-                Scan to pay
+                {CHECKOUT_MESSAGES.SCAN_TO_PAY}
               </h2>
               {QR_CODE_IMAGE_URL ? (
                 <img
                   src={QR_CODE_IMAGE_URL}
-                  alt="Payment QR code"
+                  alt={CHECKOUT_MESSAGES.PAYMENT_QR_CODE}
                   className="mx-auto mt-4 aspect-square w-48 object-contain"
                 />
               ) : (
                 <div className="mx-auto mt-4 flex aspect-square w-48 flex-col items-center justify-center gap-2 rounded-lg bg-gray-50 text-gray-400">
                   <QrCode size={56} />
-                  <span className="text-xs">QR code will appear here</span>
+                  <span className="text-xs">
+                    {CHECKOUT_MESSAGES.QR_CODE_WILL_APPEAR}
+                  </span>
                 </div>
               )}
               <p className="mt-3 text-xs text-gray-500">
-                Scan this QR code with your payment app.
+                {CHECKOUT_MESSAGES.SCAN_QR_WITH_PAYMENT_APP}
               </p>
             </div>
           ) : (
             <>
               <section
-                aria-label="Saved cards"
+                aria-label={CHECKOUT_MESSAGES.SAVED_CARDS}
                 className="rounded-lg border border-gray-200 p-3"
               >
                 <h2 className="text-sm font-semibold text-gray-800">
-                  Your saved cards
+                  {CHECKOUT_MESSAGES.SAVED_CARDS}
                 </h2>
                 {isLoadingSavedCards ? (
                   <p className="mt-2 text-xs text-gray-500">
-                    Loading saved cards...
+                    {CHECKOUT_MESSAGES.LOADING_SAVED_CARDS}
                   </p>
                 ) : savedCards.length > 0 ? (
                   <ul className="mt-3 space-y-3">
@@ -371,7 +364,7 @@ function CourseCheckoutForm({ course, onClose }) {
                               ) : (
                                 <CreditCard
                                   size={20}
-                                  aria-label="Card"
+                                  aria-label={CHECKOUT_MESSAGES.CARD}
                                   className="text-white/80"
                                 />
                               )}
@@ -382,7 +375,7 @@ function CourseCheckoutForm({ course, onClose }) {
                             <span className="mt-4 flex items-end justify-between gap-3">
                               <span className="min-w-0">
                                 <span className="block text-[9px] uppercase tracking-wider text-white/60">
-                                  Cardholder
+                                  {CHECKOUT_MESSAGES.CARDHOLDER}
                                 </span>
                                 <span className="mt-0.5 block truncate text-xs font-medium uppercase">
                                   {card.cardHolderName}
@@ -390,7 +383,7 @@ function CourseCheckoutForm({ course, onClose }) {
                               </span>
                               <span className="shrink-0 text-right">
                                 <span className="block text-[9px] uppercase tracking-wider text-white/60">
-                                  Expires
+                                  {CHECKOUT_MESSAGES.EXPIRES}
                                 </span>
                                 <span className="mt-0.5 block text-xs font-medium">
                                   {card.expiryMonth}/{card.expiryYear.slice(-2)}
@@ -403,12 +396,15 @@ function CourseCheckoutForm({ course, onClose }) {
                               type="button"
                               onClick={() => handleDeleteSavedCard(card._id)}
                               disabled={Boolean(deletingCardId)}
-                              aria-label={`Delete ${card.cardType} ending in ${card.lastFourDigits}`}
+                              aria-label={CHECKOUT_MESSAGES.DELETE_SAVED_CARD(
+                                card.cardType,
+                                card.lastFourDigits,
+                              )}
                               className="text-xs font-medium text-red-600 hover:text-red-800 disabled:cursor-wait disabled:opacity-50"
                             >
                               {deletingCardId === card._id
-                                ? "Removing..."
-                                : "Remove"}
+                                ? CHECKOUT_MESSAGES.REMOVING
+                                : CHECKOUT_MESSAGES.REMOVE}
                             </button>
                           </div>
                         </li>
@@ -417,14 +413,12 @@ function CourseCheckoutForm({ course, onClose }) {
                   </ul>
                 ) : (
                   <p className="mt-2 text-xs text-gray-500">
-                    No saved cards yet.
+                    {CHECKOUT_MESSAGES.NO_SAVED_CARDS}
                   </p>
                 )}
                 {!isLoadingSavedCards && savedCards.length > 0 && (
                   <p className="mt-3 text-xs leading-5 text-gray-500">
-                    Click a card to fill its saved name, network, and expiry.
-                    The full card number and CVC are not stored, so they cannot
-                    be autofilled.
+                    {CHECKOUT_MESSAGES.SAVED_CARD_AUTOFILL_INFO}
                   </p>
                 )}
                 {savedCardError && (
@@ -439,201 +433,198 @@ function CourseCheckoutForm({ course, onClose }) {
                 autoComplete="off"
                 className="space-y-4"
               >
-              <label className="block text-xs font-medium text-gray-700">
-                Email
-                <input
-                  type="email"
-                  name="email"
-                  required
-                  placeholder="email@example.com"
-                  className="mt-1.5 h-10 w-full rounded-md border border-gray-300 px-3 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
-                />
-              </label>
-
-              <fieldset className="space-y-2">
-                <legend className="text-sm font-semibold text-gray-800">
-                  Card details
-                </legend>
-                <div
-                  className="relative pt-1"
-                  onBlur={(event) => {
-                    if (!event.currentTarget.contains(event.relatedTarget)) {
-                      setIsCardBrandMenuOpen(false);
-                    }
-                  }}
-                  onKeyDown={(event) => {
-                    if (event.key === "Escape") {
-                      setIsCardBrandMenuOpen(false);
-                    }
-                  }}
-                >
-                  <span className="mb-1.5 block text-xs font-medium text-gray-700">
-                    Card network
-                  </span>
-                  <button
-                    type="button"
-                    role="combobox"
-                    aria-label="Select card network"
-                    aria-haspopup="listbox"
-                    aria-expanded={isCardBrandMenuOpen}
-                    aria-controls="card-brand-options"
-                    onClick={() =>
-                      setIsCardBrandMenuOpen((isOpen) => !isOpen)
-                    }
-                    className="flex h-11 w-full items-center justify-between rounded-md border border-gray-300 bg-white px-3 text-sm text-gray-700 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
-                  >
-                    <span className="flex items-center gap-2">
-                      {selectedCardBrand ? (
-                        <CardBrandLogo
-                          icon={selectedCardBrand.icon}
-                          label={selectedCardBrand.label}
-                        />
-                      ) : (
-                        <CreditCard size={20} className="text-violet-600" />
-                      )}
-                      {selectedCardType}
-                    </span>
-                    <ChevronDown
-                      size={16}
-                      className={`transition-transform ${
-                        isCardBrandMenuOpen ? "rotate-180" : ""
-                      }`}
-                    />
-                  </button>
-                  {isCardBrandMenuOpen && (
-                    <div
-                      id="card-brand-options"
-                      role="listbox"
-                      aria-label="Card networks"
-                      className="absolute z-10 mt-1 w-full rounded-md border border-gray-200 bg-white p-1 shadow-lg"
-                    >
-                      {CARD_BRANDS.map((brand) => (
-                        <button
-                          key={brand.label}
-                          type="button"
-                          role="option"
-                          aria-selected={
-                            selectedCardType === brand.label
-                          }
-                          onClick={() => {
-                            setSelectedCardBrand(brand);
-                            setSelectedCardType(brand.label);
-                            setIsCardBrandMenuOpen(false);
-                          }}
-                          className="flex w-full items-center gap-2 rounded px-2 py-2 text-left text-sm text-gray-700 transition hover:bg-violet-50"
-                        >
-                          <CardBrandLogo
-                            icon={brand.icon}
-                            label={brand.label}
-                          />
-                          {brand.label}
-                        </button>
-                      ))}
-                    </div>
-                  )}
-                </div>
                 <label className="block text-xs font-medium text-gray-700">
-                  Card information
+                  {CHECKOUT_MESSAGES.EMAIL}
+                  <input
+                    type="email"
+                    name="email"
+                    required
+                    placeholder={CHECKOUT_MESSAGES.EMAIL_PLACEHOLDER}
+                    className="mt-1.5 h-10 w-full rounded-md border border-gray-300 px-3 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                  />
+                </label>
+
+                <fieldset className="space-y-2">
+                  <legend className="text-sm font-semibold text-gray-800">
+                    {CHECKOUT_MESSAGES.CARD_DETAILS}
+                  </legend>
+                  <div
+                    className="relative pt-1"
+                    onBlur={(event) => {
+                      if (!event.currentTarget.contains(event.relatedTarget)) {
+                        setIsCardBrandMenuOpen(false);
+                      }
+                    }}
+                    onKeyDown={(event) => {
+                      if (event.key === "Escape") {
+                        setIsCardBrandMenuOpen(false);
+                      }
+                    }}
+                  >
+                    <span className="mb-1.5 block text-xs font-medium text-gray-700">
+                      {CHECKOUT_MESSAGES.CARD_NETWORK}
+                    </span>
+                    <button
+                      type="button"
+                      role="combobox"
+                      aria-label={CHECKOUT_MESSAGES.SELECT_CARD_NETWORK}
+                      aria-haspopup="listbox"
+                      aria-expanded={isCardBrandMenuOpen}
+                      aria-controls="card-brand-options"
+                      onClick={() =>
+                        setIsCardBrandMenuOpen((isOpen) => !isOpen)
+                      }
+                      className="flex h-11 w-full items-center justify-between rounded-md border border-gray-300 bg-white px-3 text-sm text-gray-700 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                    >
+                      <span className="flex items-center gap-2">
+                        {selectedCardBrand ? (
+                          <CardBrandLogo
+                            icon={selectedCardBrand.icon}
+                            label={selectedCardBrand.label}
+                          />
+                        ) : (
+                          <CreditCard size={20} className="text-violet-600" />
+                        )}
+                        {selectedCardType}
+                      </span>
+                      <ChevronDown
+                        size={16}
+                        className={`transition-transform ${
+                          isCardBrandMenuOpen ? "rotate-180" : ""
+                        }`}
+                      />
+                    </button>
+                    {isCardBrandMenuOpen && (
+                      <div
+                        id="card-brand-options"
+                        role="listbox"
+                        aria-label={CHECKOUT_MESSAGES.CARD_NETWORKS}
+                        className="absolute z-10 mt-1 w-full rounded-md border border-gray-200 bg-white p-1 shadow-lg"
+                      >
+                        {CARD_BRANDS.map((brand) => (
+                          <button
+                            key={brand.label}
+                            type="button"
+                            role="option"
+                            aria-selected={selectedCardType === brand.label}
+                            onClick={() => {
+                              setSelectedCardType(brand.label);
+                              setIsCardBrandMenuOpen(false);
+                            }}
+                            className="flex w-full items-center gap-2 rounded px-2 py-2 text-left text-sm text-gray-700 transition hover:bg-violet-50"
+                          >
+                            <CardBrandLogo
+                              icon={brand.icon}
+                              label={brand.label}
+                            />
+                            {brand.label}
+                          </button>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                  <label className="block text-xs font-medium text-gray-700">
+                    {CHECKOUT_MESSAGES.CARD_INFORMATION}
+                    <input
+                      type="text"
+                      name="cardNumber"
+                      inputMode="numeric"
+                      maxLength={19}
+                      required
+                      placeholder={CHECKOUT_MESSAGES.CARD_NUMBER_PLACEHOLDER}
+                      value={cardNumber}
+                      onChange={(event) => setCardNumber(event.target.value)}
+                      className="mt-1.5 h-10 w-full rounded-t-md border border-gray-300 px-3 text-sm outline-none focus:z-10 focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                    />
+                    <span className="grid grid-cols-2">
+                      <input
+                        type="text"
+                        name="expiry"
+                        inputMode="numeric"
+                        maxLength={7}
+                        required
+                        placeholder={CHECKOUT_MESSAGES.EXPIRY_PLACEHOLDER}
+                        aria-label={CHECKOUT_MESSAGES.CARD_EXPIRY}
+                        value={expiry}
+                        onChange={(event) => setExpiry(event.target.value)}
+                        className="h-10 rounded-bl-md border border-t-0 border-gray-300 px-3 text-sm outline-none focus:z-10 focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                      />
+                      <input
+                        type="text"
+                        name="cvc"
+                        inputMode="numeric"
+                        maxLength={4}
+                        required
+                        placeholder={CHECKOUT_MESSAGES.CVC_PLACEHOLDER}
+                        aria-label={CHECKOUT_MESSAGES.CARD_SECURITY_CODE}
+                        value={cvc}
+                        onChange={(event) => setCvc(event.target.value)}
+                        className="h-10 rounded-br-md border border-l-0 border-t-0 border-gray-300 px-3 text-sm outline-none focus:z-10 focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                      />
+                    </span>
+                  </label>
+                </fieldset>
+
+                <label className="block text-xs font-medium text-gray-700">
+                  {CHECKOUT_MESSAGES.CARDHOLDER_NAME}
                   <input
                     type="text"
-                    name="cardNumber"
-                    inputMode="numeric"
-                    maxLength={19}
+                    name="cardholder"
                     required
-                    placeholder="1234 1234 1234 1234"
-                    value={cardNumber}
-                    onChange={(event) => setCardNumber(event.target.value)}
-                    className="mt-1.5 h-10 w-full rounded-t-md border border-gray-300 px-3 text-sm outline-none focus:z-10 focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                    minLength={3}
+                    maxLength={100}
+                    placeholder={CHECKOUT_MESSAGES.FULL_NAME_ON_CARD}
+                    value={cardholderName}
+                    onChange={(event) => setCardholderName(event.target.value)}
+                    className="mt-1.5 h-10 w-full rounded-md border border-gray-300 px-3 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
                   />
-                  <span className="grid grid-cols-2">
-                    <input
-                      type="text"
-                      name="expiry"
-                      inputMode="numeric"
-                      maxLength={7}
-                      required
-                      placeholder="MM / YY"
-                      aria-label="Card expiration date"
-                      value={expiry}
-                      onChange={(event) => setExpiry(event.target.value)}
-                      className="h-10 rounded-bl-md border border-t-0 border-gray-300 px-3 text-sm outline-none focus:z-10 focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
-                    />
-                    <input
-                      type="text"
-                      name="cvc"
-                      inputMode="numeric"
-                      maxLength={4}
-                      required
-                      placeholder="CVC"
-                      aria-label="Card security code"
-                      value={cvc}
-                      onChange={(event) => setCvc(event.target.value)}
-                      className="h-10 rounded-br-md border border-l-0 border-t-0 border-gray-300 px-3 text-sm outline-none focus:z-10 focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
-                    />
-                  </span>
                 </label>
-              </fieldset>
 
-              <label className="block text-xs font-medium text-gray-700">
-                Cardholder name
-                <input
-                  type="text"
-                  name="cardholder"
-                  required
-                  minLength={3}
-                  maxLength={100}
-                  placeholder="Full name on card"
-                  value={cardholderName}
-                  onChange={(event) => setCardholderName(event.target.value)}
-                  className="mt-1.5 h-10 w-full rounded-md border border-gray-300 px-3 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
-                />
-              </label>
+                <label className="block text-xs font-medium text-gray-700">
+                  {CHECKOUT_MESSAGES.COUNTRY_OR_REGION}
+                  <select
+                    name="country"
+                    defaultValue={CHECKOUT_COUNTRIES[0].code}
+                    required
+                    className="mt-1.5 h-10 w-full rounded-md border border-gray-300 bg-white px-3 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                  >
+                    {CHECKOUT_COUNTRIES.map(({ code, name }) => (
+                      <option key={code} value={code}>
+                        {name}
+                      </option>
+                    ))}
+                  </select>
+                </label>
 
-              <label className="block text-xs font-medium text-gray-700">
-                Country or region
-                <select
-                  name="country"
-                  defaultValue="LK"
-                  required
-                  className="mt-1.5 h-10 w-full rounded-md border border-gray-300 bg-white px-3 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                <label className="flex items-start gap-2 text-xs text-gray-600">
+                  <input
+                    type="checkbox"
+                    checked={shouldSaveCard}
+                    onChange={(event) =>
+                      setShouldSaveCard(event.target.checked)
+                    }
+                    className="mt-0.5 accent-violet-600"
+                  />
+                  <span>{CHECKOUT_MESSAGES.SAVE_CARD_SUMMARY}</span>
+                </label>
+
+                {saveCardError && (
+                  <p role="alert" className="text-xs text-red-600">
+                    {saveCardError}
+                  </p>
+                )}
+
+                <button
+                  type="submit"
+                  disabled={isEnrolling || isEnrolled}
+                  className="w-full rounded-md bg-[#0877d1] px-4 py-3 text-sm font-semibold text-white transition hover:bg-[#0668b8] disabled:cursor-wait disabled:opacity-60"
                 >
-                  <option value="LK">Sri Lanka</option>
-                  <option value="IN">India</option>
-                  <option value="US">United States</option>
-                  <option value="GB">United Kingdom</option>
-                  <option value="CA">Canada</option>
-                </select>
-              </label>
-
-              <label className="flex items-start gap-2 text-xs text-gray-600">
-                <input
-                  type="checkbox"
-                  checked={shouldSaveCard}
-                  onChange={(event) => setShouldSaveCard(event.target.checked)}
-                  className="mt-0.5 accent-violet-600"
-                />
-                <span>
-                  Save this card’s summary to my account for future reference.
-                </span>
-              </label>
-
-              {saveCardError && (
-                <p role="alert" className="text-xs text-red-600">
-                  {saveCardError}
-                </p>
-              )}
-
-              <button
-                type="submit"
-                disabled={isEnrolling || isEnrolled}
-                className="w-full rounded-md bg-[#0877d1] px-4 py-3 text-sm font-semibold text-white transition hover:bg-[#0668b8] disabled:cursor-wait disabled:opacity-60"
-              >
-                {isEnrolling
-                  ? "Enrolling..."
-                  : isEnrolled
-                    ? "Enrolled"
-                    : `Pay ${formatPrice(course.price)}`}
-              </button>
+                  {isEnrolling
+                    ? CHECKOUT_MESSAGES.ENROLLING
+                    : isEnrolled
+                      ? CHECKOUT_MESSAGES.ENROLLED
+                      : CHECKOUT_MESSAGES.PAY(formatPrice(course.price))}
+                </button>
               </form>
             </>
           )}
@@ -641,9 +632,7 @@ function CourseCheckoutForm({ course, onClose }) {
       )}
 
       <p className="mt-4 text-center text-[10px] leading-4 text-gray-500">
-        Demo checkout only. No payment is processed. Clicking Pay enrolls you in
-        the course. If selected, only the cardholder name, card type, last four
-        digits, and expiry are saved.
+        {CHECKOUT_MESSAGES.DEMO_CHECKOUT_NOTICE}
       </p>
     </section>
   );

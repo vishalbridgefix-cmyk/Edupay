@@ -19,8 +19,8 @@ import LearnerJourneyBanner from "./Sub Component/LearnerJourneyBanner.jsx";
 import StatCard from "./Sub Component/StatCard.jsx";
 
 function Dashboard() {
-  const navigate = useNavigate();
-  const dispatch = useDispatch();
+  const navigate = useNavigate();//For page navigation
+  const dispatch = useDispatch();//For trigger the redux action
 
   const {
     overview,
@@ -37,7 +37,7 @@ function Dashboard() {
     continueLearningError,
     upcomingScheduleError,
     recommendedError,
-  } = useSelector((state) => state.learner);
+  } = useSelector((state) => state.learner);//Fetch the data from redux store
 
   // Fetch all dashboard APIs
   useEffect(() => {
@@ -65,7 +65,7 @@ function Dashboard() {
     ...course,
     category: course.courseCategory,
     progress: course.learningProgress,
-  }));
+  }));//For showing continue learning data
 
   // Map Recommended Courses API response
   const formattedRecommendedCourses = recommendedCourses.map((course) => ({
@@ -73,7 +73,7 @@ function Dashboard() {
     category: course.courseCategory,
     rating: course.courseRating,
     studentsCount: course.learnerCount,
-  }));
+  }));//For showing recommended course
 
   return (
     <div className="w-full min-w-0 space-y-5 pb-2 xl:space-y-5">

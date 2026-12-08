@@ -48,7 +48,7 @@ export const createEnrollment = async (req, res) => {
       return res.status(HttpStatusCode.CONFLICT).json({
         success: false,
         message: Messages.ENROLLMENT_ALREADY_EXISTS,
-      });
+      });//This if is basically for any learner more than one time is not enrolled in that course. 11000 is code in mongoose for duplicaatte return code
     }
 
     console.error("Create enrollment failed:", error);

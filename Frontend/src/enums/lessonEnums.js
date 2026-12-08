@@ -88,4 +88,6 @@ export const LESSON_MESSAGES = Object.freeze({
   NO_LESSONS: "No lessons are available in this module yet.",
   EMPTY_MODULE: "No lessons in this module yet.",
   LOAD_ERROR: "Unable to load module lessons.",
+  VIDEO_NOT_SUPPORTED: "Your browser does not support video playback.",
+  HEADING: "Lessons",
 });

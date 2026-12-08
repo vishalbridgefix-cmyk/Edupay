@@ -29,7 +29,7 @@ function ExploreCourses() {
     return publishedCourses.filter((course) => {
       const instructorName =
         typeof course.instructor === "object"
-          ? course.instructor?.name || ""
+          ? course.instructor?.fullName || course.instructor?.name || ""
           : "";
 
       const matchesSearch =
@@ -93,7 +93,9 @@ function ExploreCourses() {
                   level: course.difficultyLevel,
                   instructor:
                     typeof course.instructor === "object"
-                      ? course.instructor?.name || "Instructor"
+                      ? course.instructor?.fullName ||
+                        course.instructor?.name ||
+                        "Instructor"
                       : "Instructor",
                   price: course.price,
                   label: course.difficultyLevel,

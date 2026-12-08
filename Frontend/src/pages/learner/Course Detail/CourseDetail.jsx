@@ -81,7 +81,7 @@ function CourseDetail() {
 
   const instructorName =
     typeof course.instructor === "object"
-      ? course.instructor?.name || "Instructor"
+      ? course.instructor?.fullName || course.instructor?.name || "Instructor"
       : "Instructor";
 
   return (

@@ -1,4 +1,3 @@
-
 import { useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
@@ -78,7 +77,6 @@ function Dashboard() {
 
   return (
     <div className="w-full min-w-0 space-y-5 pb-2 xl:space-y-5">
-
       <LearnerJourneyBanner onContinue={handleContinueLearning} />
 
       {/* Overview Statistics */}
@@ -86,13 +84,9 @@ function Dashboard() {
         <SectionHeading title="Your overview" />
 
         {overviewLoading && !overview ? (
-          <p className="text-sm text-gray-500">
-            Loading overview...
-          </p>
+          <p className="text-sm text-gray-500">Loading overview...</p>
         ) : overviewError ? (
-          <p className="text-sm text-red-500">
-            {overviewError}
-          </p>
+          <p className="text-sm text-red-500">{overviewError}</p>
         ) : overview ? (
           <StatCard
             stats={{
@@ -108,25 +102,18 @@ function Dashboard() {
       {/* Continue Learning and Upcoming Schedule */}
       <section>
         <div className="grid grid-cols-1 gap-5 xl:grid-cols-[1.8fr_1fr]">
-
           {/* Continue Learning */}
           <div className="min-w-0">
             <SectionHeading
               title="Continue learning"
               action="View all"
-              onActionClick={() =>
-                navigate("/learner/my-learning")
-              }
+              onActionClick={() => navigate("/learner/my-learning")}
             />
 
             {continueLearningLoading ? (
-              <p className="text-sm text-gray-500">
-                Loading courses...
-              </p>
+              <p className="text-sm text-gray-500">Loading courses...</p>
             ) : continueLearningError ? (
-              <p className="text-sm text-red-500">
-                {continueLearningError}
-              </p>
+              <p className="text-sm text-red-500">{continueLearningError}</p>
             ) : formattedContinueLearning.length === 0 ? (
               <EmptyState message="No courses in progress yet." />
             ) : (
@@ -147,18 +134,12 @@ function Dashboard() {
             <SectionHeading
               title="Upcoming schedule"
               action="View all"
-              onActionClick={() =>
-                navigate("/learner/schedule")
-              }
+              onActionClick={() => navigate("/learner/schedule")}
             />
 
             <div className="min-h-[220px] rounded-xl border border-gray-200 bg-white p-4 sm:p-5">
-
               <div className="mb-4 flex items-center gap-2">
-                <CalendarDays
-                  size={16}
-                  className="text-violet-600"
-                />
+                <CalendarDays size={16} className="text-violet-600" />
 
                 <p className="text-xs font-semibold text-gray-400">
                   UPCOMING SESSIONS
@@ -166,28 +147,20 @@ function Dashboard() {
               </div>
 
               {upcomingScheduleLoading ? (
-                <p className="text-sm text-gray-500">
-                  Loading schedule...
-                </p>
+                <p className="text-sm text-gray-500">Loading schedule...</p>
               ) : upcomingScheduleError ? (
-                <p className="text-sm text-red-500">
-                  {upcomingScheduleError}
-                </p>
+                <p className="text-sm text-red-500">{upcomingScheduleError}</p>
               ) : upcomingSchedule.length === 0 ? (
                 <EmptyState message="No upcoming sessions." />
               ) : (
                 <div className="space-y-4">
                   {upcomingSchedule.map((session) => (
-                    <ScheduleItem
-                      key={session.sessionId}
-                      session={session}
-                    />
+                    <ScheduleItem key={session.sessionId} session={session} />
                   ))}
                 </div>
               )}
             </div>
           </div>
-
         </div>
       </section>
 
@@ -196,9 +169,7 @@ function Dashboard() {
         <SectionHeading
           title="Recommended for you"
           action="Explore all"
-          onActionClick={() =>
-            navigate("/learner/explore-courses")
-          }
+          onActionClick={() => navigate("/learner/explore-courses")}
         />
 
         {recommendedLoading ? (
@@ -206,9 +177,7 @@ function Dashboard() {
             Loading recommended courses...
           </p>
         ) : recommendedError ? (
-          <p className="text-sm text-red-500">
-            {recommendedError}
-          </p>
+          <p className="text-sm text-red-500">{recommendedError}</p>
         ) : formattedRecommendedCourses.length === 0 ? (
           <EmptyState message="No recommended courses available." />
         ) : (
@@ -223,7 +192,6 @@ function Dashboard() {
           </div>
         )}
       </section>
-
     </div>
   );
 }

@@ -1,7 +1,11 @@
-
 import { Link } from "react-router-dom";
 
 function ExploreCourseCard({ course }) {
+  const instructorName =
+    typeof course.instructor === "object"
+      ? course.instructor?.fullName || course.instructor?.name || "Instructor"
+      : course.instructor || "Instructor";
+
   return (
     <Link
       to={`/learner/courses/${course.id}`}
@@ -9,7 +13,7 @@ function ExploreCourseCard({ course }) {
       aria-label={`View course details for ${course.title}`}
     >
       <div
-        className={`relative flex h-[82px] items-center justify-between overflow-hidden rounded-lg px-3 sm:h-[90px] sm:px-4 ${
+        className={`relative flex h-[82px] items-center justify-between overflow-hidden rounded-lg px-3 sm:h-[200px] sm:px-4 ${
           course.thumbnail ? "" : course.accent
         }`}
       >
@@ -45,12 +49,12 @@ function ExploreCourseCard({ course }) {
           {course.category}
         </span>
 
-        <h3 className="mt-1.5 truncate text-sm font-semibold text-[#24213d]">
+        <h3 className="mt-1.5 truncate text-m font-semibold text-[#24213d]">
           {course.title}
         </h3>
 
         <p className="mt-0.5 truncate text-xs text-gray-500">
-          By {course.instructor}
+          By {instructorName}
         </p>
 
         <div className="mt-2 flex items-center justify-between gap-2">
@@ -58,7 +62,7 @@ function ExploreCourseCard({ course }) {
             {course.rating} · {course.learners} learners
           </p>
 
-          <p className="shrink-0 text-sm font-bold text-[#24213d]">
+          <p className="shrink-0 text-m font-bold text-[#24213d]">
             ₹{course.price}
           </p>
         </div>

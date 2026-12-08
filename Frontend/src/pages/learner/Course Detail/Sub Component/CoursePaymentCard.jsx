@@ -54,7 +54,7 @@ function CoursePaymentCard({ course, onContinuePayment }) {
 
       <div className="mt-5 flex items-center justify-center gap-2 border-t border-gray-100 pt-4 text-xs text-gray-500">
         <ShieldCheck size={15} className="text-emerald-600" />
-        Payment details are not stored
+        Only card summary details can be saved
       </div>
     </aside>
   );

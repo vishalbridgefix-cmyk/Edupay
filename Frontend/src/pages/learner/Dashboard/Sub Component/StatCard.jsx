@@ -71,7 +71,7 @@ function StatCard({ stats }) {
               </p>
 
               <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1">
-                <h3 className="text-2xl font-bold leading-none text-[#24213d]">
+                <h3 className="text-xl font-bold leading-none text-[#24213d]">
                   {config.key === "currentStreak"
                     ? `${value} days`
                     : value}

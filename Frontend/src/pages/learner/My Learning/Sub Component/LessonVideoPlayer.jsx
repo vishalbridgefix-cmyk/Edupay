@@ -2,7 +2,7 @@
 import { useEffect, useState } from "react";
 
 import api from "../../../../service/api";
-import { LESSON_MESSAGES } from "../../../../helper/lessonEnums";
+import { LESSON_MESSAGES } from "../../../../enums/lessonEnums";
 
 function LessonVideoPlayer({ moduleId }) {
   const [lessons, setLessons] = useState([]);
@@ -72,7 +72,7 @@ function LessonVideoPlayer({ moduleId }) {
             aria-label={selectedLesson.title}
             className="aspect-video w-full rounded-xl bg-[#252143] object-contain"
           >
-            Your browser does not support video playback.
+            {LESSON_MESSAGES.VIDEO_NOT_SUPPORTED}
           </video>
         ) : (
           <div className="flex aspect-video items-center justify-center rounded-xl bg-[#252143] px-5 text-center text-sm text-white">
@@ -105,7 +105,7 @@ function LessonVideoPlayer({ moduleId }) {
 
       <aside className="rounded-xl border border-gray-100 p-4">
         <h2 className="text-sm font-bold text-[#24213d]">
-          Lessons
+          {LESSON_MESSAGES.HEADING}
         </h2>
 
         {loading ? (

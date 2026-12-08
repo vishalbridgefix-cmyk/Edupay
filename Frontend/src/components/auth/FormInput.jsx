@@ -9,7 +9,7 @@ const FormInput = ({
   onChange,
   error,
   className = "",
-    inputClassName = "",
+  inputClassName = "",
   required = false,
   rightElement,
   ...props

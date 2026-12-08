@@ -1,22 +1,13 @@
-
-import { useEffect, useState } from "react";
-import {
-  useLocation,
-  useNavigate,
-  Outlet,
-  useOutletContext,
-} from "react-router-dom";
+import { useState } from "react";
+import { useLocation, useNavigate, Outlet } from "react-router-dom";
 import { FileText } from "lucide-react";
-
 import { curriculumData } from "../../helper/instructor/curriculumData.js";
-
 import CourseSteps from "../../components/curriculum/CourseSteps";
 import CourseOutline from "../../components/curriculum/CourseOutline";
 import LessonDetails from "../../components/curriculum/LessonDetails";
 import LearningResources from "../../components/curriculum/LearningResources";
 import LessonEditor from "../../components/curriculum/LessonEditor";
 import LessonSettings from "../../components/curriculum/LessonSettings";
-
 import { DEFAULT_LESSON } from "../../enums/curriculumEnums";
 
 const cloneData = (data) => JSON.parse(JSON.stringify(data));
@@ -27,89 +18,93 @@ const prepareLesson = (lesson) => ({
   format: lesson.type || lesson.format || "Video",
 });
 
-// Parent component: manages shared curriculum data
 function Curriculum() {
+  return <Outlet />;
+}
+
+export function CurriculumOverview() {
   const navigate = useNavigate();
   const location = useLocation();
 
-  const [selectedCourse] = useState(
-    () => location.state?.selectedCourse
+  const selectedCourse = location.state?.selectedCourse;
+
+  const [modules, setModules] = useState(() =>
+    cloneData(location.state?.modules || curriculumData),
   );
 
-  const courseId = selectedCourse?.id;
+  const [selectedModuleId, setSelectedModuleId] = useState(
+    modules[0]?.id || null,
+  );
 
-  const [modules, setModules] = useState([]);
-  const [selectedModuleId, setSelectedModuleId] = useState(null);
-  const [selectedLessonId, setSelectedLessonId] = useState(null);
-  const [lesson, setLesson] = useState({ ...DEFAULT_LESSON });
-  const [files, setFiles] = useState([]);
+  const [selectedLessonId, setSelectedLessonId] = useState(
+    modules[0]?.lessons?.[0]?.id || null,
+  );
 
-  // Load selected course modules
-  useEffect(() => {
-    const initialModules =
-      location.state?.modules ||
-      selectedCourse?.modules ||
-      curriculumData[courseId] ||
-      [];
+  const [files, setFiles] = useState(location.state?.files || []);
 
-    const courseModules = cloneData(initialModules);
-    const firstModule = courseModules[0];
-    const firstLesson = firstModule?.lessons[0];
+  const selectedModule = modules?.find(
+    (module) => module.id === selectedModuleId,
+  );
 
-    setModules(courseModules);
-    setSelectedModuleId(firstModule?.id || null);
-    setSelectedLessonId(firstLesson?.id || null);
-    setLesson(
-      firstLesson ? prepareLesson(firstLesson) : { ...DEFAULT_LESSON }
-    );
-    setFiles([]);
-  }, [courseId]);
+  const selectedLesson = selectedModule?.lessons?.find(
+    (lesson) => lesson.id === selectedLessonId,
+  );
+
+  const lesson = selectedLesson
+    ? prepareLesson(selectedLesson)
+    : { ...DEFAULT_LESSON };
 
   const currentModuleIndex = modules.findIndex(
-    (module) => module.id === selectedModuleId
+    (module) => module.id === selectedModuleId,
   );
 
-  const selectedModule = modules[currentModuleIndex];
-
-  const currentLessonIndex = selectedModule?.lessons.findIndex(
-    (item) => item.id === selectedLessonId
+  const currentLessonIndex = selectedModule?.lessons?.findIndex(
+    (item) => item.id === selectedLessonId,
   );
 
-  // Select lesson
-  const selectLesson = (module, selected) => {
-    setSelectedModuleId(module.id);
-    setSelectedLessonId(selected.id);
-    setLesson(prepareLesson(selected));
-  };
-
-  // Update lesson fields
-  const updateLesson = (e) => {
-    const { name, value } = e.target;
-
-    setLesson((prev) => ({
-      ...prev,
-      [name]: value,
-    }));
-  };
-
-  // Add module
   const addModule = () => {
     const newModule = {
       id: Date.now(),
       title: `New module ${modules.length + 1}`,
       lessons: [],
     };
-
     setModules((prev) => [...prev, newModule]);
     setSelectedModuleId(newModule.id);
     setSelectedLessonId(null);
-    setLesson({ ...DEFAULT_LESSON });
   };
 
-  // Add lesson
+  const updateModuleTitle = (moduleId, value) => {
+    setModules((prev) =>
+      prev.map((module) =>
+        module.id === moduleId ? { ...module, title: value } : module,
+      ),
+    );
+  };
+
+  const openLessonEditor = (
+    updatedModules,
+    moduleId,
+    lessonId,
+    selectedFiles = files,
+  ) => {
+    const module = updatedModules.find((item) => item.id === moduleId);
+
+    const selected = module?.lessons?.find((item) => item.id === lessonId);
+
+    navigate("/instructor/curriculum/lesson-editor", {
+      state: {
+        selectedCourse,
+        modules: updatedModules,
+        selectedModuleId: moduleId,
+        selectedLessonId: lessonId,
+        lesson: selected ? prepareLesson(selected) : { ...DEFAULT_LESSON },
+        files: selectedFiles,
+      },
+    });
+  };
+  
   const addLesson = () => {
     if (!selectedModuleId) {
-      alert("Please select or add a module first.");
       return;
     }
 
@@ -120,60 +115,23 @@ function Curriculum() {
       type: DEFAULT_LESSON.format,
     };
 
-    setModules((prev) =>
-      prev.map((module) =>
-        module.id === selectedModuleId
-          ? { ...module, lessons: [...module.lessons, newLesson] }
-          : module
-      )
-    );
-
-    setSelectedLessonId(newLesson.id);
-    setLesson({
-      ...DEFAULT_LESSON,
-      title: newLesson.title,
-    });
-
-    navigate("/instructor/curriculum/lesson-editor");
-  };
-
-  // Update module title
-  const updateModuleTitle = (moduleId, value) => {
-    setModules((prev) =>
-      prev.map((module) =>
-        module.id === moduleId
-          ? { ...module, title: value }
-          : module
-      )
-    );
-  };
-
-  // Save lesson
-  const saveLesson = () => {
-    if (!lesson.title.trim()) {
-      alert("Please enter a lesson title.");
-      return false;
-    }
-
-    setModules((prev) =>
-      prev.map((module) =>
-        module.id === selectedModuleId
-          ? {
+    const updatedModules = modules.map((module) =>
+      module.id === selectedModuleId
+        ? {
             ...module,
-            lessons: module.lessons.map((item) =>
-              item.id === selectedLessonId
-                ? { ...item, ...lesson, type: lesson.format }
-                : item
-            ),
+            lessons: [...module.lessons, newLesson],
           }
-          : module
-      )
+        : module,
     );
 
-    return true;
+    openLessonEditor(updatedModules, selectedModuleId, newLesson.id);
   };
 
-  // Upload resources
+  const selectLesson = (module, selected) => {
+    setSelectedModuleId(module.id);
+    setSelectedLessonId(selected.id);
+  };
+
   const uploadFiles = (e) => {
     const selected = Array.from(e.target.files || []);
 
@@ -189,28 +147,23 @@ function Curriculum() {
     e.target.value = "";
   };
 
-  // Remove resource
   const removeFile = (id) => {
     setFiles((prev) => prev.filter((file) => file.id !== id));
   };
 
-  // Navigate to course builder
   const openCourseBuilder = (showPreview = false) => {
-    const updatedModules = cloneData(modules);
-
     navigate("/instructor/course-builder", {
       state: {
         selectedCourse: {
           ...selectedCourse,
-          modules: updatedModules,
+          modules: cloneData(modules),
         },
+        modules: cloneData(modules),
         showPreview,
-        modules: updatedModules,
       },
     });
   };
 
-  // Show message when no course is selected
   if (!selectedCourse) {
     return (
       <div className="min-h-[60vh] flex items-center justify-center">
@@ -218,15 +171,12 @@ function Curriculum() {
           <div className="w-14 h-14 bg-violet-50 rounded-full flex items-center justify-center mx-auto mb-4">
             <FileText size={24} className="text-violet-600" />
           </div>
-
           <h2 className="text-lg font-semibold text-gray-900">
             No course selected
           </h2>
-
           <p className="text-sm text-gray-500 mt-2">
             Please select a course from My Courses to manage its curriculum.
           </p>
-
           <button
             onClick={() => navigate("/instructor/my-courses")}
             className="bg-violet-600 text-white rounded-lg px-6 py-3 text-xs font-semibold mt-6"
@@ -239,74 +189,20 @@ function Curriculum() {
   }
 
   return (
-    <Outlet
-      context={{
-        selectedCourse,
-        modules,
-        setModules,
-        selectedModule,
-        selectedModuleId,
-        setSelectedModuleId,
-        selectedLessonId,
-        setSelectedLessonId,
-        lesson,
-        setLesson,
-        files,
-        currentModuleIndex,
-        currentLessonIndex,
-        selectLesson,
-        updateLesson,
-        addModule,
-        addLesson,
-        updateModuleTitle,
-        saveLesson,
-        uploadFiles,
-        removeFile,
-        openCourseBuilder,
-      }}
-    />
-  );
-}
-
-// Curriculum page
-export function CurriculumOverview() {
-  const navigate = useNavigate();
-
-  const {
-    selectedCourse,
-    modules,
-    selectedModule,
-    selectedModuleId,
-    selectedLessonId,
-    lesson,
-    setLesson,
-    setSelectedModuleId,
-    setSelectedLessonId,
-    files,
-    selectLesson,
-    addModule,
-    addLesson,
-    updateModuleTitle,
-    openCourseBuilder,
-  } = useOutletContext();
-
-  return (
     <div className="space-y-6">
       <div>
         <h1 className="text-2xl font-bold text-gray-900">
           {selectedCourse.title} - Curriculum
         </h1>
-
         <p className="text-sm text-gray-500 mt-1">
-          Organize modules, lessons and learning resources into a clear learning path.
+          Organize modules, lessons and learning resources into a clear learning
+          path.
         </p>
       </div>
-
       <CourseSteps
         onCourseDetails={() => openCourseBuilder(false)}
         onPreview={() => openCourseBuilder(true)}
       />
-
       <div className="grid grid-cols-1 xl:grid-cols-3 gap-5">
         <div className="xl:col-span-2">
           <CourseOutline
@@ -318,27 +214,25 @@ export function CurriculumOverview() {
             onViewLessons={(moduleId) => {
               setSelectedModuleId(moduleId);
               setSelectedLessonId(null);
-              setLesson({ ...DEFAULT_LESSON });
             }}
             onSelectLesson={selectLesson}
             onAddLesson={addLesson}
           />
         </div>
-
         <div className="space-y-5">
           <LessonDetails
             selectedModule={selectedModule}
             lesson={lesson}
             selectedLessonId={selectedLessonId}
-            onEditLesson={() =>
-              navigate("/instructor/curriculum/lesson-editor")
-            }
+            onEditLesson={() => {
+              if (selectedLesson) {
+                openLessonEditor(modules, selectedModuleId, selectedLessonId);
+              }
+            }}
           />
-
           <LearningResources files={files} />
         </div>
       </div>
-
       <div className="flex justify-end mt-6">
         <button
           onClick={() => openCourseBuilder(true)}
@@ -351,35 +245,117 @@ export function CurriculumOverview() {
   );
 }
 
-// Lesson Editor page
 export function CurriculumLessonEditor() {
   const navigate = useNavigate();
+  const location = useLocation();
 
   const {
-    lesson,
-    setLesson,
-    selectedModule,
-    currentModuleIndex,
-    currentLessonIndex,
-    updateLesson,
-    saveLesson,
-    uploadFiles,
-    files,
-    removeFile,
-  } = useOutletContext();
+    selectedCourse,
+    modules = [],
+    selectedModuleId,
+    selectedLessonId,
+    lesson: initialLesson,
+    files: initialFiles = [],
+  } = location.state || {};
 
-  const handleSave = () => {
-    if (saveLesson()) {
-      navigate("/instructor/curriculum");
-    }
+  const [lesson, setLesson] = useState(() =>
+    prepareLesson(initialLesson || DEFAULT_LESSON),
+  );
+
+  const [files, setFiles] = useState(initialFiles);
+  const selectedModule = modules.find(
+    (module) => module.id === selectedModuleId,
+  );
+  const currentModuleIndex = modules.findIndex(
+    (module) => module.id === selectedModuleId,
+  );
+
+  const currentLessonIndex = selectedModule?.lessons?.findIndex(
+    (item) => item.id === selectedLessonId,
+  );
+
+  const updateLesson = (e) => {
+    const { name, value } = e.target;
+
+    setLesson((prev) => ({
+      ...prev,
+      [name]: value,
+    }));
   };
+
+  const uploadFiles = (e) => {
+    const selected = Array.from(e.target.files || []);
+
+    setFiles((prev) => [
+      ...prev,
+      ...selected.map((file) => ({
+        id: Date.now() + Math.random(),
+        name: file.name,
+        type: file.name.split(".").pop().toUpperCase(),
+      })),
+    ]);
+
+    e.target.value = "";
+  };
+
+  const removeFile = (id) => {
+    setFiles((prev) => prev.filter((file) => file.id !== id));
+  };
+
+  const goBack = (updatedModules = modules) => {
+    navigate("/instructor/curriculum", {
+      state: {
+        selectedCourse,
+        modules: updatedModules,
+        files,
+      },
+    });
+  };
+
+  const saveLesson = () => {
+    if (!lesson.title.trim()) {
+      return;
+    }
+
+    const updatedModules = modules.map((module) =>
+      module.id === selectedModuleId
+        ? {
+            ...module,
+            lessons: module.lessons.map((item) =>
+              item.id === selectedLessonId
+                ? {
+                    ...item,
+                    ...lesson,
+                    type: lesson.format,
+                  }
+                : item,
+            ),
+          }
+        : module,
+    );
+
+    goBack(updatedModules);
+  };
+
+  if (!selectedCourse || !selectedModule) {
+    return (
+      <div className="p-8 text-center">
+        <p className="text-sm text-gray-500">No lesson selected.</p>
+
+        <button
+          onClick={() => navigate("/instructor/my-courses")}
+          className="text-violet-600 text-sm mt-4"
+        >
+          Go to My Courses
+        </button>
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold text-gray-900">
-          Lesson editor
-        </h1>
+        <h1 className="text-2xl font-bold text-gray-900">Lesson editor</h1>
 
         <p className="text-sm text-gray-500 mt-1">
           Add lesson content, learning materials and a short knowledge check.
@@ -388,7 +364,7 @@ export function CurriculumLessonEditor() {
 
       <div className="flex items-center justify-between gap-3">
         <button
-          onClick={() => navigate("/instructor/curriculum")}
+          onClick={() => goBack()}
           className="text-sm text-violet-600 font-medium"
         >
           ← Back to curriculum
@@ -411,16 +387,13 @@ export function CurriculumLessonEditor() {
               setLesson((prev) => ({ ...prev, format }))
             }
             onUploadFiles={uploadFiles}
-            onCancel={() => navigate("/instructor/curriculum")}
-            onSave={handleSave}
+            onCancel={() => goBack()}
+            onSave={saveLesson}
           />
         </div>
 
         <div className="space-y-5">
-          <LessonSettings
-            lesson={lesson}
-            onUpdateLesson={updateLesson}
-          />
+          <LessonSettings lesson={lesson} onUpdateLesson={updateLesson} />
 
           <LearningResources
             files={files}

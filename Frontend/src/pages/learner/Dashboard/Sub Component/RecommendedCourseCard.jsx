@@ -20,7 +20,7 @@ function RecommendedCourseCard({ course, onSelect }) {
   };
 
   const config =
-    categoryConfig[course.category?.toLowerCase()] || categoryConfig.business;
+    categoryConfig[course?.category?.toLowerCase()] || categoryConfig.business;
 
   const Icon = config.icon;
 
@@ -46,10 +46,10 @@ function RecommendedCourseCard({ course, onSelect }) {
           config.iconBg
         }`}
       >
-        {course.courseThumbnail ? (
+        {course?.courseThumbnail ? (
           <img
-            src={course.courseThumbnail}
-            alt={course.courseTitle || "Course thumbnail"}
+            src={course?.courseThumbnail}
+            alt={course?.courseTitle || "Course thumbnail"}
             className="h-full w-full object-cover"
           />
         ) : (
@@ -59,21 +59,21 @@ function RecommendedCourseCard({ course, onSelect }) {
 
       <div className="min-w-0 flex-1">
         <span className="inline-block rounded-full bg-gray-100 px-2.5 py-1 text-[10px] font-semibold text-gray-500">
-          {course.category || "General"}
+          {course?.category || "General"}
         </span>
 
         <h3 className="mt-2 truncate text-sm font-semibold text-[#25213d]">
-          {course.courseTitle}
+          {course?.courseTitle}
         </h3>
 
         <div className="mt-1.5 flex flex-wrap items-center gap-1.5 text-xs text-gray-500">
           <Star size={12} className="fill-amber-400 text-amber-400" />
 
-          <span>{course.rating ?? "N/A"}</span>
+          <span>{course?.rating ?? "N/A"}</span>
 
           <span>·</span>
 
-          <span>{formatStudents(course.studentsCount)}</span>
+          <span>{formatStudents(course?.studentsCount)}</span>
         </div>
       </div>
     </button>

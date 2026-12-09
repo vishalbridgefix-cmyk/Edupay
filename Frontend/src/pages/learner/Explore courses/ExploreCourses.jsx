@@ -11,7 +11,7 @@ function ExploreCourses() {
   const dispatch = useDispatch();//use to execute redux actions
 
   const { publishedCourses, publishedCoursesLoading, publishedCoursesError } =
-    useSelector((state) => state.learner);//Using for access the data from redux to learner
+    useSelector((state) => state?.learner ?? {});//Using for access the data from redux to learner
 
   const [search, setSearch] = useState("");
   const [category, setCategory] = useState("All categories");
@@ -26,27 +26,25 @@ function ExploreCourses() {
   const filteredCourses = useMemo(() => {
     const query = search.trim().toLowerCase();
 
-    return publishedCourses.filter((course) => {
+    return publishedCourses?.filter((course) => {
       const instructorName =
-        typeof course.instructor === "object"
-          ? course.instructor?.fullName || course.instructor?.name || ""
-          : "";
+        course?.instructor?.fullName || course?.instructor?.name || "";
 
       const matchesSearch =
         !query ||
-        [course.title, course.category, instructorName]
+        [course?.title, course?.category, instructorName]
           .join(" ")
           .toLowerCase()
           .includes(query);
 
       const matchesCategory =
-        category === "All categories" || course.category === category;
+        category === "All categories" || course?.category === category;
 
       const matchesLevel =
-        level === "All levels" || course.difficultyLevel === level;
+        level === "All levels" || course?.difficultyLevel === level;
 
       return matchesSearch && matchesCategory && matchesLevel;
-    });
+    }) ?? [];
   }, [publishedCourses, search, category, level]);
 
   return (
@@ -84,21 +82,19 @@ function ExploreCourses() {
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
             {filteredCourses.map((course) => (
               <ExploreCourseCard
-                key={course._id}
+                key={course?._id}
                 course={{
                   ...course,
-                  id: course._id,
-                  title: course.title,
-                  category: course.category,
-                  level: course.difficultyLevel,
+                  id: course?._id,
+                  title: course?.title,
+                  category: course?.category,
+                  level: course?.difficultyLevel,
                   instructor:
-                    typeof course.instructor === "object"
-                      ? course.instructor?.fullName ||
-                        course.instructor?.name ||
-                        "Instructor"
-                      : "Instructor",
-                  price: course.price,
-                  label: course.difficultyLevel,
+                    course?.instructor?.fullName ||
+                    course?.instructor?.name ||
+                    "Instructor",
+                  price: course?.price,
+                  label: course?.difficultyLevel,
                   rating: "—",
                   learners: "—",
                   accent: "bg-violet-50",

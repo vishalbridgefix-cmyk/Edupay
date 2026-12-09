@@ -2,28 +2,48 @@ import { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { useOutletContext } from "react-router-dom";//used for recive parent layout data or function
 
-import api from "../../../service/api";
-import { fetchContinueLearning } from "../../../store/slice/learnerSlice";
+import {
+  fetchContinueLearning,
+  fetchCourseModules,
+} from "../../../store/slice/learnerSlice";
 import LessonVideoPlayer from "./Sub Component/LessonVideoPlayer";
+
+const EMPTY_MODULES = [];
 
 function MyLearning() {
   const dispatch = useDispatch();
   const { setLearningSubtitle } = useOutletContext();
-  const { continueLearning, continueLearningError, continueLearningLoading } =
-    useSelector((state) => state.learner);
+  const {
+    continueLearning = [],
+    continueLearningError,
+    continueLearningLoading,
+    courseModules: storedCourseModules = [],
+    courseModulesCourseId,
+    courseModulesLoading: storedCourseModulesLoading,
+    courseModulesError: storedCourseModulesError,
+  } = useSelector((state) => state?.learner ?? {});
   const [selectedCourseId, setSelectedCourseId] = useState("");
   const [selectedModuleId, setSelectedModuleId] = useState("");
-  const [modules, setModules] = useState([]);//module list fetched from backend
-  const [modulesLoading, setModulesLoading] = useState(false);//Check that module is fetched or not
-  const [modulesError, setModulesError] = useState("");//Check that any error comes or not in module fetched time
 
   const selectedCourse =
-    continueLearning.find(
-      (course) => String(course.courseId) === selectedCourseId,
-    ) || continueLearning[0];
+    continueLearning?.find?.(
+      (course) => String(course?.courseId) === selectedCourseId,
+    ) || continueLearning?.[0];
+  const modules =
+    courseModulesCourseId === selectedCourse?.courseId
+      ? storedCourseModules
+      : EMPTY_MODULES;
+  const modulesLoading =
+    courseModulesCourseId === selectedCourse?.courseId
+      ? storedCourseModulesLoading
+      : Boolean(selectedCourse?.courseId);
+  const modulesError =
+    courseModulesCourseId === selectedCourse?.courseId
+      ? storedCourseModulesError
+      : "";
   const selectedModule =
-    modules.find((module) => String(module._id) === selectedModuleId) ||
-    modules[0];
+    modules?.find?.((module) => String(module?._id) === selectedModuleId) ||
+    modules?.[0];
 
   useEffect(() => {
     dispatch(fetchContinueLearning());
@@ -31,72 +51,38 @@ function MyLearning() {
 
   useEffect(() => {
     if (!selectedCourse?.courseId) {
-      return undefined;
-    }
-
-    const controller = new AbortController();
-
-    const loadModules = async () => {
-      setModulesLoading(true);
-      setModulesError("");
-      setModules([]);
-      setSelectedModuleId("");
-
-      try {
-        const response = await api.get(
-          `/instructor/modules/get-modules/${selectedCourse.courseId}`,
-          { signal: controller.signal },
-        );
-        const courseModules = response.data.data || [];
-
-        if (!controller.signal.aborted) {
-          setModules(courseModules);
-        }
-      } catch (error) {
-        if (!controller.signal.aborted) {
-          setModulesError(
-            error.response?.data?.message ||
-              error.message ||
-              "Unable to load course modules.",
-          );
-        }
-      } finally {
-        if (!controller.signal.aborted) {
-          setModulesLoading(false);
-        }
-      }
-    };
-
-    loadModules();
-
-    return () => controller.abort();
-  }, [selectedCourse?.courseId]);
-
-  useEffect(() => {
-    if (!selectedCourse || !selectedModule) {
-      setLearningSubtitle("Choose a course and module to begin.");
       return;
     }
 
-    const moduleIndex = modules.findIndex(
-      (module) => String(module._id) === String(selectedModule._id),
-    );
-    const moduleNumber = selectedModule.order || moduleIndex + 1;
+    dispatch(fetchCourseModules(selectedCourse?.courseId));
+  }, [dispatch, selectedCourse?.courseId]);
 
-    setLearningSubtitle(
-      `${selectedCourse.courseTitle} / Module ${String(moduleNumber).padStart(2, "0")}`,
+  useEffect(() => {
+    if (!selectedCourse || !selectedModule) {
+      setLearningSubtitle?.("Choose a course and module to begin.");
+      return;
+    }
+
+    const moduleIndex =
+      modules?.findIndex?.(
+        (module) => String(module?._id) === String(selectedModule?._id),
+      ) ?? -1;
+    const moduleNumber = selectedModule?.order || moduleIndex + 1;
+
+    setLearningSubtitle?.(
+      `${selectedCourse?.courseTitle} / Module ${String(moduleNumber).padStart(2, "0")}`,
     );
   }, [modules, selectedCourse, selectedModule, setLearningSubtitle]);
 
-  if (continueLearningLoading && continueLearning.length === 0) {
+  if (continueLearningLoading && !continueLearning?.length) {
     return <p className="text-sm text-gray-500">Loading your courses...</p>;
   }
 
-  if (continueLearningError && continueLearning.length === 0) {
+  if (continueLearningError && !continueLearning?.length) {
     return <p className="text-sm text-red-600">{continueLearningError}</p>;
   }
 
-  if (continueLearning.length === 0) {
+  if (!continueLearning?.length) {
     return (
       <p className="rounded-xl bg-white p-5 text-sm text-gray-500">
         You don't have any courses in progress yet.
@@ -113,12 +99,15 @@ function MyLearning() {
           Course
           <select
             value={selectedCourse?.courseId || ""}
-            onChange={(event) => setSelectedCourseId(event.target.value)}
+            onChange={(event) => {
+              setSelectedCourseId(event.target.value);
+              setSelectedModuleId("");
+            }}
             className="h-10 rounded-lg border border-gray-200 bg-white px-3 text-sm outline-none focus:border-violet-400"
           >
-            {continueLearning.map((course) => (
-              <option key={course.courseId} value={course.courseId}>
-                {course.courseTitle}
+            {continueLearning?.map?.((course) => (
+              <option key={course?.courseId} value={course?.courseId}>
+                {course?.courseTitle}
               </option>
             ))}
           </select>
@@ -129,18 +118,18 @@ function MyLearning() {
           <select
             value={selectedModule?._id || ""}
             onChange={(event) => setSelectedModuleId(event.target.value)}
-            disabled={modulesLoading || modules.length === 0}
+            disabled={modulesLoading || !modules?.length}
             className="h-10 rounded-lg border border-gray-200 bg-white px-3 text-sm outline-none focus:border-violet-400 disabled:bg-gray-50"
           >
-            {modules.length === 0 ? (
+            {!modules?.length ? (
               <option value="">
                 {modulesLoading ? "Loading modules..." : "No modules found"}
               </option>
             ) : (
-              modules.map((module, index) => (
-                <option key={module._id} value={module._id}>
-                  Module {String(module.order || index + 1).padStart(2, "0")} -{" "}
-                  {module.title}
+              modules?.map?.((module, index) => (
+                <option key={module?._id} value={module?._id}>
+                  Module {String(module?.order || index + 1).padStart(2, "0")} -{" "}
+                  {module?.title}
                 </option>
               ))
             )}
@@ -153,7 +142,7 @@ function MyLearning() {
       )}
 
       {selectedModule && (
-        <LessonVideoPlayer moduleId={selectedModule._id} />
+        <LessonVideoPlayer moduleId={selectedModule?._id} />
       )}
     </section>
   );

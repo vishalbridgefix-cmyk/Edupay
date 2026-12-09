@@ -52,28 +52,30 @@ function Dashboard() {
   };
 
   const handleResumeCourse = (course) => {
-    console.log("Resume course:", course.courseId);
+    console.log("Resume course:", course?.courseId);
   };
 
   const handleSelectRecommendedCourse = (course) => {
-    console.log("Selected course:", course.courseId);
+    console.log("Selected course:", course?.courseId);
     navigate("/learner/explore-courses");
   };
 
   // Map Continue Learning API response
-  const formattedContinueLearning = continueLearning.map((course) => ({
-    ...course,
-    category: course.courseCategory,
-    progress: course.learningProgress,
-  }));//For showing continue learning data
+  const formattedContinueLearning =
+    continueLearning?.map((course) => ({
+      ...course,
+      category: course?.courseCategory,
+      progress: course?.learningProgress,
+    })) ?? [];//For showing continue learning data
 
   // Map Recommended Courses API response
-  const formattedRecommendedCourses = recommendedCourses.map((course) => ({
-    ...course,
-    category: course.courseCategory,
-    rating: course.courseRating,
-    studentsCount: course.learnerCount,
-  }));//For showing recommended course
+  const formattedRecommendedCourses =
+    recommendedCourses?.map((course) => ({
+      ...course,
+      category: course?.courseCategory,
+      rating: course?.courseRating,
+      studentsCount: course?.learnerCount,
+    })) ?? [];//For showing recommended course
 
   return (
     <div className="w-full min-w-0 space-y-5 pb-2 xl:space-y-5">
@@ -90,10 +92,10 @@ function Dashboard() {
         ) : overview ? (
           <StatCard
             stats={{
-              coursesInProgress: overview.coursesInProgress,
-              totalHoursLearned: overview.totalHoursLearned,
-              completedCourses: overview.completedCourses,
-              currentStreak: overview.currentLearningStreak,
+              coursesInProgress: overview?.coursesInProgress,
+              totalHoursLearned: overview?.totalHoursLearned,
+              completedCourses: overview?.completedCourses,
+              currentStreak: overview?.currentLearningStreak,
             }}
           />
         ) : null}
@@ -120,7 +122,7 @@ function Dashboard() {
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 {formattedContinueLearning.map((course) => (
                   <ContinueLearningCard
-                    key={course.courseId}
+                    key={course?.courseId}
                     course={course}
                     onResume={handleResumeCourse}
                   />
@@ -150,12 +152,15 @@ function Dashboard() {
                 <p className="text-sm text-gray-500">Loading schedule...</p>
               ) : upcomingScheduleError ? (
                 <p className="text-sm text-red-500">{upcomingScheduleError}</p>
-              ) : upcomingSchedule.length === 0 ? (
+              ) : !upcomingSchedule?.length ? (
                 <EmptyState message="No upcoming sessions." />
               ) : (
                 <div className="space-y-4">
-                  {upcomingSchedule.map((session) => (
-                    <ScheduleItem key={session.sessionId} session={session} />
+                  {upcomingSchedule?.map((session) => (
+                    <ScheduleItem
+                      key={session?.sessionId}
+                      session={session}
+                    />
                   ))}
                 </div>
               )}
@@ -184,7 +189,7 @@ function Dashboard() {
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
             {formattedRecommendedCourses.map((course) => (
               <RecommendedCourseCard
-                key={course.courseId}
+                key={course?.courseId}
                 course={course}
                 onSelect={handleSelectRecommendedCourse}
               />

@@ -28,7 +28,7 @@ export const CHECKOUT_MESSAGES = Object.freeze({
   LOADING_SAVED_CARDS: "Loading saved cards...",
   NO_SAVED_CARDS: "No saved cards yet.",
   SAVED_CARD_AUTOFILL_INFO:
-    "Click a card to fill its saved name, network, and expiry. The full card number and CVC are not stored, so they cannot be autofilled.",
+    "Click a card to fill its saved name and expiry. The full card number and CVC are not stored, so they cannot be autofilled.",
   DELETE_SAVED_CARD: (cardType, lastFourDigits) =>
     `Delete ${cardType} ending in ${lastFourDigits}`,
   REMOVING: "Removing...",
@@ -37,8 +37,7 @@ export const CHECKOUT_MESSAGES = Object.freeze({
   EMAIL_PLACEHOLDER: "email@example.com",
   CARD_DETAILS: "Card details",
   CARD_NETWORK: "Card network",
-  SELECT_CARD_NETWORK: "Select card network",
-  CARD_NETWORKS: "Card networks",
+  CARD_NETWORK_NOT_DETECTED: "Card not recognized",
   CARD_INFORMATION: "Card information",
   CARD_NUMBER_PLACEHOLDER: "1234 1234 1234 1234",
   EXPIRY_PLACEHOLDER: "MM / YY",

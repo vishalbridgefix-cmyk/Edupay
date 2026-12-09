@@ -34,21 +34,16 @@ function CourseBuilder() {
   const navigate = useNavigate();
   const dispatch = useDispatch();
   const { courseId } = useParams();
-
   const selectedCourse = location.state?.selectedCourse;
   const id = courseId || selectedCourse?._id;
   const isEditing = Boolean(id);
-
   const { courseDetails } = useSelector((state) => state.instructor || {});
-
   const [loading, setLoading] = useState(false);
   const [thumbnailLoading, setThumbnailLoading] = useState(false);
   const [validationMessage, setValidationMessage] = useState("");
-
   const [step, setStep] = useState(
     location.state?.showPreview ? COURSE_STEPS.PREVIEW : COURSE_STEPS.DETAILS,
   );
-
   const [course, setCourse] = useState(() => ({
     title: selectedCourse?.title || "",
     category: selectedCourse?.category || "",
@@ -58,13 +53,11 @@ function CourseBuilder() {
     price: selectedCourse?.price ?? "",
     thumbnail: selectedCourse?.thumbnail || "",
   }));
-
   useEffect(() => {
     if (id) {
       dispatch(fetchCourseById(id));
     }
   }, [dispatch, id]);
-
   useEffect(() => {
     if (id && courseDetails?._id === id) {
       setCourse({
@@ -78,55 +71,43 @@ function CourseBuilder() {
       });
     }
   }, [courseDetails, id]);
-
   const [modules] = useState(() => {
     if (Array.isArray(location.state?.modules)) {
       return cloneData(location.state.modules);
     }
-
     if (Array.isArray(selectedCourse?.modules)) {
       return cloneData(selectedCourse.modules);
     }
-
     return [];
   });
-
   const [visibility, setVisibility] = useState(
     selectedCourse?.visibility || initialVisibility,
   );
-
   const [enrollment, setEnrollment] = useState(
     selectedCourse?.enrollment || initialEnrollment,
   );
-
   const totalLessons = modules.reduce(
     (total, module) => total + (module?.lessons?.length || 0),
     0,
   );
-
   const updateCourseField = (e) => {
     const { name, value } = e.target;
-
     setValidationMessage("");
-
     setCourse((prev) => ({
       ...prev,
       [name]: value,
     }));
   };
-
   const handleSave = async (status = null) => {
     if (thumbnailLoading) {
       setValidationMessage("Please wait for thumbnail upload to complete.");
       return;
     }
-
     if (!course?.title?.trim()) {
       setValidationMessage(COURSE_MESSAGES.TITLE_REQUIRED);
       setStep(COURSE_STEPS.DETAILS);
       return;
     }
-
     if (
       !course?.description?.trim() ||
       course?.description?.trim().length < 10
@@ -135,27 +116,22 @@ function CourseBuilder() {
       setStep(COURSE_STEPS.DETAILS);
       return;
     }
-
     if (!course?.category?.trim()) {
       setValidationMessage(COURSE_MESSAGES.CATEGORY_REQUIRED);
       setStep(COURSE_STEPS.DETAILS);
       return;
     }
-
     if (!COURSE_LEVELS.includes(course?.difficultyLevel)) {
       setValidationMessage(COURSE_MESSAGES.INVALID_LEVEL);
       setStep(COURSE_STEPS.DETAILS);
       return;
     }
-
     const duration = Number(course?.duration);
-
     if (!course?.duration || !Number.isFinite(duration) || duration < 1) {
       setValidationMessage(COURSE_MESSAGES.INVALID_DURATION);
       setStep(COURSE_STEPS.DETAILS);
       return;
     }
-
     const courseData = {
       title: course?.title?.trim(),
       description: course?.description?.trim(),
@@ -165,23 +141,17 @@ function CourseBuilder() {
       thumbnail: course?.thumbnail || "",
       price: Number(course?.price || 0),
     };
-
     const currentStatus =
       (id && courseDetails?._id === id
         ? courseDetails?.status
         : selectedCourse?.status) || COURSE_STATUS.DRAFT;
-
     const isPublishing = status === COURSE_STATUS.PUBLISHED;
-
     const showUpdateToast =
       !isPublishing || currentStatus === COURSE_STATUS.PUBLISHED;
-
     setLoading(true);
     setValidationMessage("");
-
     try {
       let savedCourse;
-
       if (isEditing) {
         savedCourse = await dispatch(
           updateCourseAPI(id, courseData, undefined, showUpdateToast),
@@ -189,14 +159,11 @@ function CourseBuilder() {
       } else {
         savedCourse = await dispatch(createCourse(courseData, !isPublishing));
       }
-
       const savedCourseId = savedCourse?._id || id;
-
       if (!savedCourseId) {
         setValidationMessage(COURSE_MESSAGES.COURSE_ID_MISSING);
         return;
       }
-
       if (isPublishing && currentStatus !== COURSE_STATUS.PUBLISHED) {
         await dispatch(publishCourse(savedCourseId));
       } else if (
@@ -206,21 +173,17 @@ function CourseBuilder() {
       ) {
         await dispatch(draftCourse(savedCourseId));
       }
-
       await dispatch(fetchMyCourses());
-
       navigate("/instructor/my-courses");
-    }  finally {
+    } finally {
       setLoading(false);
     }
   };
-
   const openCurriculum = () => {
     if (!course?.title?.trim()) {
       setValidationMessage(COURSE_MESSAGES.TITLE_REQUIRED_FOR_CURRICULUM);
       return;
     }
-
     navigate("/instructor/curriculum", {
       state: {
         selectedCourse: {
@@ -233,7 +196,6 @@ function CourseBuilder() {
       },
     });
   };
-
   return (
     <div className="space-y-6">
       <div>

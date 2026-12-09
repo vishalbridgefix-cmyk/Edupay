@@ -1,51 +1,60 @@
 import { useEffect, useState } from "react";
 import { ArrowLeft, BookOpen, Clock3, GraduationCap } from "lucide-react";
 import { useNavigate, useParams } from "react-router-dom";
+import { useDispatch, useSelector } from "react-redux";
 
-import api from "../../../service/api";
+import { fetchCourseById } from "../../../store/slice/instructorSlice";
 import CoursePaymentCard from "./Sub Component/CoursePaymentCard.jsx";
 import CourseCheckoutForm from "./Sub Component/CourseCheckoutForm.jsx";
 
 function CourseDetail() {
   const { courseId } = useParams();
   const navigate = useNavigate();
-  const [course, setCourse] = useState(null);//Store courses details come from backend
-  const [loading, setLoading] = useState(true);//Track course data is load or not
-  const [error, setError] = useState("");
+  const dispatch = useDispatch();
+  const courseDetails = useSelector(
+    (state) => state.instructor?.courseDetails,
+  );
+  const course = courseDetails?._id === courseId ? courseDetails : null;
+  const [courseFetchState, setCourseFetchState] = useState(() => ({
+    courseId,
+    loading: true,
+    error: "",
+  }));
+  const loading =
+    courseFetchState.courseId !== courseId || courseFetchState.loading;
+  const error =
+    courseFetchState.courseId === courseId ? courseFetchState.error : "";
   const [isCheckoutOpen, setIsCheckoutOpen] = useState(false);//For check out pop up
 
   useEffect(() => {
-    const controller = new AbortController();//For cancel the api request 
+    let isActive = true;
 
-    const loadCourse = async () => {
-      setLoading(true);
-      setError("");
-      setCourse(null);
-
-      try {
-        const response = await api.get(`/instructor/courses/${courseId}`, {
-          signal: controller.signal,
-        });
-        setCourse(response.data.data);
-      } catch (requestError) {
-        if (!controller.signal.aborted) {
-          setError(
-            requestError.response?.data?.message ||
-              requestError.message ||
-              "Unable to load course details.",
-          );
-        }
-      } finally {
-        if (!controller.signal.aborted) {
-          setLoading(false);
-        }
+    dispatch(fetchCourseById(courseId)).then((fetchedCourse) => {
+      if (!isActive) {
+        return;
       }
+
+      setCourseFetchState({
+        courseId,
+        loading: false,
+        error: fetchedCourse ? "" : "Unable to load course details.",
+      });
+    }).catch((requestError) => {
+      if (!isActive) {
+        return;
+      }
+
+      setCourseFetchState({
+        courseId,
+        loading: false,
+        error: requestError?.message || "Unable to load course details.",
+      });
+    });
+
+    return () => {
+      isActive = false;
     };
-
-    loadCourse();
-
-    return () => controller.abort();
-  }, [courseId]);
+  }, [dispatch, courseId]);
 
   const goBackToCourses = () => navigate("/learner/explore-courses");
 

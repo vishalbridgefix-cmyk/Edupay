@@ -2,7 +2,7 @@ import { Play } from "lucide-react";
 
 function ContinueLearningCard({ course, onResume }) {
   const theme =
-    course.category?.toLowerCase() === "development"
+    course?.category?.toLowerCase() === "development"
       ? "bg-[#ded9ff]"
       : "bg-[#fce3ee]";
 
@@ -12,10 +12,10 @@ function ContinueLearningCard({ course, onResume }) {
       <div
         className={`relative h-[92px] overflow-hidden rounded-lg sm:h-[140px] ${theme}`}
       >
-        {course.courseThumbnail ? (
+        {course?.courseThumbnail ? (
           <img
-            src={course.courseThumbnail}
-            alt={course.courseTitle || "Course thumbnail"}
+            src={course?.courseThumbnail}
+            alt={course?.courseTitle || "Course thumbnail"}
             className="h-full w-full object-cover"
           />
         ) : (
@@ -33,17 +33,17 @@ function ContinueLearningCard({ course, onResume }) {
 
       <div className="px-1 pt-3">
         <span className="inline-block rounded-full bg-violet-50 px-2.5 py-1 text-[11px] font-semibold text-violet-600">
-          {course.category || "General"}
+          {course?.category || "General"}
         </span>
 
         <h3 className="mt-2 truncate text-sm font-semibold text-[#25213d]">
-          {course.courseTitle}
+          {course?.courseTitle}
         </h3>
 
         <p className="mt-1.5 truncate text-xs text-gray-500">
-          {course.instructorName}
+          {course?.instructorName}
           <span className="mx-1">·</span>
-          {course.totalLessons} lessons
+          {course?.totalLessons} lessons
         </p>
 
         <div className="mt-3 h-1.5 w-full overflow-hidden rounded-full bg-gray-200">
@@ -52,7 +52,7 @@ function ContinueLearningCard({ course, onResume }) {
             style={{
               width: `${Math.min(
                 100,
-                Math.max(0, Number(course.progress) || 0),
+                Math.max(0, Number(course?.progress) || 0),
               )}%`,
             }}
           />
@@ -60,7 +60,7 @@ function ContinueLearningCard({ course, onResume }) {
 
         <div className="mt-2 flex items-center justify-between gap-2">
           <span className="text-xs text-gray-400">
-            {course.progress ?? 0}% completed
+            {course?.progress ?? 0}% completed
           </span>
 
           <button

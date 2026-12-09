@@ -5,6 +5,9 @@ import api from "../../service/api";
 const initialState = {
   overview: null,
   continueLearning: [],
+  courseModules: [],
+  courseModulesCourseId: null,
+  courseModulesRequestId: null,
   upcomingSchedule: [],
   recommendedCourses: [],
 
@@ -13,6 +16,7 @@ const initialState = {
 
   overviewLoading: false,
   continueLearningLoading: false,
+  courseModulesLoading: false,
   upcomingScheduleLoading: false,
   recommendedLoading: false,
 
@@ -21,6 +25,7 @@ const initialState = {
 
   overviewError: null,
   continueLearningError: null,
+  courseModulesError: null,
   upcomingScheduleError: null,
   recommendedError: null,
 
@@ -37,6 +42,29 @@ const learnerSlice = createSlice({
     },
     setContinueLearning: (state, action) => {
       state.continueLearning = action.payload;
+    },
+    setCourseModulesPending: (state, action) => {
+      state.courseModulesRequestId = action.payload.requestId;
+      state.courseModulesCourseId = action.payload.courseId;
+      state.courseModules = [];
+      state.courseModulesLoading = true;
+      state.courseModulesError = null;
+    },
+    setCourseModulesSuccess: (state, action) => {
+      if (state.courseModulesRequestId !== action.payload.requestId) {
+        return;
+      }
+
+      state.courseModules = action.payload.modules;
+      state.courseModulesLoading = false;
+    },
+    setCourseModulesFailure: (state, action) => {
+      if (state.courseModulesRequestId !== action.payload.requestId) {
+        return;
+      }
+
+      state.courseModulesError = action.payload.error;
+      state.courseModulesLoading = false;
     },
     setUpcomingSchedule: (state, action) => {
       state.upcomingSchedule = action.payload;
@@ -85,6 +113,9 @@ const learnerSlice = createSlice({
 export const {
   setOverview,
   setContinueLearning,
+  setCourseModulesPending,
+  setCourseModulesSuccess,
+  setCourseModulesFailure,
   setUpcomingSchedule,
   setRecommendedCourses,
   setPublishedCourses,
@@ -101,6 +132,8 @@ export const {
   setRecommendedError,
   setPublishedCoursesError,
 } = learnerSlice.actions;
+
+let courseModulesRequestId = 0;
 
 // Fetch Dashboard Overview
 export const fetchDashboardOverview = () => async (dispatch) => {
@@ -135,6 +168,36 @@ export const fetchContinueLearning = () => async (dispatch) => {
     dispatch(setContinueLearningLoading(false));
   }
 };
+
+// Fetch Course Modules
+export const fetchCourseModules =
+  (courseId) => async (dispatch) => {
+    const requestId = ++courseModulesRequestId;
+    dispatch(setCourseModulesPending({ courseId, requestId }));
+
+    try {
+      const response = await api.get(
+        `/instructor/modules/get-modules/${courseId}`,
+      );
+
+      dispatch(
+        setCourseModulesSuccess({
+          requestId,
+          modules: response.data.data || [],
+        }),
+      );
+    } catch (error) {
+      dispatch(
+        setCourseModulesFailure({
+          requestId,
+          error:
+            error?.response?.data?.message ||
+            error?.message ||
+            "Unable to load course modules.",
+        }),
+      );
+    }
+  };
 
 // Fetch Upcoming Schedule
 export const fetchUpcomingSchedule = () => async (dispatch) => {

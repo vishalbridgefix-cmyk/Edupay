@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { ChevronDown, CreditCard, QrCode, X } from "lucide-react";
+import { CreditCard, QrCode, X } from "lucide-react";
 import {
   siAmericanexpress,
   siDiscover,
@@ -27,6 +27,34 @@ const CARD_BRANDS = [
   { label: CHECKOUT_CARD_TYPES.DISCOVER, icon: siDiscover },
 ];
 
+function getCardType(cardNumber) {
+  const digits = String(cardNumber).replace(/\D/g, "");
+  const firstFourDigits = Number(digits.slice(0, 4));
+
+  if (digits.startsWith("4")) {
+    return CHECKOUT_CARD_TYPES.VISA;
+  }
+
+  if (
+    /^5[1-5]/.test(digits) ||
+    (digits.length >= 4 &&
+      firstFourDigits >= 2221 &&
+      firstFourDigits <= 2720)
+  ) {
+    return CHECKOUT_CARD_TYPES.MASTERCARD;
+  }
+
+  if (/^3[47]/.test(digits)) {
+    return CHECKOUT_CARD_TYPES.AMERICAN_EXPRESS;
+  }
+
+  if (/^(6011|64|65)/.test(digits)) {
+    return CHECKOUT_CARD_TYPES.DISCOVER;
+  }
+
+  return "";
+}
+
 function CardBrandLogo({ icon, label }) {
   return (
     <svg
@@ -42,18 +70,15 @@ function CardBrandLogo({ icon, label }) {
 
 function CourseCheckoutForm({ course, onClose }) {
   const [paymentMethod, setPaymentMethod] = useState(null); // Selected payment method (card or QR).
-  const [selectedCardType, setSelectedCardType] = useState(
-    CARD_BRANDS[0].label,
-  ); // Selected card network.
-  const selectedCardBrand = CARD_BRANDS.find(
-    (brand) => brand.label === selectedCardType,
-  );
   const [cardNumber, setCardNumber] = useState(""); // Card number entered for checkout.
+  const detectedCardType = getCardType(cardNumber);
+  const detectedCardBrand = CARD_BRANDS.find(
+    (brand) => brand.label === detectedCardType,
+  );
   const [cvc, setCvc] = useState(""); // Security code entered for checkout.
   const [cardholderName, setCardholderName] = useState(""); // Cardholder name, including saved-card autofill.
   const [expiry, setExpiry] = useState(""); // Expiration date, including saved-card autofill.
   const [selectedSavedCardId, setSelectedSavedCardId] = useState(""); // ID of the selected saved card.
-  const [isCardBrandMenuOpen, setIsCardBrandMenuOpen] = useState(false); // Controls the card network menu.
   const [savedCards, setSavedCards] = useState([]); // Saved card summaries for this learner.
   const [isLoadingSavedCards, setIsLoadingSavedCards] = useState(true); // Indicates saved cards are loading.
   const [savedCardError, setSavedCardError] = useState(""); // Error loading or deleting a saved card.
@@ -131,7 +156,7 @@ function CourseCheckoutForm({ course, onClose }) {
         lastFourDigits: cardNumber.slice(-4),
         expiryMonth: expiry.slice(0, 2),
         expiryYear: `20${expiry.slice(2)}`,
-        cardType: selectedCardType,
+        cardType: getCardType(cardNumber) || "Other",
       };
     }
 
@@ -204,7 +229,6 @@ function CourseCheckoutForm({ course, onClose }) {
   };
 
   const handleSelectSavedCard = (card) => {
-    setSelectedCardType(card.cardType);
     setCardNumber("");
     setCvc("");
     setCardholderName(card.cardHolderName);
@@ -448,79 +472,20 @@ function CourseCheckoutForm({ course, onClose }) {
                   <legend className="text-sm font-semibold text-gray-800">
                     {CHECKOUT_MESSAGES.CARD_DETAILS}
                   </legend>
-                  <div
-                    className="relative pt-1"
-                    onBlur={(event) => {
-                      if (!event.currentTarget.contains(event.relatedTarget)) {
-                        setIsCardBrandMenuOpen(false);
-                      }
-                    }}
-                    onKeyDown={(event) => {
-                      if (event.key === "Escape") {
-                        setIsCardBrandMenuOpen(false);
-                      }
-                    }}
-                  >
-                    <span className="mb-1.5 block text-xs font-medium text-gray-700">
-                      {CHECKOUT_MESSAGES.CARD_NETWORK}
+                  <div className="flex min-h-7 items-center gap-2 pt-1 text-xs text-gray-600">
+                    <span className="font-medium text-gray-700">
+                      {CHECKOUT_MESSAGES.CARD_NETWORK}:
                     </span>
-                    <button
-                      type="button"
-                      role="combobox"
-                      aria-label={CHECKOUT_MESSAGES.SELECT_CARD_NETWORK}
-                      aria-haspopup="listbox"
-                      aria-expanded={isCardBrandMenuOpen}
-                      aria-controls="card-brand-options"
-                      onClick={() =>
-                        setIsCardBrandMenuOpen((isOpen) => !isOpen)
-                      }
-                      className="flex h-11 w-full items-center justify-between rounded-md border border-gray-300 bg-white px-3 text-sm text-gray-700 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
-                    >
-                      <span className="flex items-center gap-2">
-                        {selectedCardBrand ? (
-                          <CardBrandLogo
-                            icon={selectedCardBrand.icon}
-                            label={selectedCardBrand.label}
-                          />
-                        ) : (
-                          <CreditCard size={20} className="text-violet-600" />
-                        )}
-                        {selectedCardType}
-                      </span>
-                      <ChevronDown
-                        size={16}
-                        className={`transition-transform ${
-                          isCardBrandMenuOpen ? "rotate-180" : ""
-                        }`}
-                      />
-                    </button>
-                    {isCardBrandMenuOpen && (
-                      <div
-                        id="card-brand-options"
-                        role="listbox"
-                        aria-label={CHECKOUT_MESSAGES.CARD_NETWORKS}
-                        className="absolute z-10 mt-1 w-full rounded-md border border-gray-200 bg-white p-1 shadow-lg"
-                      >
-                        {CARD_BRANDS.map((brand) => (
-                          <button
-                            key={brand.label}
-                            type="button"
-                            role="option"
-                            aria-selected={selectedCardType === brand.label}
-                            onClick={() => {
-                              setSelectedCardType(brand.label);
-                              setIsCardBrandMenuOpen(false);
-                            }}
-                            className="flex w-full items-center gap-2 rounded px-2 py-2 text-left text-sm text-gray-700 transition hover:bg-violet-50"
-                          >
-                            <CardBrandLogo
-                              icon={brand.icon}
-                              label={brand.label}
-                            />
-                            {brand.label}
-                          </button>
-                        ))}
-                      </div>
+                    {detectedCardBrand ? (
+                      <>
+                        <CardBrandLogo
+                          icon={detectedCardBrand.icon}
+                          label={detectedCardBrand.label}
+                        />
+                        <span>{detectedCardBrand.label}</span>
+                      </>
+                    ) : (
+                      <span>{CHECKOUT_MESSAGES.CARD_NETWORK_NOT_DETECTED}</span>
                     )}
                   </div>
                   <label className="block text-xs font-medium text-gray-700">

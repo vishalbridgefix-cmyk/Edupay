@@ -10,7 +10,7 @@ function ContinueLearningCard({ course, onResume }) {
     <div className="min-w-0 rounded-xl border border-gray-200 bg-white p-3 transition hover:shadow-sm">
       {/* Course Thumbnail */}
       <div
-        className={`relative h-[92px] overflow-hidden rounded-lg sm:h-[100px] ${theme}`}
+        className={`relative h-[92px] overflow-hidden rounded-lg sm:h-[140px] ${theme}`}
       >
         {course.courseThumbnail ? (
           <img

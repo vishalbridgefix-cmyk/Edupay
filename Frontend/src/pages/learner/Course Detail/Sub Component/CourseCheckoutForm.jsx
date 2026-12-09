@@ -26,6 +26,8 @@ const CARD_BRANDS = [
   { label: CHECKOUT_CARD_TYPES.AMERICAN_EXPRESS, icon: siAmericanexpress },
   { label: CHECKOUT_CARD_TYPES.DISCOVER, icon: siDiscover },
 ];
+const CHECKOUT_INPUT_CLASS =
+  "h-10 w-full rounded-md border border-gray-300 px-3 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100";
 
 function getCardType(cardNumber) {
   const digits = String(cardNumber).replace(/\D/g, "");
@@ -65,6 +67,23 @@ function CardBrandLogo({ icon, label }) {
     >
       <path d={icon.path} fill={`#${icon.hex}`} />
     </svg>
+  );
+}
+
+function CheckoutInput({
+  label,
+  name,
+  inputClassName = CHECKOUT_INPUT_CLASS,
+  ...inputProps
+}) {
+  return (
+    <label
+      htmlFor={name}
+      className="block text-xs font-medium text-gray-700"
+    >
+      <span className="mb-1.5 block">{label}</span>
+      <input id={name} name={name} className={inputClassName} {...inputProps} />
+    </label>
   );
 }
 
@@ -164,7 +183,7 @@ function CourseCheckoutForm({ course, onClose }) {
 
     try {
       await api.post(API_URL.Enrollment.create, {
-        course: course._id,
+        course: course?._id,
         paymentMethod,
       });
 
@@ -232,7 +251,7 @@ function CourseCheckoutForm({ course, onClose }) {
     setCardNumber("");
     setCvc("");
     setCardholderName(card.cardHolderName);
-    setExpiry(`${card.expiryMonth} / ${card.expiryYear.slice(-2)}`);
+    setExpiry(`${card.expiryMonth} / ${card.expiryYear?.slice(-2) ?? ""}`);
     setSelectedSavedCardId(card._id);
     setSaveCardError("");
   };
@@ -269,9 +288,9 @@ function CourseCheckoutForm({ course, onClose }) {
       </div>
 
       <div className="mb-5 border-b border-gray-100 pb-5">
-        <p className="text-sm font-medium text-gray-700">{course.title}</p>
+        <p className="text-sm font-medium text-gray-700">{course?.title}</p>
         <p className="mt-1 text-2xl font-bold text-[#24213d]">
-          {formatPrice(course.price)}
+          {formatPrice(course?.price)}
         </p>
       </div>
 
@@ -410,7 +429,7 @@ function CourseCheckoutForm({ course, onClose }) {
                                   {CHECKOUT_MESSAGES.EXPIRES}
                                 </span>
                                 <span className="mt-0.5 block text-xs font-medium">
-                                  {card.expiryMonth}/{card.expiryYear.slice(-2)}
+                                  {card.expiryMonth}/{card.expiryYear?.slice(-2) ?? "--"}
                                 </span>
                               </span>
                             </span>
@@ -457,16 +476,13 @@ function CourseCheckoutForm({ course, onClose }) {
                 autoComplete="off"
                 className="space-y-4"
               >
-                <label className="block text-xs font-medium text-gray-700">
-                  {CHECKOUT_MESSAGES.EMAIL}
-                  <input
-                    type="email"
-                    name="email"
-                    required
-                    placeholder={CHECKOUT_MESSAGES.EMAIL_PLACEHOLDER}
-                    className="mt-1.5 h-10 w-full rounded-md border border-gray-300 px-3 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
-                  />
-                </label>
+                <CheckoutInput
+                  label={CHECKOUT_MESSAGES.EMAIL}
+                  type="email"
+                  name="email"
+                  required
+                  placeholder={CHECKOUT_MESSAGES.EMAIL_PLACEHOLDER}
+                />
 
                 <fieldset className="space-y-2">
                   <legend className="text-sm font-semibold text-gray-800">
@@ -488,62 +504,57 @@ function CourseCheckoutForm({ course, onClose }) {
                       <span>{CHECKOUT_MESSAGES.CARD_NETWORK_NOT_DETECTED}</span>
                     )}
                   </div>
-                  <label className="block text-xs font-medium text-gray-700">
-                    {CHECKOUT_MESSAGES.CARD_INFORMATION}
-                    <input
+                  <CheckoutInput
+                    label={CHECKOUT_MESSAGES.CARD_INFORMATION}
+                    type="text"
+                    name="cardNumber"
+                    inputMode="numeric"
+                    maxLength={19}
+                    required
+                    placeholder={CHECKOUT_MESSAGES.CARD_NUMBER_PLACEHOLDER}
+                    value={cardNumber}
+                    onChange={(event) => setCardNumber(event.target.value)}
+                    inputClassName="h-10 w-full rounded-t-md border border-gray-300 px-3 text-sm outline-none focus:z-10 focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                  />
+                  <span className="grid grid-cols-2">
+                    <CheckoutInput
+                      label={CHECKOUT_MESSAGES.CARD_EXPIRY}
                       type="text"
-                      name="cardNumber"
+                      name="expiry"
                       inputMode="numeric"
-                      maxLength={19}
+                      maxLength={7}
                       required
-                      placeholder={CHECKOUT_MESSAGES.CARD_NUMBER_PLACEHOLDER}
-                      value={cardNumber}
-                      onChange={(event) => setCardNumber(event.target.value)}
-                      className="mt-1.5 h-10 w-full rounded-t-md border border-gray-300 px-3 text-sm outline-none focus:z-10 focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                      placeholder={CHECKOUT_MESSAGES.EXPIRY_PLACEHOLDER}
+                      value={expiry}
+                      onChange={(event) => setExpiry(event.target.value)}
+                      inputClassName="h-10 w-full rounded-bl-md border border-t-0 border-gray-300 px-3 text-sm outline-none focus:z-10 focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
                     />
-                    <span className="grid grid-cols-2">
-                      <input
-                        type="text"
-                        name="expiry"
-                        inputMode="numeric"
-                        maxLength={7}
-                        required
-                        placeholder={CHECKOUT_MESSAGES.EXPIRY_PLACEHOLDER}
-                        aria-label={CHECKOUT_MESSAGES.CARD_EXPIRY}
-                        value={expiry}
-                        onChange={(event) => setExpiry(event.target.value)}
-                        className="h-10 rounded-bl-md border border-t-0 border-gray-300 px-3 text-sm outline-none focus:z-10 focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
-                      />
-                      <input
-                        type="text"
-                        name="cvc"
-                        inputMode="numeric"
-                        maxLength={4}
-                        required
-                        placeholder={CHECKOUT_MESSAGES.CVC_PLACEHOLDER}
-                        aria-label={CHECKOUT_MESSAGES.CARD_SECURITY_CODE}
-                        value={cvc}
-                        onChange={(event) => setCvc(event.target.value)}
-                        className="h-10 rounded-br-md border border-l-0 border-t-0 border-gray-300 px-3 text-sm outline-none focus:z-10 focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
-                      />
-                    </span>
-                  </label>
+                    <CheckoutInput
+                      label={CHECKOUT_MESSAGES.CARD_SECURITY_CODE}
+                      type="text"
+                      name="cvc"
+                      inputMode="numeric"
+                      maxLength={4}
+                      required
+                      placeholder={CHECKOUT_MESSAGES.CVC_PLACEHOLDER}
+                      value={cvc}
+                      onChange={(event) => setCvc(event.target.value)}
+                      inputClassName="h-10 w-full rounded-br-md border border-l-0 border-t-0 border-gray-300 px-3 text-sm outline-none focus:z-10 focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                    />
+                  </span>
                 </fieldset>
 
-                <label className="block text-xs font-medium text-gray-700">
-                  {CHECKOUT_MESSAGES.CARDHOLDER_NAME}
-                  <input
-                    type="text"
-                    name="cardholder"
-                    required
-                    minLength={3}
-                    maxLength={100}
-                    placeholder={CHECKOUT_MESSAGES.FULL_NAME_ON_CARD}
-                    value={cardholderName}
-                    onChange={(event) => setCardholderName(event.target.value)}
-                    className="mt-1.5 h-10 w-full rounded-md border border-gray-300 px-3 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
-                  />
-                </label>
+                <CheckoutInput
+                  label={CHECKOUT_MESSAGES.CARDHOLDER_NAME}
+                  type="text"
+                  name="cardholder"
+                  required
+                  minLength={3}
+                  maxLength={100}
+                  placeholder={CHECKOUT_MESSAGES.FULL_NAME_ON_CARD}
+                  value={cardholderName}
+                  onChange={(event) => setCardholderName(event.target.value)}
+                />
 
                 <label className="block text-xs font-medium text-gray-700">
                   {CHECKOUT_MESSAGES.COUNTRY_OR_REGION}
@@ -588,7 +599,7 @@ function CourseCheckoutForm({ course, onClose }) {
                     ? CHECKOUT_MESSAGES.ENROLLING
                     : isEnrolled
                       ? CHECKOUT_MESSAGES.ENROLLED
-                      : CHECKOUT_MESSAGES.PAY(formatPrice(course.price))}
+                      : CHECKOUT_MESSAGES.PAY(formatPrice(course?.price))}
                 </button>
               </form>
             </>

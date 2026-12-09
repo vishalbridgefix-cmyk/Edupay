@@ -2,8 +2,7 @@
 export const tabs = [
   "All courses",
   "Published",
-  "Drafts",
-  "Archived",
+  "Drafts"  
 ];
 
 export const courses = [

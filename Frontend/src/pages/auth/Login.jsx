@@ -3,7 +3,6 @@ import { useNavigate } from "react-router-dom";
 import { useDispatch } from "react-redux";
 import { loginUser } from "../../store/slice/authSlice";
 import FormInput from "../../components/auth/FormInput";
-import api from "../../service/api";
 
 export default function Login() {
   const navigate = useNavigate();

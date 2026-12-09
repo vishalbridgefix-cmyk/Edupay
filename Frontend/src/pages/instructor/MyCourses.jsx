@@ -29,19 +29,8 @@ function MyCourses() {
   const courses = useSelector((state) => state.instructor?.courses ?? []);
 
   useEffect(() => {
-    const loadCourses = async () => {
-      setLoading(true);
-
-      try {
-        await dispatch(fetchMyCourses());
-      } catch {
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    loadCourses();
-  }, [dispatch]);
+      dispatch(fetchMyCourses(setLoading));
+  }, []);
 
   const filteredCourses = activeTab === "All courses"? courses: courses.filter((course) => {
           const status = activeTab === "Drafts" ? "Draft" : activeTab;
@@ -67,36 +56,27 @@ function MyCourses() {
     setOpenMenuId(null);
   };
 
-  const handleDeleteCourse = async (courseId) => {
+  const handleDeleteCourse =  (courseId) => {
     const confirmDelete = window.confirm(
       COURSE_MESSAGES.COURSE_DELETE_CONFIRMATION,
     );
 
     if (!confirmDelete) return;
-
-    try {
-      await dispatch(deleteCourseAPI(courseId));
-      setOpenMenuId(null);
-    } catch {}
+      dispatch(deleteCourseAPI(courseId));
+      setOpenMenuId(null); 
   };
 
-  const handleMoveToDraft = async (courseId) => {
+  const handleMoveToDraft =  (courseId) => {
     const confirmMove = window.confirm(
       "Are you sure you want to move this published course to Draft?",
     );
-
     if (!confirmMove) return;
-
-    try {
-      await dispatch(draftCourse(courseId));
+      dispatch(draftCourse(courseId));
       setOpenMenuId(null);
-    } catch {}
   };
-
   const openCourseBuilder = () => {
     navigate(API_URL.navigation.CourseBuilder);
   };
-
   return (
     <div className="w-full">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-5">

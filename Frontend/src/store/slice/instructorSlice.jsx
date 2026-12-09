@@ -8,7 +8,6 @@ const initialState = {
   courses: [],
   courseDetails: {},
 };
-
 const instructorSlice = createSlice({
   name: "instructor",
   initialState,
@@ -60,11 +59,13 @@ export const {
 
 export const fetchMyCourses =
   (setLoading) => async (dispatch) => {
+    setLoading(true)
     try {
       const response = await api.get(API_URL.Course.getCourses);
 
       if (response.status === STATUS_CODES.OK) {
         dispatch(fetchCoursesSuccess(response.data.data));
+        setLoading(false)
       }
     } catch (error) {
       toast.error(
@@ -89,8 +90,7 @@ export const createCourse =
         if (showSuccessToast) {
           toast.success(response.data.message || "Course created successfully.");
         }
-
-        return response.data.data;
+       
       }
     } catch (error) {
       toast.error(
@@ -98,7 +98,6 @@ export const createCourse =
       );
     }
   };
-
 export const updateCourse =
   (courseId, courseData, setLoading, showSuccessToast = true) =>
   async (dispatch) => {
@@ -107,15 +106,11 @@ export const updateCourse =
         `${API_URL.Course.updateCourse}/${courseId}`,
         courseData
       );
-
       if (response.status === STATUS_CODES.OK) {
         dispatch(updateCourseSuccess(response.data.data));
-
         if (showSuccessToast) {
           toast.success(response.data.message || "Course updated successfully.");
         }
-
-        return response.data.data;
       }
     } catch (error) {
       toast.error(
@@ -125,7 +120,6 @@ export const updateCourse =
       setLoading?.(false);
     }
   };
-
 export const deleteCourse = (courseId) => async (dispatch) => {
   try {
     const response = await api.delete(
@@ -142,16 +136,13 @@ export const deleteCourse = (courseId) => async (dispatch) => {
     );
   }
 };
-
 export const fetchCourseById = (courseId) => async (dispatch) => {
   try {
     const response = await api.get(
       `${API_URL.Course.getCourseById}/${courseId}`
     );
-
     if (response.status === STATUS_CODES.OK) {
-      dispatch(fetchCourseByIdSuccess(response.data.data));
-      return response.data.data;
+      dispatch(fetchCourseByIdSuccess(response.data.data)); 
     }
   } catch (error) {
     toast.error(
@@ -159,17 +150,14 @@ export const fetchCourseById = (courseId) => async (dispatch) => {
     );
   }
 };
-
 export const publishCourse = (courseId) => async (dispatch) => {
   try {
     const response = await api.patch(
       `${API_URL.Course.publishCourse}/${courseId}`
     );
-
     if (response.status === STATUS_CODES.OK) {
       dispatch(publishCourseSuccess(response.data.data));
       toast.success(response.data.message || "Course published successfully.");
-      return response.data.data;
     }
   } catch (error) {
     toast.error(
@@ -177,17 +165,14 @@ export const publishCourse = (courseId) => async (dispatch) => {
     );
   }
 };
-
 export const draftCourse = (courseId) => async (dispatch) => {
   try {
     const response = await api.patch(
       `${API_URL.Course.draftCourse}/${courseId}`
     );
-
     if (response.status === STATUS_CODES.OK) {
       dispatch(draftCourseSuccess(response.data.data));
       toast.success(response.data.message || "Course moved to draft.");
-      return response.data.data;
     }
   } catch (error) {
     toast.error(
@@ -195,5 +180,4 @@ export const draftCourse = (courseId) => async (dispatch) => {
     );
   }
 };
-
 export default instructorSlice.reducer;

@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import { useDispatch, useSelector } from "react-redux";
 import { useNavigate } from "react-router-dom";
 import {
   Plus,
@@ -6,82 +7,101 @@ import {
   BookOpen,
   Pencil,
   Trash2,
+  RotateCcw,
 } from "lucide-react";
-
 import {
-  tabs,
-  getAllCourses,
-  deleteCourse,
-} from "../../helper/coursesData";
+  fetchMyCourses,
+  deleteCourse as deleteCourseAPI,
+  draftCourse,
+} from "../../store/slice/instructorSlice";
+import { tabs } from "../../helper/coursesData";
+import { COURSE_MESSAGES } from "../../enums/courseEnums";
+import { API_URL } from "../../service/apiConstant.jsx";
 
 function MyCourses() {
   const navigate = useNavigate();
+  const dispatch = useDispatch();
 
+  const [loading, setLoading] = useState(false);
   const [activeTab, setActiveTab] = useState("All courses");
   const [openMenuId, setOpenMenuId] = useState(null);
-  const [allCourses, setAllCourses] = useState(() => getAllCourses());
 
-  const filteredCourses =
-    activeTab === "All courses"
-      ? allCourses
-      : allCourses.filter((course) => {
-          const status =
-            activeTab === "Drafts" ? "Draft" : activeTab;
+  const courses = useSelector((state) => state.instructor?.courses ?? []);
 
-          return course.status === status;
+  useEffect(() => {
+    const loadCourses = async () => {
+      setLoading(true);
+
+      try {
+        await dispatch(fetchMyCourses());
+      } catch {
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    loadCourses();
+  }, [dispatch]);
+
+  const filteredCourses = activeTab === "All courses"? courses: courses.filter((course) => {
+          const status = activeTab === "Drafts" ? "Draft" : activeTab;
+          return course?.status === status;
         });
 
-  // Open curriculum page
   const openCurriculum = (course) => {
-    navigate("/instructor/curriculum", {
+    navigate(API_URL.navigation.Curriculum, {
       state: {
         selectedCourse: course,
-        modules: course.modules,
+        modules: course?.modules ?? [],
       },
     });
 
     setOpenMenuId(null);
   };
 
-  // Open CourseBuilder for editing
   const handleEditCourse = (course) => {
-    navigate("/instructor/course-builder", {
-      state: {
-        selectedCourse: course,
-        modules: course.modules,
-      },
+    navigate(`${API_URL.navigation.CourseBuilder}/${course?._id}`, {
+      state: { selectedCourse: course },
     });
 
     setOpenMenuId(null);
   };
 
-  // Delete selected course
-  const handleDeleteCourse = (courseId) => {
+  const handleDeleteCourse = async (courseId) => {
     const confirmDelete = window.confirm(
-      "Are you sure you want to delete this course?"
+      COURSE_MESSAGES.COURSE_DELETE_CONFIRMATION,
     );
 
     if (!confirmDelete) return;
 
-    const updatedCourses = deleteCourse(courseId);
-
-    setAllCourses(updatedCourses);
-    setOpenMenuId(null);
+    try {
+      await dispatch(deleteCourseAPI(courseId));
+      setOpenMenuId(null);
+    } catch {}
   };
 
-  // Navigate to create course
+  const handleMoveToDraft = async (courseId) => {
+    const confirmMove = window.confirm(
+      "Are you sure you want to move this published course to Draft?",
+    );
+
+    if (!confirmMove) return;
+
+    try {
+      await dispatch(draftCourse(courseId));
+      setOpenMenuId(null);
+    } catch {}
+  };
+
   const openCourseBuilder = () => {
-    navigate("/instructor/course-builder");
+    navigate(API_URL.navigation.CourseBuilder);
   };
 
   return (
     <div className="w-full">
-      {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-5">
         <div>
-          <h1 className="text-xl font-bold text-gray-900">
-            My courses
-          </h1>
+          <h1 className="text-xl font-bold text-gray-900">My courses</h1>
 
           <p className="text-xs text-gray-400 mt-1">
             Manage drafts, published courses and performance.
@@ -133,61 +153,67 @@ function MyCourses() {
                 <th className="py-3 font-medium">Learners</th>
                 <th className="py-3 font-medium">Rating</th>
                 <th className="py-3 font-medium">Updated</th>
-                <th className="py-3 font-medium text-center">
-                  Actions
-                </th>
+                <th className="py-3 font-medium text-center">Actions</th>
               </tr>
             </thead>
 
             <tbody>
-              {filteredCourses.length > 0 ? (
+              {loading ? (
+                <tr>
+                  <td
+                    colSpan="6"
+                    className="py-12 text-center text-xs text-gray-400"
+                  >
+                    Loading courses...
+                  </td>
+                </tr>
+              ) : filteredCourses.length > 0 ? (
                 filteredCourses.map((course) => (
                   <tr
-                    key={course.id}
+                    key={course?._id}
                     className="border-b border-gray-100 last:border-0"
                   >
                     <td className="py-4 pr-4 text-xs font-semibold text-gray-700">
-                      {course.title}
+                      {course?.title ?? "-"}
                     </td>
 
                     <td className="py-4">
                       <span
                         className={`text-[10px] font-medium ${
-                          course.status === "Published"
+                          course?.status === "Published"
                             ? "text-green-600"
-                            : course.status === "Draft"
+                            : course?.status === "Draft"
                               ? "text-gray-500"
-                              : course.status === "Archived"
+                              : course?.status === "Archived"
                                 ? "text-gray-400"
                                 : "text-orange-500"
                         }`}
                       >
-                        {course.status}
+                        {course?.status ?? "-"}
                       </span>
                     </td>
 
                     <td className="py-4 text-xs text-gray-500">
-                      {course.learners}
+                      {course?.learners ?? "-"}
                     </td>
 
                     <td className="py-4 text-xs text-gray-500">
-                      {course.rating}
+                      {course?.rating ?? "-"}
                     </td>
 
                     <td className="py-4 text-xs text-gray-400">
-                      {course.updated}
+                      {course?.updatedAt
+                        ? new Date(course.updatedAt).toLocaleDateString()
+                        : "-"}
                     </td>
 
-                    {/* Three Dot Menu */}
                     <td className="py-4 text-center relative">
                       <button
                         type="button"
-                        aria-label={`Actions for ${course.title}`}
+                        aria-label={`Actions for ${course?.title ?? "course"}`}
                         onClick={() =>
                           setOpenMenuId(
-                            openMenuId === course.id
-                              ? null
-                              : course.id
+                            openMenuId === course?._id ? null : course?._id,
                           )
                         }
                         className="text-gray-500 hover:text-violet-600"
@@ -195,9 +221,8 @@ function MyCourses() {
                         <MoreHorizontal size={17} />
                       </button>
 
-                      {openMenuId === course.id && (
+                      {openMenuId === course?._id && (
                         <div className="absolute right-4 top-12 z-20 w-48 bg-white border border-gray-100 rounded-lg shadow-lg py-2 text-left">
-                        
                           <button
                             onClick={() => handleEditCourse(course)}
                             className="w-full flex items-center gap-2 px-4 py-3 text-xs text-gray-700 hover:bg-violet-50 hover:text-violet-600"
@@ -214,10 +239,18 @@ function MyCourses() {
                             Manage curriculum
                           </button>
 
+                          {course?.status === "Published" && (
+                            <button
+                              onClick={() => handleMoveToDraft(course?._id)}
+                              className="w-full flex items-center gap-2 px-4 py-3 text-xs text-gray-700 hover:bg-violet-50 hover:text-violet-600"
+                            >
+                              <RotateCcw size={15} />
+                              Move to Draft
+                            </button>
+                          )}
+
                           <button
-                            onClick={() =>
-                              handleDeleteCourse(course.id)
-                            }
+                            onClick={() => handleDeleteCourse(course?._id)}
                             className="w-full flex items-center gap-2 px-4 py-3 text-xs text-red-600 hover:bg-red-50"
                           >
                             <Trash2 size={15} />

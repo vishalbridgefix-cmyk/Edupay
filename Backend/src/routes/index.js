@@ -4,6 +4,7 @@ import courseRoutes from "./course.routes.js";
 import userRoutes from "./user.routes.js";
 import authRoutes from "./auth.routes.js";
 import moduleRoutes from "./module.routes.js";
+
 import uploadRoutes from './upload.routes.js'
 import lessonRoutes from './lesson.routes.js'
 import learnerDashboardRoutes from './learnerDashboard.routes.js'

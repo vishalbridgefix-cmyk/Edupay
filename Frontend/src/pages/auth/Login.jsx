@@ -15,6 +15,7 @@ export default function Login() {
 
   const [errors, setErrors] = useState({});
   const [showPassword, setShowPassword] = useState(false);
+  const [apiError, setApiError] = useState("");
 
   const validateForm = () => {
     const newErrors = {};
@@ -38,6 +39,7 @@ export default function Login() {
 
   function handleSubmit(event) {
     event.preventDefault();
+    setApiError("");
 
     if (!validateForm()) return;
 
@@ -145,6 +147,9 @@ export default function Login() {
                 >
                   Sign in →
                 </button>
+                {apiError && (
+                  <p className="text-sm text-red-500">{apiError}</p>
+                )}
               </form>
 
               <p className="mt-6 text-sm text-gray-500">

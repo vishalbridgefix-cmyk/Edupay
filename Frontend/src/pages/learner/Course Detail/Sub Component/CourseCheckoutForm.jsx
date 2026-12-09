@@ -108,23 +108,23 @@ function CourseCheckoutForm({ course, onClose }) {
   const [deletingCardId, setDeletingCardId] = useState(""); // ID of the saved card currently being deleted.
 
   useEffect(() => {
-    const controller = new AbortController();
+    let isActive = true;
 
     const loadSavedCards = async () => {
       try {
-        const response = await api.get(API_URL.SavedCard.list, {
-          signal: controller.signal,
-        });
-        setSavedCards(response.data.data);
+        const response = await api.get(API_URL.SavedCard.list);
+        if (isActive) {
+          setSavedCards(response.data.data);
+        }
       } catch (error) {
-        if (!controller.signal.aborted) {
+        if (isActive) {
           setSavedCardError(
             error.response?.data?.message ||
               CHECKOUT_MESSAGES.SAVED_CARDS_LOAD_FAILED,
           );
         }
       } finally {
-        if (!controller.signal.aborted) {
+        if (isActive) {
           setIsLoadingSavedCards(false);
         }
       }
@@ -132,7 +132,9 @@ function CourseCheckoutForm({ course, onClose }) {
 
     loadSavedCards();
 
-    return () => controller.abort();
+    return () => {
+      isActive = false;
+    };
   }, []);
 
   const handleSubmit = async (event) => {

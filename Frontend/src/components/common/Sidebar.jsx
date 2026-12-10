@@ -23,12 +23,12 @@ function Sidebar({ navigation, user, isOpen, onClose }) {
           type="button"
           aria-label="Close sidebar"
           onClick={onClose}
-          className="fixed inset-0 z-40 bg-black/40 sm:hidden"
+          className="fixed inset-0 z-50 bg-black/40 sm:hidden"
         />
       )}
 
       <aside
-        className={`fixed left-0 top-0 z-50 h-screen w-64 sm:w-56 lg:w-65 bg-[#f5f5f5] p-1.5 sm:p-3 transition-transform duration-300 ${
+        className={`fixed left-0 top-0 z-60 h-screen w-64 sm:w-56 lg:w-65 bg-[#f5f5f5] p-1.5 sm:p-3 transition-transform duration-300 ${
           isOpen ? "translate-x-0" : "-translate-x-full sm:translate-x-0"
         }`}
       >

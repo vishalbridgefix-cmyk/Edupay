@@ -7,7 +7,10 @@ import { toast } from "react-toastify";
 const initialState = {
   courses: [],
   courseDetails: {},
+
 };
+
+
 const instructorSlice = createSlice({
   name: "instructor",
   initialState,
@@ -180,4 +183,10 @@ export const draftCourse = (courseId) => async (dispatch) => {
     );
   }
 };
+
 export default instructorSlice.reducer;
+
+
+
+
+

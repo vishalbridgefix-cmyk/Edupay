@@ -45,3 +45,4 @@ function LessonSettings({ lesson, onUpdateLesson }) {
 }
 
 export default LessonSettings;
+  

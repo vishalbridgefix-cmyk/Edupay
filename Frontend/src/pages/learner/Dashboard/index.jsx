@@ -187,12 +187,16 @@ function Dashboard() {
           <EmptyState message="No recommended courses available." />
         ) : (
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
-            {formattedRecommendedCourses.map((course) => (
-              <RecommendedCourseCard
+            {formattedRecommendedCourses.map((course, index) => (
+              <div
                 key={course?.courseId}
-                course={course}
-                onSelect={handleSelectRecommendedCourse}
-              />
+                className={index >= 5 ? "hidden sm:block" : ""}
+              >
+                <RecommendedCourseCard
+                  course={course}
+                  onSelect={handleSelectRecommendedCourse}
+                />
+              </div>
             ))}
           </div>
         )}

@@ -1,10 +1,6 @@
-import { useState } from "react";
 import { NavLink } from "react-router-dom";
-import { Menu, X } from "lucide-react";
 
-function Sidebar({ navigation, user }) {
-  const [isOpen, setIsOpen] = useState(false);
-
+function Sidebar({ navigation, user, isOpen, onClose }) {
   const name = user?.fullName || user?.name || "User";
 
   const role = user?.role || navigation?.roleLabel || "User";
@@ -20,25 +16,13 @@ function Sidebar({ navigation, user }) {
     .slice(0, 2)
     .toUpperCase();
 
-  const closeSidebar = () => setIsOpen(false);
-
   return (
     <>
-      <button
-        type="button"
-        onClick={() => setIsOpen(!isOpen)}
-        aria-label={isOpen ? "Close sidebar" : "Open sidebar"}
-        aria-expanded={isOpen}
-        className="fixed top-4 left-4 z-60 sm:hidden flex items-center justify-center w-10 h-10 rounded-lg bg-white text-gray-700 shadow-sm"
-      >
-        {isOpen ? <X size={22} /> : <Menu size={22} />}
-      </button>
-
       {isOpen && (
         <button
           type="button"
           aria-label="Close sidebar"
-          onClick={closeSidebar}
+          onClick={onClose}
           className="fixed inset-0 z-40 bg-black/40 sm:hidden"
         />
       )}
@@ -75,7 +59,7 @@ function Sidebar({ navigation, user }) {
                   key={item.path}
                   to={item.path}
                   title={item.label}
-                  onClick={closeSidebar}
+                  onClick={onClose}
                   className={({ isActive }) =>
                     `flex items-center gap-3 px-3 py-3 rounded-xl text-[13px] font-medium transition ${
                       isActive

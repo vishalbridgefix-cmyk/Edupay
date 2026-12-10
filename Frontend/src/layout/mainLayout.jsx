@@ -54,20 +54,49 @@ function MainLayout({ role }) {
         }
       : role === "learner" && location.pathname === "/learner/my-learning"
         ? {
-            title: "Learn at your own pace",
+            title: "My Learning",
             subtitle: learningSubtitle,
           }
         : navbarContent[role];
 
   return (
     <div className="min-h-screen w-full bg-[#f5f5f5]">
-      <Sidebar navigation={navigation} user={user} />
+      <Sidebar
+        navigation={navigation}
+        user={user}
+        isOpen={isSidebarOpen}
+        onClose={() => setIsSidebarOpen(false)}
+      />
 
-      <div className="ml-0 sm:ml-56 lg:ml-65 min-w-0 p-3 pt-16 sm:p-5">
+      <div className="ml-0 min-w-0 p-3 sm:ml-56 sm:p-5 lg:ml-65">
         <Navbar
           user={user}
           title={currentNavbarContent?.title}
           subtitle={currentNavbarContent?.subtitle}
+          hideTitleOnMobile={
+            role === "learner" &&
+            currentNavbarContent?.title === "Welcome back, Learner"
+          }
+          hideSubtitleOnMobile={
+            role === "learner" &&
+            ["Welcome back, Learner", "Explore courses", "My Learning"].includes(
+              currentNavbarContent?.title,
+            )
+          }
+          keepTitleOnOneLineOnMobile={
+            role === "learner" &&
+            ["Explore courses", "My Learning"].includes(
+              currentNavbarContent?.title,
+            )
+          }
+          hideSearchOnMobile={
+            role === "learner" &&
+            ["/learner/explore-courses", "/learner/my-learning"].includes(
+              location.pathname,
+            )
+          }
+          isSidebarOpen={isSidebarOpen}
+          onToggleSidebar={() => setIsSidebarOpen((isOpen) => !isOpen)}
           onLogout={handleLogout}
         />
 

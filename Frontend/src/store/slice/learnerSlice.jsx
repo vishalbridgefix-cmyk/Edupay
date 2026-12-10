@@ -1,5 +1,8 @@
 
-import { createSlice } from "@reduxjs/toolkit";
+import { createAsyncThunk, createSlice } from "@reduxjs/toolkit";
+
+import { CHECKOUT_MESSAGES } from "../../enums/lessonEnums";
+import { API_URL } from "../../service/apiConstant";
 import api from "../../service/api";
 
 const initialState = {
@@ -13,6 +16,14 @@ const initialState = {
 
   // Explore Courses
   publishedCourses: [],
+
+  savedCards: [],
+  isLoadingSavedCards: true,
+  savedCardError: "",
+  deletingCardId: "",
+  saveCardSummaryError: "",
+  isEnrolling: false,
+  isEnrolled: false,
 
   overviewLoading: false,
   continueLearningLoading: false,
@@ -32,6 +43,70 @@ const initialState = {
   // Explore Courses
   publishedCoursesError: null,
 };
+
+const getEnrollmentErrorMessage = (error) =>
+  error.response?.data?.message ||
+  (error.response?.status === 404
+    ? CHECKOUT_MESSAGES.ENROLLMENT_API_NOT_FOUND
+    : !error.response
+      ? CHECKOUT_MESSAGES.ENROLLMENT_API_UNAVAILABLE
+      : CHECKOUT_MESSAGES.ENROLLMENT_FAILED);
+
+export const fetchSavedCards = createAsyncThunk(
+  "learner/fetchSavedCards",
+  async (_, { rejectWithValue }) => {
+    try {
+      const response = await api.get(API_URL.SavedCard.list);
+      return response.data.data || [];
+    } catch (error) {
+      return rejectWithValue(
+        error.response?.data?.message ||
+          CHECKOUT_MESSAGES.SAVED_CARDS_LOAD_FAILED,
+      );
+    }
+  },
+);
+
+export const enrollInCourse = createAsyncThunk(
+  "learner/enrollInCourse",
+  async (enrollment, { rejectWithValue }) => {
+    try {
+      await api.post(API_URL.Enrollment.create, enrollment);
+    } catch (error) {
+      return rejectWithValue(getEnrollmentErrorMessage(error));
+    }
+  },
+);
+
+export const saveCardSummary = createAsyncThunk(
+  "learner/saveCardSummary",
+  async (cardSummary, { rejectWithValue }) => {
+    try {
+      const response = await api.post(API_URL.SavedCard.list, cardSummary);
+      return response.data.data;
+    } catch (error) {
+      return rejectWithValue(
+        error.response?.data?.message ||
+          CHECKOUT_MESSAGES.SAVE_CARD_SUMMARY_FAILED,
+      );
+    }
+  },
+);
+
+export const deleteSavedCard = createAsyncThunk(
+  "learner/deleteSavedCard",
+  async (cardId, { rejectWithValue }) => {
+    try {
+      await api.delete(`${API_URL.SavedCard.list}/${cardId}`);
+      return cardId;
+    } catch (error) {
+      return rejectWithValue(
+        error.response?.data?.message ||
+          CHECKOUT_MESSAGES.SAVED_CARD_DELETE_FAILED,
+      );
+    }
+  },
+);
 
 const learnerSlice = createSlice({
   name: "learner",
@@ -107,6 +182,64 @@ const learnerSlice = createSlice({
     setPublishedCoursesError: (state, action) => {
       state.publishedCoursesError = action.payload;
     },
+    resetEnrollment: (state) => {
+      state.isEnrolled = false;
+      state.isEnrolling = false;
+    },
+    clearSaveCardSummaryError: (state) => {
+      state.saveCardSummaryError = "";
+    },
+  },
+  extraReducers: (builder) => {
+    builder
+      .addCase(fetchSavedCards.pending, (state) => {
+        state.isLoadingSavedCards = true;
+        state.savedCardError = "";
+      })
+      .addCase(fetchSavedCards.fulfilled, (state, action) => {
+        state.savedCards = action.payload;
+        state.isLoadingSavedCards = false;
+      })
+      .addCase(fetchSavedCards.rejected, (state, action) => {
+        state.isLoadingSavedCards = false;
+        state.savedCardError =
+          action.payload || CHECKOUT_MESSAGES.SAVED_CARDS_LOAD_FAILED;
+      })
+      .addCase(saveCardSummary.pending, (state) => {
+        state.saveCardSummaryError = "";
+      })
+      .addCase(saveCardSummary.fulfilled, (state, action) => {
+        state.savedCards.unshift(action.payload);
+      })
+      .addCase(saveCardSummary.rejected, (state, action) => {
+        state.saveCardSummaryError =
+          action.payload || CHECKOUT_MESSAGES.SAVE_CARD_SUMMARY_FAILED;
+      })
+      .addCase(deleteSavedCard.pending, (state, action) => {
+        state.deletingCardId = action.meta.arg;
+        state.savedCardError = "";
+      })
+      .addCase(deleteSavedCard.fulfilled, (state, action) => {
+        state.savedCards = state.savedCards.filter(
+          (card) => card._id !== action.payload,
+        );
+        state.deletingCardId = "";
+      })
+      .addCase(deleteSavedCard.rejected, (state, action) => {
+        state.deletingCardId = "";
+        state.savedCardError =
+          action.payload || CHECKOUT_MESSAGES.SAVED_CARD_DELETE_FAILED;
+      })
+      .addCase(enrollInCourse.pending, (state) => {
+        state.isEnrolling = true;
+      })
+      .addCase(enrollInCourse.fulfilled, (state) => {
+        state.isEnrolling = false;
+        state.isEnrolled = true;
+      })
+      .addCase(enrollInCourse.rejected, (state) => {
+        state.isEnrolling = false;
+      });
   },
 });
 
@@ -131,6 +264,8 @@ export const {
   setUpcomingScheduleError,
   setRecommendedError,
   setPublishedCoursesError,
+  resetEnrollment,
+  clearSaveCardSummaryError,
 } = learnerSlice.actions;
 
 let courseModulesRequestId = 0;

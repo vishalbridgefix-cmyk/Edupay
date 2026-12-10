@@ -1,7 +1,9 @@
 export const CHECKOUT_MESSAGES = Object.freeze({
   SAVED_CARDS_LOAD_FAILED: "Unable to load saved cards.",
-  INVALID_CARD_NUMBER: "Enter a valid card number before saving.",
+  INVALID_CARD_NUMBER: "Enter a valid card number.",
   INVALID_EXPIRY: "Enter the expiry date in MM / YY format.",
+  EXPIRED_CARD: "This card has expired.",
+  INVALID_CVC: "Enter a valid security code for this card.",
   INVALID_CARDHOLDER_NAME:
     "Cardholder name must be between 3 and 100 characters.",
   ENROLLMENT_SUCCESS: "Course enrolled successfully",

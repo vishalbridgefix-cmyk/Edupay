@@ -1,12 +1,7 @@
 import { Link } from "react-router-dom";
 
 function ExploreCourseCard({ course }) {
-  const instructorName =
-    typeof course?.instructor === "object"
-      ? course?.instructor?.fullName ||
-        course?.instructor?.name ||
-        "Instructor"
-      : course?.instructor || "Instructor";
+  const instructorName = course?.instructor || "Instructor";
 
   return (
     <Link
@@ -15,7 +10,7 @@ function ExploreCourseCard({ course }) {
       aria-label={`View course details for ${course?.title}`}
     >
       <div
-        className={`relative flex h-[82px] items-center justify-between overflow-hidden rounded-lg px-3 sm:h-[200px] sm:px-4 ${
+        className={`relative flex h-[200px] items-center justify-between overflow-hidden rounded-lg px-3 sm:h-[200px] sm:px-4 ${
           course?.thumbnail ? "" : course?.accent
         }`}
       >

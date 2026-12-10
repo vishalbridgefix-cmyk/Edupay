@@ -51,9 +51,9 @@ function ContinueLearningCard({ course }) {
         </h3>
 
         <p className="mt-1.5 truncate text-xs text-gray-500">
-          {course?.instructorName}
+          {course?.instructorName || "Instructor"}
           <span className="mx-1">·</span>
-          {course?.totalLessons} lessons
+          {course?.totalLessons ?? 0} lessons
         </p>
 
         <div className="mt-3 h-1.5 w-full overflow-hidden rounded-full bg-gray-200">

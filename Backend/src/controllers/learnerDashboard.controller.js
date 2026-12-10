@@ -5,6 +5,8 @@ import LearningActivity from "../models/learningActivity.model.js";
 import userModel from "../models/user.model.js";
 import LearnerSchedule from "../models/learnerSchedule.model.js";
 import Course from "../models/course.model.js";
+import Module from "../models/module.model.js";
+import Lesson from "../models/lesson.model.js";
 import { HttpStatusCode } from "../constants/httpStatus.js";
 import { Messages } from "../constants/messages.js";
 
@@ -141,7 +143,7 @@ export const getContinueLearning = async (req, res) => {
       .limit(limit)
       .populate({
         path: "course",
-        select: "title category thumbnail lessons instructor",
+        select: "title category thumbnail instructor",
         populate: {
           path: "instructor",
           model: userModel,
@@ -154,12 +156,41 @@ export const getContinueLearning = async (req, res) => {
       status: { $in: ["In Progress", "Completed"] },
     });
 
+    const enrolledCourseIds = enrollments
+      .filter((enrollment) => enrollment.course)
+      .map((enrollment) => enrollment.course._id);
+    const lessonCounts = enrolledCourseIds.length
+      ? await Module.aggregate([
+          { $match: { courseId: { $in: enrolledCourseIds } } },
+          {
+            $lookup: {
+              from: Lesson.collection.name,
+              localField: "_id",
+              foreignField: "moduleId",
+              as: "lessons",
+            },
+          },
+          {
+            $group: {
+              _id: "$courseId",
+              totalLessons: { $sum: { $size: "$lessons" } },
+            },
+          },
+        ])
+      : [];
+    const lessonCountByCourse = new Map(
+      lessonCounts.map(({ _id, totalLessons }) => [
+        String(_id),
+        totalLessons,
+      ]),
+    );
+
     const courses = enrollments
       .filter((enrollment) => enrollment.course)
       .map((enrollment) => {
         const course = enrollment.course;
 
-        const totalLessons = course.lessons?.length || 0;
+        const totalLessons = lessonCountByCourse.get(String(course._id)) || 0;
         const completedLessons = enrollment.completedLessons?.length || 0;
 
         let learningProgress = 0;
@@ -178,7 +209,10 @@ export const getContinueLearning = async (req, res) => {
           courseId: course._id,
           courseTitle: course.title,
           courseCategory: course.category,
-          instructorName: course.instructor?.fullName || "Unknown Instructor",
+          instructorName:
+            course.instructor?.fullName ||
+            course.instructor?.name ||
+            "Instructor",
           enrollmentStatus: enrollment.status,
           totalLessons,
           completedLessons,

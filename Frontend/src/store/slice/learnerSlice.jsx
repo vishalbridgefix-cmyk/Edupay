@@ -16,6 +16,7 @@ const initialState = {
 
   // Explore Courses
   publishedCourses: [],
+  unenrolledCourseIds: [],
 
   savedCards: [],
   isLoadingSavedCards: true,
@@ -33,6 +34,7 @@ const initialState = {
 
   // Explore Courses
   publishedCoursesLoading: false,
+  unenrolledCourseIdsLoading: false,
 
   overviewError: null,
   continueLearningError: null,
@@ -42,6 +44,7 @@ const initialState = {
 
   // Explore Courses
   publishedCoursesError: null,
+  unenrolledCourseIdsError: null,
 };
 
 const getEnrollmentErrorMessage = (error) =>
@@ -150,6 +153,9 @@ const learnerSlice = createSlice({
     setPublishedCourses: (state, action) => {
       state.publishedCourses = action.payload;
     },
+    setUnenrolledCourseIds: (state, action) => {
+      state.unenrolledCourseIds = action.payload;
+    },
 
     setOverviewLoading: (state, action) => {
       state.overviewLoading = action.payload;
@@ -166,6 +172,9 @@ const learnerSlice = createSlice({
     setPublishedCoursesLoading: (state, action) => {
       state.publishedCoursesLoading = action.payload;
     },
+    setUnenrolledCourseIdsLoading: (state, action) => {
+      state.unenrolledCourseIdsLoading = action.payload;
+    },
 
     setOverviewError: (state, action) => {
       state.overviewError = action.payload;
@@ -181,6 +190,9 @@ const learnerSlice = createSlice({
     },
     setPublishedCoursesError: (state, action) => {
       state.publishedCoursesError = action.payload;
+    },
+    setUnenrolledCourseIdsError: (state, action) => {
+      state.unenrolledCourseIdsError = action.payload;
     },
     resetEnrollment: (state) => {
       state.isEnrolled = false;
@@ -252,18 +264,21 @@ export const {
   setUpcomingSchedule,
   setRecommendedCourses,
   setPublishedCourses,
+  setUnenrolledCourseIds,
 
   setOverviewLoading,
   setContinueLearningLoading,
   setUpcomingScheduleLoading,
   setRecommendedLoading,
   setPublishedCoursesLoading,
+  setUnenrolledCourseIdsLoading,
 
   setOverviewError,
   setContinueLearningError,
   setUpcomingScheduleError,
   setRecommendedError,
   setPublishedCoursesError,
+  setUnenrolledCourseIdsError,
   resetEnrollment,
   clearSaveCardSummaryError,
 } = learnerSlice.actions;
@@ -287,22 +302,38 @@ export const fetchDashboardOverview = () => async (dispatch) => {
 };
 
 // Fetch Continue Learning
-export const fetchContinueLearning = () => async (dispatch) => {
-  try {
-    dispatch(setContinueLearningLoading(true));
-    dispatch(setContinueLearningError(null));
+export const fetchContinueLearning =
+  ({ limit = 6, allPages = false } = {}) =>
+  async (dispatch) => {
+    try {
+      dispatch(setContinueLearningLoading(true));
+      dispatch(setContinueLearningError(null));
 
-    const response = await api.get("/learner/dashboard/continue-learning");
+      const endpoint = "/learner/dashboard/continue-learning";
+      const firstResponse = await api.get(endpoint, {
+        params: { page: 1, limit },
+      });
+      const courses = [...(firstResponse.data.data || [])];
+      const totalPages = allPages
+        ? firstResponse.data.pagination?.totalPages || 1
+        : 1;
 
-    dispatch(setContinueLearning(response.data.data || []));
-  } catch (error) {
-    dispatch(
-      setContinueLearningError(error.response?.data?.message || error.message),
-    );
-  } finally {
-    dispatch(setContinueLearningLoading(false));
-  }
-};
+      for (let page = 2; page <= totalPages; page += 1) {
+        const response = await api.get(endpoint, {
+          params: { page, limit },
+        });
+        courses.push(...(response.data.data || []));
+      }
+
+      dispatch(setContinueLearning(courses));
+    } catch (error) {
+      dispatch(
+        setContinueLearningError(error.response?.data?.message || error.message),
+      );
+    } finally {
+      dispatch(setContinueLearningLoading(false));
+    }
+  };
 
 // Fetch Course Modules
 export const fetchCourseModules =
@@ -387,6 +418,43 @@ export const fetchPublishedCourses = () => async (dispatch) => {
     );
   } finally {
     dispatch(setPublishedCoursesLoading(false));
+  }
+};
+
+export const fetchUnenrolledCourseIds = () => async (dispatch) => {
+  const endpoint = "/learner/dashboard/recommended-courses";
+  const limit = 50;
+
+  try {
+    dispatch(setUnenrolledCourseIdsLoading(true));
+    dispatch(setUnenrolledCourseIdsError(null));
+
+    const firstResponse = await api.get(endpoint, {
+      params: { page: 1, limit },
+    });
+    const courses = [...(firstResponse.data.data || [])];
+    const totalPages = firstResponse.data.pagination?.totalPages || 1;
+
+    for (let page = 2; page <= totalPages; page += 1) {
+      const response = await api.get(endpoint, {
+        params: { page, limit },
+      });
+      courses.push(...(response.data.data || []));
+    }
+
+    dispatch(
+      setUnenrolledCourseIds(
+        courses.map((course) => String(course?.courseId)),
+      ),
+    );
+  } catch (error) {
+    dispatch(
+      setUnenrolledCourseIdsError(
+        error.response?.data?.message || error.message,
+      ),
+    );
+  } finally {
+    dispatch(setUnenrolledCourseIdsLoading(false));
   }
 };
 

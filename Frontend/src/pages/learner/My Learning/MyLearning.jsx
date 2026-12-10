@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import { useOutletContext } from "react-router-dom";//used for recive parent layout data or function
+import { useLocation, useOutletContext } from "react-router-dom";//used for recive parent layout data or function
 
 import {
   fetchContinueLearning,
@@ -12,6 +12,7 @@ const EMPTY_MODULES = [];
 
 function MyLearning() {
   const dispatch = useDispatch();
+  const location = useLocation();
   const { setLearningSubtitle } = useOutletContext();
   const {
     continueLearning = [],
@@ -22,7 +23,9 @@ function MyLearning() {
     courseModulesLoading: storedCourseModulesLoading,
     courseModulesError: storedCourseModulesError,
   } = useSelector((state) => state?.learner ?? {});
-  const [selectedCourseId, setSelectedCourseId] = useState("");
+  const [selectedCourseId, setSelectedCourseId] = useState(
+    () => String(location.state?.courseId || ""),
+  );
   const [selectedModuleId, setSelectedModuleId] = useState("");
 
   const selectedCourse =
@@ -46,7 +49,7 @@ function MyLearning() {
     modules?.[0];
 
   useEffect(() => {
-    dispatch(fetchContinueLearning());
+    dispatch(fetchContinueLearning({ limit: 50, allPages: true }));
   }, [dispatch]);
 
   useEffect(() => {
@@ -85,7 +88,7 @@ function MyLearning() {
   if (!continueLearning?.length) {
     return (
       <p className="rounded-xl bg-white p-5 text-sm text-gray-500">
-        You don't have any courses in progress yet.
+        You don't have any enrolled courses yet.
       </p>
     );
   }

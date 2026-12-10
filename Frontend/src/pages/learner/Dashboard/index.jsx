@@ -42,17 +42,13 @@ function Dashboard() {
   // Fetch all dashboard APIs
   useEffect(() => {
     dispatch(fetchDashboardOverview());
-    dispatch(fetchContinueLearning());
+    dispatch(fetchContinueLearning({ limit: 50, allPages: true }));
     dispatch(fetchUpcomingSchedule());
     dispatch(fetchRecommendedCourses());
   }, [dispatch]);
 
   const handleContinueLearning = () => {
     navigate("/learner/my-learning");
-  };
-
-  const handleResumeCourse = (course) => {
-    console.log("Resume course:", course?.courseId);
   };
 
   const handleSelectRecommendedCourse = (course) => {
@@ -66,6 +62,7 @@ function Dashboard() {
       ...course,
       category: course?.courseCategory,
       progress: course?.learningProgress,
+      enrollmentStatus: course?.enrollmentStatus,
     })) ?? [];//For showing continue learning data
 
   // Map Recommended Courses API response
@@ -107,7 +104,7 @@ function Dashboard() {
           {/* Continue Learning */}
           <div className="min-w-0">
             <SectionHeading
-              title="Continue learning"
+              title="My courses"
               action="View all"
               onActionClick={() => navigate("/learner/my-learning")}
             />
@@ -117,14 +114,13 @@ function Dashboard() {
             ) : continueLearningError ? (
               <p className="text-sm text-red-500">{continueLearningError}</p>
             ) : formattedContinueLearning.length === 0 ? (
-              <EmptyState message="No courses in progress yet." />
+              <EmptyState message="No enrolled courses yet." />
             ) : (
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 {formattedContinueLearning.map((course) => (
                   <ContinueLearningCard
                     key={course?.courseId}
                     course={course}
-                    onResume={handleResumeCourse}
                   />
                 ))}
               </div>
@@ -187,16 +183,12 @@ function Dashboard() {
           <EmptyState message="No recommended courses available." />
         ) : (
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
-            {formattedRecommendedCourses.map((course, index) => (
-              <div
+            {formattedRecommendedCourses.map((course) => (
+              <RecommendedCourseCard
                 key={course?.courseId}
-                className={index >= 5 ? "hidden sm:block" : ""}
-              >
-                <RecommendedCourseCard
-                  course={course}
-                  onSelect={handleSelectRecommendedCourse}
-                />
-              </div>
+                course={course}
+                onSelect={handleSelectRecommendedCourse}
+              />
             ))}
           </div>
         )}

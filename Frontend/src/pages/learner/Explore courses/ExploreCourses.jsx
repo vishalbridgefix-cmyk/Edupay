@@ -5,13 +5,22 @@ import CourseSearchFilters from "./Sub Component/CourseSearchFilters.jsx";
 import ExploreCourseCard from "./Sub Component/ExploreCourseCard.jsx";
 import ExploreCoursesLoader from "./Sub Component/ExploreCoursesLoader.jsx";
 
-import { fetchPublishedCourses } from "../../../store/slice/learnerSlice";
+import {
+  fetchUnenrolledCourseIds,
+  fetchPublishedCourses,
+} from "../../../store/slice/learnerSlice";
 
 function ExploreCourses() {
   const dispatch = useDispatch();//use to execute redux actions
 
-  const { publishedCourses, publishedCoursesLoading, publishedCoursesError } =
-    useSelector((state) => state?.learner ?? {});//Using for access the data from redux to learner
+  const {
+    publishedCourses,
+    publishedCoursesLoading,
+    publishedCoursesError,
+    unenrolledCourseIds,
+    unenrolledCourseIdsLoading,
+    unenrolledCourseIdsError,
+  } = useSelector((state) => state?.learner ?? {});//Using for access the data from redux to learner
 
   const [search, setSearch] = useState("");
   const [category, setCategory] = useState("All categories");
@@ -20,13 +29,19 @@ function ExploreCourses() {
   // Fetch Published Courses
   useEffect(() => {
     dispatch(fetchPublishedCourses());
+    dispatch(fetchUnenrolledCourseIds());
   }, [dispatch]);
 
   // Filter Courses
   const filteredCourses = useMemo(() => {
     const query = search.trim().toLowerCase();
+    const unenrolledCourseIdSet = new Set(unenrolledCourseIds);
 
     return publishedCourses?.filter((course) => {
+      if (!unenrolledCourseIdSet.has(String(course?._id))) {
+        return false;
+      }
+
       const instructorName =
         course?.instructor?.fullName || course?.instructor?.name || "";
 
@@ -45,7 +60,7 @@ function ExploreCourses() {
 
       return matchesSearch && matchesCategory && matchesLevel;
     }) ?? [];
-  }, [publishedCourses, search, category, level]);
+  }, [publishedCourses, unenrolledCourseIds, search, category, level]);
 
   return (
     <div className="w-full min-w-0 space-y-5 pb-2">
@@ -72,11 +87,11 @@ function ExploreCourses() {
           </p>
         </div>
 
-        {publishedCoursesLoading ? (
+        {publishedCoursesLoading || unenrolledCourseIdsLoading ? (
           <ExploreCoursesLoader />
-        ) : publishedCoursesError ? (
+        ) : publishedCoursesError || unenrolledCourseIdsError ? (
           <div className="rounded-xl border border-red-100 bg-white px-4 py-10 text-center text-sm text-red-500">
-            {publishedCoursesError}
+            {publishedCoursesError || unenrolledCourseIdsError}
           </div>
         ) : filteredCourses.length > 0 ? (
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">

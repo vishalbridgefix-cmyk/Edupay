@@ -134,7 +134,7 @@ export const getContinueLearning = async (req, res) => {
 
     const enrollments = await Enrollment.find({
       learner: learnerId,
-      status: "In Progress",
+      status: { $in: ["In Progress", "Completed"] },
     })
       .sort({ updatedAt: -1 })
       .skip(skip)
@@ -151,7 +151,7 @@ export const getContinueLearning = async (req, res) => {
 
     const totalEnrollments = await Enrollment.countDocuments({
       learner: learnerId,
-      status: "In Progress",
+      status: { $in: ["In Progress", "Completed"] },
     });
 
     const courses = enrollments
@@ -179,9 +179,11 @@ export const getContinueLearning = async (req, res) => {
           courseTitle: course.title,
           courseCategory: course.category,
           instructorName: course.instructor?.fullName || "Unknown Instructor",
+          enrollmentStatus: enrollment.status,
           totalLessons,
           completedLessons,
-          learningProgress,
+          learningProgress:
+            enrollment.status === "Completed" ? 100 : learningProgress,
           courseThumbnail: course.thumbnail,
         };
       });

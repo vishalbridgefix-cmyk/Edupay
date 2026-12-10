@@ -1,13 +1,23 @@
-import { Play } from "lucide-react";
+import { BookOpen, Play } from "lucide-react";
+import { Link } from "react-router-dom";
 
-function ContinueLearningCard({ course, onResume }) {
+function ContinueLearningCard({ course }) {
   const theme =
     course?.category?.toLowerCase() === "development"
       ? "bg-[#ded9ff]"
       : "bg-[#fce3ee]";
 
   return (
-    <div className="min-w-0 rounded-xl border border-gray-200 bg-white p-3 transition hover:shadow-sm">
+    <Link
+      to="/learner/my-learning"
+      state={{ courseId: course?.courseId }}
+      aria-label={
+        course?.enrollmentStatus === "Completed"
+          ? `View completed course ${course?.courseTitle}`
+          : `Continue learning ${course?.courseTitle}`
+      }
+      className="block min-w-0 rounded-xl border border-gray-200 bg-white p-3 text-left transition hover:shadow-sm"
+    >
       {/* Course Thumbnail */}
       <div
         className={`relative h-[120px] overflow-hidden rounded-lg sm:h-[140px] ${theme}`}
@@ -63,17 +73,22 @@ function ContinueLearningCard({ course, onResume }) {
             {course?.progress ?? 0}% completed
           </span>
 
-          <button
-            type="button"
-            onClick={() => onResume?.(course)}
-            className="flex shrink-0 items-center gap-1 text-xs font-semibold text-violet-600"
-          >
-            <Play size={13} />
-            Resume
-          </button>
+          <span className="flex shrink-0 items-center gap-1 text-xs font-semibold text-violet-600">
+            {course?.enrollmentStatus === "Completed" ? (
+              <>
+                <BookOpen size={13} />
+                View course
+              </>
+            ) : (
+              <>
+                <Play size={13} />
+                Resume
+              </>
+            )}
+          </span>
         </div>
       </div>
-    </div>
+    </Link>
   );
 }
 

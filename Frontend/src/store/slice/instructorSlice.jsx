@@ -142,7 +142,8 @@ export const fetchCourseById = (courseId) => async (dispatch) => {
       `${API_URL.Course.getCourseById}/${courseId}`
     );
     if (response.status === STATUS_CODES.OK) {
-      dispatch(fetchCourseByIdSuccess(response.data.data)); 
+      dispatch(fetchCourseByIdSuccess(response.data.data));
+      return response.data.data;
     }
   } catch (error) {
     toast.error(

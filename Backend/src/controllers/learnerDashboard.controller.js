@@ -1,10 +1,12 @@
 import mongoose from "mongoose";
 
-import Enrollment from "../models/enrollement.model.js";
+import Enrollment from "../models/enrollment.model.js";
 import LearningActivity from "../models/learningActivity.model.js";
 import userModel from "../models/user.model.js";
 import LearnerSchedule from "../models/learnerSchedule.model.js";
 import Course from "../models/course.model.js";
+import Module from "../models/module.model.js";
+import Lesson from "../models/lesson.model.js";
 import { HttpStatusCode } from "../constants/httpStatus.js";
 import { Messages } from "../constants/messages.js";
 
@@ -134,14 +136,14 @@ export const getContinueLearning = async (req, res) => {
 
     const enrollments = await Enrollment.find({
       learner: learnerId,
-      status: "In Progress",
+      status: { $in: ["In Progress", "Completed"] },
     })
       .sort({ updatedAt: -1 })
       .skip(skip)
       .limit(limit)
       .populate({
         path: "course",
-        select: "title category thumbnail lessons instructor",
+        select: "title category thumbnail instructor",
         populate: {
           path: "instructor",
           model: userModel,
@@ -151,15 +153,44 @@ export const getContinueLearning = async (req, res) => {
 
     const totalEnrollments = await Enrollment.countDocuments({
       learner: learnerId,
-      status: "In Progress",
+      status: { $in: ["In Progress", "Completed"] },
     });
+
+    const enrolledCourseIds = enrollments
+      .filter((enrollment) => enrollment.course)
+      .map((enrollment) => enrollment.course._id);
+    const lessonCounts = enrolledCourseIds.length
+      ? await Module.aggregate([
+          { $match: { courseId: { $in: enrolledCourseIds } } },
+          {
+            $lookup: {
+              from: Lesson.collection.name,
+              localField: "_id",
+              foreignField: "moduleId",
+              as: "lessons",
+            },
+          },
+          {
+            $group: {
+              _id: "$courseId",
+              totalLessons: { $sum: { $size: "$lessons" } },
+            },
+          },
+        ])
+      : [];
+    const lessonCountByCourse = new Map(
+      lessonCounts.map(({ _id, totalLessons }) => [
+        String(_id),
+        totalLessons,
+      ]),
+    );
 
     const courses = enrollments
       .filter((enrollment) => enrollment.course)
       .map((enrollment) => {
         const course = enrollment.course;
 
-        const totalLessons = course.lessons?.length || 0;
+        const totalLessons = lessonCountByCourse.get(String(course._id)) || 0;
         const completedLessons = enrollment.completedLessons?.length || 0;
 
         let learningProgress = 0;
@@ -178,10 +209,15 @@ export const getContinueLearning = async (req, res) => {
           courseId: course._id,
           courseTitle: course.title,
           courseCategory: course.category,
-          instructorName: course.instructor?.fullName || "Unknown Instructor",
+          instructorName:
+            course.instructor?.fullName ||
+            course.instructor?.name ||
+            "Instructor",
+          enrollmentStatus: enrollment.status,
           totalLessons,
           completedLessons,
-          learningProgress,
+          learningProgress:
+            enrollment.status === "Completed" ? 100 : learningProgress,
           courseThumbnail: course.thumbnail,
         };
       });

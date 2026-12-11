@@ -1,8 +1,19 @@
 import { useState } from "react";
-import { Search, Bell, ChevronDown, LogOut } from "lucide-react";
+import { Search, ChevronDown, LogOut, Menu, X } from "lucide-react";
 import { toast } from "react-toastify";
 
-function Navbar({ user, title, subtitle, onLogout }) {
+function Navbar({
+  user,
+  title,
+  subtitle,
+  onLogout,
+  hideTitleOnMobile = false,
+  hideSubtitleOnMobile = false,
+  keepTitleOnOneLineOnMobile = false,
+  hideSearchOnMobile = false,
+  isSidebarOpen,
+  onToggleSidebar,
+}) {
   const [search, setSearch] = useState("");
   const [showProfile, setShowProfile] = useState(false);
 
@@ -30,14 +41,41 @@ function Navbar({ user, title, subtitle, onLogout }) {
 };
 
   return (
-    <header className="w-full min-h-18 bg-[#f7f7fb] px-6 py-4 rounded-2xl flex items-center justify-between gap-4">
-      <div>
-        <h2 className="text-[17px] font-bold text-[#24243b]">{title}</h2>
-        <p className="text-[11px] text-gray-400 mt-1">{subtitle}</p>
+    <header className="sticky top-[-1px] z-40 flex min-h-18 w-full items-center justify-between gap-4 bg-[#f7f7fb] pb-6 py-4">
+      <div className="flex min-w-0 items-center gap-3">
+        <button
+          type="button"
+          onClick={onToggleSidebar}
+          aria-label={isSidebarOpen ? "Close sidebar" : "Open sidebar"}
+          aria-expanded={isSidebarOpen}
+          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-white text-gray-700 shadow-sm sm:hidden"
+        >
+          {isSidebarOpen ? <X size={22} /> : <Menu size={22} />}
+        </button>
+        <div className="min-w-0">
+          <h2
+            className={`text-[17px] font-bold text-[#24243b] ${
+              hideTitleOnMobile ? "hidden sm:block" : ""
+            } ${
+              keepTitleOnOneLineOnMobile
+                ? "whitespace-nowrap sm:whitespace-normal"
+                : ""
+            }`}
+          >
+            {title}
+          </h2>
+          <p
+            className={`mt-1 text-[11px] text-gray-400 ${
+              hideSubtitleOnMobile ? "hidden sm:block" : ""
+            }`}
+          >
+            {subtitle}
+          </p>
+        </div>
       </div>
 
       <div className="flex items-center gap-3">
-        <div className="relative">
+        <div className={`relative ${hideSearchOnMobile ? "hidden sm:block" : ""}`}>
           <Search
             size={13}
             className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400"
@@ -50,14 +88,6 @@ function Navbar({ user, title, subtitle, onLogout }) {
             className="w-40 sm:w-52 h-9 bg-white border border-gray-200 rounded-lg pl-8 pr-3 text-[10px] outline-none focus:border-purple-300"
           />
         </div>
-
-        <button
-          type="button"
-          aria-label="Notifications"
-          className="w-9 h-9 bg-white border border-gray-200 rounded-full flex items-center justify-center text-gray-500 hover:bg-gray-50"
-        >
-          <Bell size={14} />
-        </button>
 
         <div className="relative">
           <button

@@ -11,7 +11,14 @@ import MyCourses from "../pages/instructor/MyCourses";
 import CourseBuilder from "../pages/instructor/CourseBuilder";
 import Dashboard from "../pages/instructor/Dashboard";
 import LearnerDashboard from "../pages/learner/Dashboard/index.jsx";
-import Curriculum, { CurriculumOverview,CurriculumLessonEditor,} from "../pages/instructor/Curriculum";
+import ExploreCourses from "../pages/learner/Explore courses/ExploreCourses.jsx";
+import CourseDetail from "../pages/learner/Course Detail/CourseDetail.jsx";
+import MyLearning from "../pages/learner/My Learning/MyLearning.jsx";
+
+import Curriculum, {
+  CurriculumOverview,
+  CurriculumLessonEditor,
+} from "../pages/instructor/Curriculum";
 
 function AppRoutes() {
   const dispatch = useDispatch();
@@ -75,11 +82,15 @@ function AppRoutes() {
         },
         {
           path: "explore-courses",
-          element: <h1>Coming Soon ....</h1>,
+          element: <ExploreCourses />,
+        },
+        {
+          path: "courses/:courseId",
+          element: <CourseDetail />,
         },
         {
           path: "my-learning",
-          element: <h1>Coming Soon .....</h1>,
+          element: <MyLearning />,
         },
         {
           path: "assignments",

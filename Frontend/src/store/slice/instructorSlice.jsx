@@ -232,6 +232,7 @@ export const fetchCourseById = (courseId) => async (dispatch) => {
 
     if (response.status === STATUS_CODES.OK) {
       dispatch(fetchCourseByIdSuccess(response.data.data));
+      return response.data.data;
     }
   } catch (error) {
     toast.error(error.response?.data?.message || "Failed to fetch course.");

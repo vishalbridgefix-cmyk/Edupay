@@ -1,3 +1,4 @@
+import { X } from "lucide-react";
 import { NavLink } from "react-router-dom";
 
 function Sidebar({ navigation, user, isOpen, onClose }) {
@@ -45,7 +46,7 @@ function Sidebar({ navigation, user, isOpen, onClose }) {
 
               <button
                 type="button"
-                onClick={closeSidebar}
+                onClick={onClose}
                 aria-label="Close sidebar"
                 className="sm:hidden flex items-center justify-center w-9 h-9 rounded-lg text-gray-600 hover:bg-gray-100"
               >

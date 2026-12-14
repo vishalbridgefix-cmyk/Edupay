@@ -38,7 +38,7 @@ const lessonSchema = new mongoose.Schema(
       trim: true,
       default: "",
       required: function () {
-        return ["video", "slides", "resources"].includes(this.format);
+        return this.format === "video";
       },
     },
 

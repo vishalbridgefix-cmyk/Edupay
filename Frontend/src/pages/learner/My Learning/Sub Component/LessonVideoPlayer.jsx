@@ -1,9 +1,10 @@
 
 import { useEffect, useState } from "react";
-import { FileDown, FileText } from "lucide-react";
 
 import api from "../../../../service/api";
 import { LESSON_MESSAGES } from "../../../../enums/lessonEnums";
+import PdfLessonViewer from "./PdfLessonViewer.jsx";
+import PptLessonViewer from "./PptLessonViewer.jsx";
 
 function LessonVideoPlayer({ moduleId }) {
   const [lessons, setLessons] = useState([]);
@@ -15,8 +16,15 @@ function LessonVideoPlayer({ moduleId }) {
     lessons.find((lesson) => String(lesson._id) === selectedLessonId) ||
     lessons[0];
   const lessonFormat = String(selectedLesson?.format || "").toLowerCase();
-  const mediaUrl = selectedLesson?.videoUrl?.trim();
   const isPdfResource = ["resource", "resources"].includes(lessonFormat);
+  const mediaUrl =
+    lessonFormat === "slides"
+      ? selectedLesson?.slidesUrl?.trim() || selectedLesson?.videoUrl?.trim()
+      : isPdfResource
+        ? selectedLesson?.resources?.[0]?.url?.trim() ||
+          selectedLesson?.resourceUrl?.trim() ||
+          selectedLesson?.videoUrl?.trim()
+        : selectedLesson?.videoUrl?.trim();
   const hasArticleContent =
     lessonFormat === "article" &&
     Boolean(selectedLesson?.notes || selectedLesson?.description);
@@ -82,49 +90,9 @@ function LessonVideoPlayer({ moduleId }) {
             {LESSON_MESSAGES.VIDEO_NOT_SUPPORTED}
           </video>
         ) : lessonFormat === "slides" && mediaUrl ? (
-          <div className="flex aspect-video flex-col items-center justify-center gap-3 rounded-xl border border-gray-200 bg-white px-5 text-center">
-            <FileDown size={36} className="text-violet-600" />
-            <div>
-              <h2 className="text-sm font-semibold text-[#24213d]">
-                {selectedLesson.title}
-              </h2>
-              <p className="mt-1 text-xs text-gray-500">
-                Presentation for this lesson
-              </p>
-            </div>
-            <a
-              href={mediaUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="rounded-lg bg-violet-600 px-4 py-2 text-xs font-semibold text-white transition hover:bg-violet-700"
-            >
-              Open presentation
-            </a>
-          </div>
+          <PptLessonViewer title={selectedLesson.title} url={mediaUrl} />
         ) : isPdfResource && mediaUrl ? (
-          <div className="overflow-hidden rounded-xl border border-gray-200 bg-white">
-            <div className="flex items-center justify-between gap-3 border-b border-gray-100 px-4 py-3">
-              <div className="flex min-w-0 items-center gap-2">
-                <FileText size={16} className="shrink-0 text-violet-600" />
-                <span className="truncate text-xs font-medium text-gray-700">
-                  {selectedLesson.title}
-                </span>
-              </div>
-              <a
-                href={mediaUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="shrink-0 text-xs font-semibold text-violet-600 hover:text-violet-800"
-              >
-                Open PDF
-              </a>
-            </div>
-            <iframe
-              title={selectedLesson.title}
-              src={mediaUrl}
-              className="h-[min(70vh,640px)] w-full"
-            />
-          </div>
+          <PdfLessonViewer title={selectedLesson.title} url={mediaUrl} />
         ) : hasArticleContent ? (
           <article className="min-h-64 rounded-xl border border-gray-200 bg-white p-5">
             <p className="whitespace-pre-line text-sm leading-6 text-gray-600">

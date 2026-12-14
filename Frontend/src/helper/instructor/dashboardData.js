@@ -30,6 +30,31 @@ export const instructorStats = [
   },
 ];
 
+export const learnerStats = [
+  instructorStats[0],
+  {
+    title: "Active this week",
+    value: "1,920",
+    change: "+12.4% this week",
+    icon: "Users",
+    color: "text-green-600",
+  },
+  {
+    title: "At risk",
+    value: "124",
+    change: "Needs attention",
+    icon: "Star",
+    color: "text-orange-500",
+  },
+  {
+    title: "Avg. completion",
+    value: "76%",
+    change: "+5.2% this month",
+    icon: "BookOpen",
+    color: "text-violet-600",
+  },
+];
+
 export const learnerEngagementData = {
   months: [
     "Jan", "Feb", "Mar", "Apr", "May", "Jun",

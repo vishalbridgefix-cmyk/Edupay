@@ -24,6 +24,9 @@ export const API_URL = {
     draftCourse: "/instructor/courses/draft",
     uploadThumbnail: "/upload/course-thumbnail",
   },
+  InstructorLearners: {
+  list: "/instructor/learners",
+},
 
   navigation: {
     Curriculum: "/instructor/curriculum",

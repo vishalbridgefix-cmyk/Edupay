@@ -42,6 +42,50 @@ const lessonSchema = new mongoose.Schema(
       },
     },
 
+    slidesUrl: {
+      type: String,
+      trim: true,
+      default: "",
+    },
+
+    slidesPublicId: {
+      type: String,
+      trim: true,
+      default: "",
+    },
+
+    resources: [
+      {
+        name: {
+          type: String,
+          required: true,
+          trim: true,
+        },
+        url: {
+          type: String,
+          required: true,
+          trim: true,
+        },
+        publicId: {
+          type: String,
+          required: true,
+          trim: true,
+        },
+      },
+    ],
+
+    resourceUrl: {
+      type: String,
+      trim: true,
+      default: "",
+    },
+
+    resourcePublicId: {
+      type: String,
+      trim: true,
+      default: "",
+    },
+
     // Lesson Notes - Available for all lesson formats
     notes: {
       type: String,

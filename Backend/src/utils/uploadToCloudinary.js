@@ -5,14 +5,16 @@ import cloudinary from "../config/cloudinary.js";
 
 const uploadToCloudinary = (
     fileBuffer,
-    folder = "EduPay"
+    folder = "EduPay",
+    { resourceType = "image", publicId } = {}
 ) => {
     return new Promise((resolve, reject) => {
 
         const uploadStream = cloudinary.uploader.upload_stream(
             {
                 folder,
-                resource_type: "image",
+                resource_type: resourceType,
+                ...(publicId ? { public_id: publicId } : {}),
                 timeout: 30000,
             },
 

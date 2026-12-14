@@ -21,8 +21,6 @@ export const API_URL={
     Course:"/instructor/my-courses",
     CourseBuilder:"/instructor/course-builder",
     CourseBuilderEdit:"/instructor/course-builder-edit",
-    
-
   },
   
 Module: {
@@ -39,6 +37,10 @@ Module: {
   create: (moduleId) => `/instructor/lessons/${moduleId}`,
   getAll: (moduleId) => `/instructor/lessons/module/${moduleId}`,
   getById: (lessonId) => `/instructor/lessons/getLesson/${lessonId}`,
+  uploadSlides: (lessonId) => `/instructor/lessons/${lessonId}/upload-slides`,
+  uploadResource: (lessonId) => `/instructor/lessons/${lessonId}/upload-resource`,
+  deleteResource: (lessonId, resourceId) =>
+    `/instructor/lessons/${lessonId}/resources/${resourceId}`,
   update: (lessonId) => `/instructor/lessons/${lessonId}`,
   delete: (lessonId) => `/instructor/lessons/${lessonId}`,
 },

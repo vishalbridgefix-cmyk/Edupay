@@ -9,8 +9,7 @@ function Sidebar({ navigation, user }) {
 
   const role = user?.role || navigation?.roleLabel || "User";
   const roleLabel =
-    String(role).charAt(0).toUpperCase() +
-    String(role).slice(1).toLowerCase();
+    String(role).charAt(0).toUpperCase() + String(role).slice(1).toLowerCase();
 
   const initials = name
     .split(" ")
@@ -24,28 +23,30 @@ function Sidebar({ navigation, user }) {
 
   return (
     <>
-      <button
-        type="button"
-        onClick={() => setIsOpen(!isOpen)}
-        aria-label={isOpen ? "Close sidebar" : "Open sidebar"}
-        aria-expanded={isOpen}
-        className="fixed top-4 left-4 z-60 sm:hidden flex items-center justify-center w-10 h-10 rounded-lg bg-white text-gray-700 shadow-sm"
-      >
-        {isOpen ? <X size={22} /> : <Menu size={22} />}
-      </button>
+      {!isOpen && (
+        <button
+          type="button"
+          onClick={() => setIsOpen(true)}
+          aria-label="Open sidebar"
+          aria-expanded={false}
+          className="fixed top-4 left-4 z-[60] lg:hidden flex items-center justify-center w-10 h-10 rounded-lg bg-white text-gray-700 shadow-sm"
+        >
+          <Menu size={22} />
+        </button>
+      )}
 
       {isOpen && (
         <button
           type="button"
           aria-label="Close sidebar"
           onClick={closeSidebar}
-          className="fixed inset-0 z-40 bg-black/40 sm:hidden"
+          className="fixed inset-0 z-40 bg-black/40 lg:hidden"
         />
       )}
 
       <aside
-        className={`fixed left-0 top-0 z-50 h-screen w-64 sm:w-56 lg:w-65 bg-[#f5f5f5] p-1.5 sm:p-3 transition-transform duration-300 ${
-          isOpen ? "translate-x-0" : "-translate-x-full sm:translate-x-0"
+        className={`fixed left-0 top-0 z-50 h-screen w-64 lg:w-65 bg-[#f5f5f5] p-1.5 lg:p-3 transition-transform duration-300 ${
+          isOpen ? "translate-x-0" : "-translate-x-full lg:translate-x-0"
         }`}
       >
         <div className="h-full bg-white rounded-xl sm:rounded-2xl flex flex-col px-3 sm:px-5">
@@ -55,9 +56,20 @@ function Sidebar({ navigation, user }) {
               <span className="text-gray-900">pay</span>
             </h1>
 
-            <span className="text-[10px] font-semibold text-violet-600 bg-violet-50 rounded-full px-3 py-2">
-              {roleLabel}
-            </span>
+            <div className="flex items-center gap-2">
+              <span className="text-[10px] font-semibold text-violet-600 bg-violet-50 rounded-full px-3 py-2">
+                {roleLabel}
+              </span>
+
+              <button
+                type="button"
+                onClick={closeSidebar}
+                aria-label="Close sidebar"
+                className="sm:hidden flex items-center justify-center w-9 h-9 rounded-lg text-gray-600 hover:bg-gray-100"
+              >
+                <X size={20} />
+              </button>
+            </div>
           </div>
 
           <div className="pt-8 pb-3">
@@ -106,9 +118,7 @@ function Sidebar({ navigation, user }) {
                   {user?.email || `${roleLabel} Account`}
                 </p>
 
-                <p className="text-[10px] text-violet-600">
-                  {roleLabel}
-                </p>
+                <p className="text-[10px] text-violet-600">{roleLabel}</p>
               </div>
             </div>
           </div>

@@ -11,8 +11,9 @@ import MyCourses from "../pages/instructor/MyCourses";
 import CourseBuilder from "../pages/instructor/CourseBuilder";
 import Dashboard from "../pages/instructor/Dashboard";
 import LearnerDashboard from "../pages/learner/Dashboard/index.jsx";
-import Curriculum, { CurriculumOverview,CurriculumLessonEditor,} from "../pages/instructor/Curriculum";
-
+import Curriculum from "../pages/instructor/Curriculum.jsx";
+import { CurriculumLessonEditor } from "../components/curriculum/CurriculumLessonEditor.jsx";
+import { CurriculumOverview } from "../components/curriculum/CurriculumOverview.jsx";
 function AppRoutes() {
   const dispatch = useDispatch();
 

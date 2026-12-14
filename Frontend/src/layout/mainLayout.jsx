@@ -43,7 +43,7 @@ function MainLayout({ role }) {
     <div className="min-h-screen w-full bg-[#f5f5f5]">
       <Sidebar navigation={navigation} user={user} />
 
-      <div className="ml-0 sm:ml-56 lg:ml-65 min-w-0 p-3 pt-16 sm:p-5">
+      <div className="ml-0  lg:ml-65 min-w-0 p-3 pt-3 sm:p-5">
         <Navbar
           user={user}
           title={navbarContent[role]?.title}
@@ -54,7 +54,6 @@ function MainLayout({ role }) {
         <main className="mt-4 w-full min-w-0">
           <Outlet />
         </main>
-
       </div>
     </div>
   );

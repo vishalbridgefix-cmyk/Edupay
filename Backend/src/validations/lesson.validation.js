@@ -1,5 +1,7 @@
 import Joi from "joi";
-import { validationMessages } from "../constants/messages";
+import { extname } from "path";
+import { HttpStatusCode } from "../constants/httpStatus.js";
+import { validationMessages } from "../constants/messages.js";
 
 // Create Lesson Validation
 export const createLessonSchema = Joi.object({
@@ -98,3 +100,100 @@ export const updateLessonSchema = Joi.object({
             })
         ),
 }).min(1);
+
+const lessonFileTypes = {
+    slides: {
+        extensions: [".ppt", ".pptx"],
+        mimeTypes: [
+            "application/vnd.ms-powerpoint",
+            "application/vnd.openxmlformats-officedocument.presentationml.presentation",
+        ],
+        message: validationMessages.LESSON_SLIDES_FILE_INVALID,
+    },
+    resource: {
+        extensions: [".pdf"],
+        mimeTypes: ["application/pdf"],
+        message: validationMessages.LESSON_RESOURCE_FILE_INVALID,
+    },
+};
+
+const createLessonFileValidator = (fieldName) => (req, res, next) => {
+    const fileType = lessonFileTypes[fieldName];
+    const file = req.file;
+
+    if (!file) {
+        return res.status(HttpStatusCode.BAD_REQUEST).json({
+            success: false,
+            message: validationMessages.LESSON_FILE_REQUIRED,
+        });
+    }
+
+    const extension = extname(file.originalname).toLowerCase();
+    const validMimeType =
+        file.mimetype === "application/octet-stream" ||
+        fileType.mimeTypes.includes(file.mimetype);
+
+    if (!fileType.extensions.includes(extension) || !validMimeType) {
+        return res.status(HttpStatusCode.BAD_REQUEST).json({
+            success: false,
+            message: fileType.message,
+        });
+    }
+
+    next();
+};
+
+export const validateLessonSlidesFile = createLessonFileValidator("slides");
+export const validateLessonResourceFile = createLessonFileValidator("resource");
+
+export const validateLessonFileFormat = (format, fieldName) => {
+    if (fieldName === "slides" && format !== "slides") {
+        return validationMessages.LESSON_SLIDES_FORMAT_INVALID;
+    }
+
+    if (fieldName === "resource" && format !== "resources") {
+        return validationMessages.LESSON_RESOURCE_FORMAT_INVALID;
+    }
+
+    return null;
+};
+
+const deleteLessonResourceParamsSchema = Joi.object({
+    lessonId: Joi.string()
+        .hex()
+        .length(24)
+        .required()
+        .messages({
+            "string.hex": validationMessages.LESSON_ID_INVALID,
+            "string.length": validationMessages.LESSON_ID_INVALID,
+            "any.required": validationMessages.LESSON_ID_INVALID,
+        }),
+    resourceId: Joi.string()
+        .trim()
+        .min(1)
+        .max(255)
+        .required()
+        .messages({
+            "string.empty": validationMessages.LESSON_RESOURCE_ID_REQUIRED,
+            "string.min": validationMessages.LESSON_RESOURCE_ID_REQUIRED,
+            "string.max": validationMessages.LESSON_RESOURCE_ID_INVALID,
+            "any.required": validationMessages.LESSON_RESOURCE_ID_REQUIRED,
+        }),
+});
+
+export const validateDeleteLessonResource = (req, res, next) => {
+    const { error } = deleteLessonResourceParamsSchema.validate(req.params, {
+        abortEarly: false,
+        stripUnknown: true,
+    });
+
+    if (error) {
+        return res.status(HttpStatusCode.BAD_REQUEST).json({
+            success: false,
+            message: error.details[0].message,
+            errors: error.details.map((detail) => detail.message),
+        });
+    }
+
+    next();
+};

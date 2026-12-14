@@ -154,6 +154,25 @@ USER_UPDATED:"User Updated SuccesFully",
 
   ASSIGNMENT_INVALID_DEADLINE: "Please provide a valid assignment deadline",
 
+  // Lesson Messages
+  LESSON_CREATED: "Lesson created successfully",
+  LESSON_FETCHED: "Lessons fetched successfully",
+  LESSON_UPDATED: "Lesson updated successfully",
+  LESSON_DELETED: "Lesson deleted successfully",
+  LESSON_NOT_FOUND: "Lesson not found",
+  LESSON_CREATION_FAILED: "Failed to create lesson",
+  LESSON_FETCH_FAILED: "Failed to fetch lessons",
+  LESSON_UPDATE_FAILED: "Failed to update lesson",
+  LESSON_DELETE_FAILED: "Failed to delete lesson",
+  LESSON_MODULE_REQUIRED: "Module ID is required",
+  LESSON_MODULE_NOT_FOUND: "Module not found",
+  LESSON_UNAUTHORIZED: "You are not authorized to modify this lesson",
+  LESSON_UPLOAD_FAILED: "Lesson file upload failed",
+  LESSON_SLIDES_UPLOADED: "Lesson slides uploaded successfully",
+  LESSON_RESOURCE_UPLOADED: "Lesson resource uploaded successfully",
+  LESSON_RESOURCE_DELETED: "Lesson resource deleted successfully",
+  LESSON_RESOURCE_DELETE_FAILED: "Failed to delete lesson resource",
+  LESSON_RESOURCE_NOT_FOUND: "Lesson resource not found",
 });
 
 // Joi Validation Messages
@@ -320,4 +339,14 @@ export const validationMessages = Object.freeze({
 
   ASSIGNMENT_UPDATE_FIELDS_REQUIRED:
     "Please provide at least one field to update",
+  LESSON_FILE_REQUIRED: "Please select a lesson file to upload",
+  LESSON_FILE_TOO_LARGE: "Lesson files cannot exceed 25 MB",
+  LESSON_SLIDES_FILE_INVALID: "Slides must be PPT or PPTX files",
+  LESSON_RESOURCE_FILE_INVALID: "Lesson resources must be PDF files",
+  LESSON_SLIDES_FORMAT_INVALID:
+    "PPT/PPTX files can only be uploaded to slides lessons",
+  LESSON_RESOURCE_FORMAT_INVALID:
+    "PDF files can only be uploaded to resource lessons",
+  LESSON_RESOURCE_ID_REQUIRED: "Resource ID is required",
+  LESSON_RESOURCE_ID_INVALID: "Invalid resource ID",
 });

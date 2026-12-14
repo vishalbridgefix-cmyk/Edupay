@@ -30,16 +30,10 @@ const validateLessonData = (format, mediaUrl) => {
   }
 
   if (
-    ["video", "slides", "resources"].includes(format) &&
+    format === "video" &&
     (typeof mediaUrl !== "string" || !mediaUrl.trim())
   ) {
-    const formatLabels = {
-      video: "Video",
-      slides: "Presentation",
-      resources: "PDF resource",
-    };
-
-    return `${formatLabels[format]} URL is required for this lesson`;
+    return "Video URL is required for this lesson";
   }
 
   return null;
@@ -409,6 +403,7 @@ const uploadLessonFileToLesson = async (req, res, fieldName) => {
       const slides = await uploadLessonFile(req.file, "slides");
       lesson.slidesUrl = slides.url;
       lesson.slidesPublicId = slides.publicId;
+      lesson.videoUrl = slides.url;
     } else {
       const resource = await uploadLessonFile(req.file, "resource");
 
@@ -432,6 +427,7 @@ const uploadLessonFileToLesson = async (req, res, fieldName) => {
         url: resource.url,
         publicId: resource.publicId,
       });
+      lesson.videoUrl = lesson.resources[0]?.url || resource.url;
       lesson.resourceUrl = "";
       lesson.resourcePublicId = "";
     }
@@ -514,6 +510,7 @@ const deleteLessonResource = async (req, res) => {
             remove: () => {
               lesson.slidesUrl = "";
               lesson.slidesPublicId = "";
+              lesson.videoUrl = "";
             },
           }
         : lesson.resourcePublicId === resourceId
@@ -549,6 +546,11 @@ const deleteLessonResource = async (req, res) => {
     }
 
     asset.remove();
+
+    if (lesson.format === "resources") {
+      lesson.videoUrl =
+        lesson.resources[0]?.url || lesson.resourceUrl || "";
+    }
 
     const updatedLesson = await lesson.save();
 

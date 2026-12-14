@@ -115,11 +115,9 @@ export const Messages = Object.freeze({
   // Assignment Messages
   ASSIGNMENT_CREATED: "Assignment created successfully",
   ASSIGNMENT_UPDATED: "Assignment updated successfully",
-  ASSIGNMENT_STATUS_UPDATED: "Assignment status updated successfully",
   ASSIGNMENT_DELETED: "Assignment deleted successfully",
   ASSIGNMENT_NOT_FOUND: "Assignment not found",
   ASSIGNMENT_UNAUTHORIZED: "You are not authorized to manage this assignment",
-  ASSIGNMENT_INVALID_STATUS: "Status must be either draft or publish",
 
   // Common
   NO_VALID_FIELDS: "No valid fields provided to update",
@@ -154,12 +152,8 @@ USER_UPDATED:"User Updated SuccesFully",
   ASSIGNMENT_INVALID_PASSING_MARKS: "Passing marks cannot be negative",
   ASSIGNMENT_PASSING_MARKS_EXCEEDED: "Passing marks cannot exceed total marks",
 
-  ASSIGNMENT_INVALID_STATUS: "Status must be draft or publish",
   ASSIGNMENT_INVALID_DEADLINE: "Please provide a valid assignment deadline",
 
-  ASSIGNMENT_PUBLISHED: "Assignment published successfully",
-  ASSIGNMENT_ALREADY_PUBLISHED: "Assignment is already published",
-  ASSIGNMENT_DRAFT: "Assignment moved to draft successfully",
 });
 
 // Joi Validation Messages
@@ -321,8 +315,6 @@ export const validationMessages = Object.freeze({
   ASSIGNMENT_PASSING_MARKS_NEGATIVE: "Passing marks cannot be negative",
 
   ASSIGNMENT_PASSING_MARKS_EXCEEDED: "Passing marks cannot exceed total marks",
-
-  ASSIGNMENT_STATUS_INVALID: "Status must be draft or publish",
 
   ASSIGNMENT_DEADLINE_INVALID: "Please provide a valid assignment deadline",
 

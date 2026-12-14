@@ -2,10 +2,11 @@ import mongoose from "mongoose";
 import Assignment from "../models/assignment.model.js";
 import Module from "../models/module.model.js";
 import Course from "../models/course.model.js";
+import Enrollment from "../models/enrollment.model.js";
 import { HttpStatusCode } from "../constants/httpStatus.js";
 import { Messages } from "../constants/messages.js";
 
-// ALLOWED FIELDS
+// Allowed Assignment Fields
 const allowedFields = [
   "title",
   "instruction",
@@ -15,11 +16,10 @@ const allowedFields = [
   "level",
   "totalMarks",
   "passingMarks",
-  "status",
   "deadline",
 ];
 
-// VERIFY MODULE OWNERSHIP
+// Verify Module Ownership
 const verifyModuleOwnership = async (moduleId, instructorId) => {
   const module = await Module.findById(moduleId);
 
@@ -39,7 +39,7 @@ const verifyModuleOwnership = async (moduleId, instructorId) => {
   return { module, course };
 };
 
-// 1. CREATE ASSIGNMENT
+// Create Assignment
 const createAssignment = async (req, res) => {
   try {
     const { moduleId } = req.params;
@@ -98,6 +98,7 @@ const createAssignment = async (req, res) => {
     const assignment = await Assignment.create({
       ...assignmentData,
       moduleId,
+      status: "publish",
       order: nextOrder,
     });
 
@@ -127,7 +128,7 @@ const createAssignment = async (req, res) => {
   }
 };
 
-// 2. GET ALL ASSIGNMENTS BY MODULE ID
+// Get All Assignments By Module ID
 const getAssignmentsByModule = async (req, res) => {
   try {
     const { moduleId } = req.params;
@@ -174,7 +175,7 @@ const getAssignmentsByModule = async (req, res) => {
   }
 };
 
-// 3. GET ASSIGNMENT BY ID
+// Get Assignment By ID
 const getAssignmentById = async (req, res) => {
   try {
     const { assignmentId } = req.params;
@@ -212,7 +213,7 @@ const getAssignmentById = async (req, res) => {
   }
 };
 
-// 4. UPDATE ASSIGNMENT
+// Update Assignment
 const updateAssignment = async (req, res) => {
   try {
     const { assignmentId } = req.params;
@@ -268,6 +269,7 @@ const updateAssignment = async (req, res) => {
       }
     });
 
+    assignment.status = "publish";
     await assignment.save();
 
     return res.status(HttpStatusCode.SUCCESS).json({
@@ -296,81 +298,7 @@ const updateAssignment = async (req, res) => {
   }
 };
 
-// 5. UPDATE ASSIGNMENT STATUS
-const updateAssignmentStatus = async (req, res) => {
-  try {
-    const { assignmentId } = req.params;
-    const { status } = req.body;
-    const instructorId = req.user?.userId;
-
-    if (!instructorId) {
-      return res.status(HttpStatusCode.UNAUTHORIZED).json({
-        success: false,
-        message: Messages.INSTRUCTOR_ID_NOT_FOUND,
-      });
-    }
-
-    if (!mongoose.Types.ObjectId.isValid(assignmentId)) {
-      return res.status(HttpStatusCode.BAD_REQUEST).json({
-        success: false,
-        message: Messages.INVALID_ID,
-      });
-    }
-
-    if (!["draft", "publish"].includes(status)) {
-      return res.status(HttpStatusCode.BAD_REQUEST).json({
-        success: false,
-        message: Messages.ASSIGNMENT_INVALID_STATUS,
-      });
-    }
-
-    const assignment = await Assignment.findById(assignmentId);
-
-    if (!assignment) {
-      return res.status(HttpStatusCode.NOT_FOUND).json({
-        success: false,
-        message: Messages.ASSIGNMENT_NOT_FOUND,
-      });
-    }
-
-    const result = await verifyModuleOwnership(
-      assignment.moduleId,
-      instructorId,
-    );
-
-    if (result.error === "MODULE_NOT_FOUND") {
-      return res.status(HttpStatusCode.NOT_FOUND).json({
-        success: false,
-        message: Messages.MODULE_NOT_FOUND,
-      });
-    }
-
-    if (result.error === "UNAUTHORIZED") {
-      return res.status(HttpStatusCode.FORBIDDEN).json({
-        success: false,
-        message: Messages.ASSIGNMENT_UNAUTHORIZED,
-      });
-    }
-
-    assignment.status = status;
-    await assignment.save();
-
-    return res.status(HttpStatusCode.SUCCESS).json({
-      success: true,
-      message: Messages.ASSIGNMENT_STATUS_UPDATED,
-      data: assignment,
-    });
-  } catch (error) {
-    console.error("Update Assignment Status Error:", error);
-
-    return res.status(HttpStatusCode.INTERNAL_SERVER_ERROR).json({
-      success: false,
-      message: Messages.INTERNAL_SERVER_ERROR,
-    });
-  }
-};
-
-// 6. DELETE ASSIGNMENT
+// Delete Assignment
 const deleteAssignment = async (req, res) => {
   try {
     const { assignmentId } = req.params;
@@ -434,12 +362,89 @@ const deleteAssignment = async (req, res) => {
   }
 };
 
-// EXPORT CONTROLLERS
+// Get Published Assignments For A Learner's Enrolled Courses
+const getLearnerAssignments = async (req, res) => {
+  try {
+    const learnerId = req.user?.userId;
+
+    if (!learnerId || !mongoose.Types.ObjectId.isValid(learnerId)) {
+      return res.status(HttpStatusCode.UNAUTHORIZED).json({
+        success: false,
+        message: "Invalid learner authentication",
+      });
+    }
+
+    const enrolledCourseIds = await Enrollment.distinct("course", {
+      learner: learnerId,
+      status: { $in: ["In Progress", "Completed"] },
+    });
+
+    if (!enrolledCourseIds.length) {
+      return res.status(HttpStatusCode.SUCCESS).json({
+        success: true,
+        message: Messages.ASSIGNMENT_FETCHED,
+        count: 0,
+        data: [],
+      });
+    }
+
+    const modules = await Module.find({
+      courseId: { $in: enrolledCourseIds },
+    })
+      .select("_id title courseId")
+      .populate("courseId", "title");
+
+    if (!modules.length) {
+      return res.status(HttpStatusCode.SUCCESS).json({
+        success: true,
+        message: Messages.ASSIGNMENT_FETCHED,
+        count: 0,
+        data: [],
+      });
+    }
+
+    const moduleById = new Map(
+      modules.map((module) => [String(module._id), module]),
+    );
+    const assignments = await Assignment.find({
+      moduleId: { $in: modules.map((module) => module._id) },
+    })
+      .sort({ deadline: 1, createdAt: -1 })
+      .lean();
+
+    const data = assignments.map((assignment) => {
+      const module = moduleById.get(String(assignment.moduleId));
+
+      return {
+        ...assignment,
+        moduleTitle: module?.title || "",
+        courseId: module?.courseId?._id || null,
+        courseTitle: module?.courseId?.title || "",
+      };
+    });
+
+    return res.status(HttpStatusCode.SUCCESS).json({
+      success: true,
+      message: Messages.ASSIGNMENT_FETCHED,
+      count: data.length,
+      data,
+    });
+  } catch (error) {
+    console.error("Get Learner Assignments Error:", error);
+
+    return res.status(HttpStatusCode.INTERNAL_SERVER_ERROR).json({
+      success: false,
+      message: Messages.ASSIGNMENT_FETCH_FAILED,
+    });
+  }
+};
+
+// Export Controllers
 export {
   createAssignment,
   getAssignmentsByModule,
   getAssignmentById,
   updateAssignment,
-  updateAssignmentStatus,
   deleteAssignment,
+  getLearnerAssignments,
 };

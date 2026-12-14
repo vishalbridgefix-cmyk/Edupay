@@ -2,26 +2,26 @@ import { ArrowRight } from "lucide-react";
 
 function LearnerJourneyBanner({ onContinue }) {
   return (
-    <section className="relative flex min-h-[135px] items-center overflow-hidden rounded-2xl bg-[#252044] px-5 py-5 sm:min-h-[145px] sm:px-7">
+    <section className="relative flex min-h-[135px] items-center overflow-hidden rounded-2xl bg-[#252044] px-7 py-7 sm:min-h-[145px] sm:px-7">
 
       <div className="relative z-10 max-w-[85%] sm:max-w-[75%]">
 
-        <p className="mb-2 text-xs font-semibold tracking-wide text-violet-200">
+        <p className="mb-2 text-xs font-semibold tracking-wide text-violet-200 sm:text-xs">
           YOUR LEARNING JOURNEY
         </p>
 
-        <h1 className="text-2xl font-bold leading-tight text-white sm:text-[27px]">
+        <h1 className="text-xl font-bold leading-tight text-white sm:text-2xl lg:text-2xl">
           Small steps. Big progress.
         </h1>
 
-        <p className="mt-2 text-sm text-gray-300">
+        <p className="mt-2 text-sm leading-6 text-gray-300 sm:text-sm">
           You're building great momentum — keep it going!
         </p>
 
         <button
           type="button"
           onClick={onContinue}
-          className="mt-3 inline-flex items-center gap-2 rounded-lg bg-[#7054ed] px-4 py-2 text-xs font-semibold text-white transition hover:bg-[#8069f5]"
+          className="mt-6 inline-flex items-center gap-2 rounded-lg bg-[#7054ed] px-4 py-2 text-xs font-semibold text-white transition hover:bg-[#8069f5]"
         >
           Continue learning
 

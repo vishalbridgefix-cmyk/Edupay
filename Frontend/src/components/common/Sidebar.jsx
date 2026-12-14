@@ -1,10 +1,6 @@
-import { useState } from "react";
 import { NavLink } from "react-router-dom";
-import { Menu, X } from "lucide-react";
 
-function Sidebar({ navigation, user }) {
-  const [isOpen, setIsOpen] = useState(false);
-
+function Sidebar({ navigation, user, isOpen, onClose }) {
   const name = user?.fullName || user?.name || "User";
 
   const role = user?.role || navigation?.roleLabel || "User";
@@ -19,34 +15,20 @@ function Sidebar({ navigation, user }) {
     .slice(0, 2)
     .toUpperCase();
 
-  const closeSidebar = () => setIsOpen(false);
-
   return (
     <>
-      {!isOpen && (
-        <button
-          type="button"
-          onClick={() => setIsOpen(true)}
-          aria-label="Open sidebar"
-          aria-expanded={false}
-          className="fixed top-4 left-4 z-[60] lg:hidden flex items-center justify-center w-10 h-10 rounded-lg bg-white text-gray-700 shadow-sm"
-        >
-          <Menu size={22} />
-        </button>
-      )}
-
       {isOpen && (
         <button
           type="button"
           aria-label="Close sidebar"
-          onClick={closeSidebar}
-          className="fixed inset-0 z-40 bg-black/40 lg:hidden"
+          onClick={onClose}
+          className="fixed inset-0 z-50 bg-black/40 sm:hidden"
         />
       )}
 
       <aside
-        className={`fixed left-0 top-0 z-50 h-screen w-64 lg:w-65 bg-[#f5f5f5] p-1.5 lg:p-3 transition-transform duration-300 ${
-          isOpen ? "translate-x-0" : "-translate-x-full lg:translate-x-0"
+        className={`fixed left-0 top-0 z-60 h-screen w-64 sm:w-56 lg:w-65 bg-[#f5f5f5] p-1.5 sm:p-3 transition-transform duration-300 ${
+          isOpen ? "translate-x-0" : "-translate-x-full sm:translate-x-0"
         }`}
       >
         <div className="h-full bg-white rounded-xl sm:rounded-2xl flex flex-col px-3 sm:px-5">
@@ -87,7 +69,7 @@ function Sidebar({ navigation, user }) {
                   key={item.path}
                   to={item.path}
                   title={item.label}
-                  onClick={closeSidebar}
+                  onClick={onClose}
                   className={({ isActive }) =>
                     `flex items-center gap-3 px-3 py-3 rounded-xl text-[13px] font-medium transition ${
                       isActive

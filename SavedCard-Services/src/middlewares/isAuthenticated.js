@@ -1,0 +1,60 @@
+
+import jwt from "jsonwebtoken";
+import tokenBlacklistModel from "../models/tokenBlacklist.model.js";
+import { HttpStatusCode } from "../constants/httpStatus.js";
+import { Messages } from "../constants/messages.js";
+
+// Verify JWT and check blacklisted tokens
+export const isAuthenticated = async (req, res, next) => {
+  try {
+    const authHeader = req.headers.authorization;
+
+    if (!authHeader || !authHeader.startsWith("Bearer ")) {
+      return res.status(HttpStatusCode.UNAUTHORIZED).json({
+        success: false,
+        message: Messages.AUTH_TOKEN_REQUIRED,
+      });
+    }
+
+    const token = authHeader.split(" ")[1];
+
+    const blacklistedToken = await tokenBlacklistModel.findOne({ token });
+
+    if (blacklistedToken) {
+      return res.status(HttpStatusCode.UNAUTHORIZED).json({
+        success: false,
+        message: Messages.UNAUTHORIZED,
+      });
+    }
+
+    const decoded = jwt.verify(token, process.env.JWT_SECRET);
+
+    req.user = decoded;
+
+    next();
+  } catch (error) {
+    return res.status(HttpStatusCode.UNAUTHORIZED).json({
+      success: false,
+      message: Messages.INVALID_TOKEN,
+    });
+  }
+};
+
+// Allow only learners
+export const learnerMiddleware = (req, res, next) => {
+  if (!req.user) {
+    return res.status(HttpStatusCode.UNAUTHORIZED).json({
+      success: false,
+      message: Messages.LOGIN_REQUIRED,
+    });
+  }
+
+  if (req.user.role !== "learner") {
+    return res.status(HttpStatusCode.FORBIDDEN).json({
+      success: false,
+      message: "Only learners can access saved card APIs",
+    });
+  }
+
+  next();
+};

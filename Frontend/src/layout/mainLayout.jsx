@@ -57,6 +57,11 @@ function MainLayout({ role }) {
             title: "My Learning",
             subtitle: learningSubtitle,
           }
+        : role === "learner" && location.pathname === "/learner/assignments"
+          ? {
+              title: "Assignments & grades",
+              subtitle: "Track deadlines, submit your work and review instructor feedback.",
+            }
         : navbarContent[role];
 
   return (

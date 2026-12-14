@@ -17,7 +17,7 @@ const allowedFields = [
   "completionRule",
 ];
 
-const validateLessonData = (format, videoUrl) => {
+const validateLessonData = (format, mediaUrl) => {
   const validFormats = ["video", "article", "slides", "resources"];
 
   if (!validFormats.includes(format)) {
@@ -25,10 +25,16 @@ const validateLessonData = (format, videoUrl) => {
   }
 
   if (
-    format === "video" &&
-    (typeof videoUrl !== "string" || !videoUrl.trim())
+    ["video", "slides", "resources"].includes(format) &&
+    (typeof mediaUrl !== "string" || !mediaUrl.trim())
   ) {
-    return "Video URL is required for video lessons";
+    const formatLabels = {
+      video: "Video",
+      slides: "Presentation",
+      resources: "PDF resource",
+    };
+
+    return `${formatLabels[format]} URL is required for this lesson`;
   }
 
   return null;
@@ -102,7 +108,7 @@ const createLesson = async (req, res) => {
 
     const format = lessonData.format || "article";
 
-    // Validate format and video URL
+    // Validate format and media URL
     const validationError = validateLessonData(format, lessonData.videoUrl);
 
     if (validationError) {
@@ -112,8 +118,8 @@ const createLesson = async (req, res) => {
       });
     }
 
-    // Clear video URL for non-video lessons
-    if (format !== "video") {
+    // Article lessons do not use the media URL.
+    if (format === "article") {
       lessonData.videoUrl = "";
     }
 
@@ -280,13 +286,13 @@ const updateLesson = async (req, res) => {
       });
     }
 
-    // Determine final format and video URL
+    // Determine final format and media URL
     const finalFormat = updateData.format ?? lesson.format;
 
     const finalVideoUrl =
       updateData.videoUrl !== undefined ? updateData.videoUrl : lesson.videoUrl;
 
-    // Validate format and video URL
+    // Validate format and media URL
     const validationError = validateLessonData(finalFormat, finalVideoUrl);
 
     if (validationError) {
@@ -296,8 +302,8 @@ const updateLesson = async (req, res) => {
       });
     }
 
-    // Clear video URL when changing to another format
-    if (finalFormat !== "video") {
+    // Article lessons do not use the media URL.
+    if (finalFormat === "article") {
       updateData.videoUrl = "";
     }
 

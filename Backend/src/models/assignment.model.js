@@ -62,8 +62,8 @@ const assignmentSchema = new mongoose.Schema(
 
     status: {
       type: String,
-      enum: ["publish", "draft"],
-      default: "draft",
+      enum: ["publish"],
+      default: "publish",
     },
 
     deadline: {
@@ -84,4 +84,5 @@ const assignmentSchema = new mongoose.Schema(
 
 const Assignment = mongoose.model("Assignment", assignmentSchema);
 
+// Create Assignment Model
 export default Assignment;

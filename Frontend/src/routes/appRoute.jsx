@@ -14,6 +14,7 @@ import LearnerDashboard from "../pages/learner/Dashboard/index.jsx";
 import ExploreCourses from "../pages/learner/Explore courses/ExploreCourses.jsx";
 import CourseDetail from "../pages/learner/Course Detail/CourseDetail.jsx";
 import MyLearning from "../pages/learner/My Learning/MyLearning.jsx";
+import AssignmentPage from "../pages/learner/Assignments/AssignmentPage.jsx";
 
 import Curriculum, {
   CurriculumOverview,
@@ -94,7 +95,7 @@ function AppRoutes() {
         },
         {
           path: "assignments",
-          element: <h1>Coming Soon ....</h1>,
+          element: <AssignmentPage/>,
         },
         {
           path: "schedule",

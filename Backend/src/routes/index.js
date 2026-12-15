@@ -8,12 +8,12 @@ import instructorLearnerRoutes from "./instructorLearner.routes.js";
 
 import uploadRoutes from './upload.routes.js'
 import lessonRoutes from './lesson.routes.js'
+import assignmentRoutes from './assignment.routes.js'
 import learnerDashboardRoutes from './learnerDashboard.routes.js'
 import enrollmentRoutes from "./enrollment.routes.js";
 
 
 const router = express.Router();
-
 
 router.use("/auth", authRoutes);
 router.use("/users", userRoutes);
@@ -24,6 +24,6 @@ router.use("/instructor/courses", courseRoutes);
 router.use("/instructor/modules", moduleRoutes);
 router.use("/instructor/lessons", lessonRoutes);
 router.use("/instructor/learners", instructorLearnerRoutes);
-
+router.use("/instructor/assignments", assignmentRoutes);
 
 export default router;

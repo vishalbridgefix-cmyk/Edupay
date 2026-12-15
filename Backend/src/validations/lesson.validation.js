@@ -101,23 +101,6 @@ export const updateLessonSchema = Joi.object({
         ),
 }).min(1);
 
-export const validateLessonData = (format, mediaUrl) => {
-  const validFormats = ["video", "article", "slides", "resources"];
-
-  if (!validFormats.includes(format)) {
-    return "Invalid lesson format";
-  }
-
-  if (
-    format === "video" &&
-    (typeof mediaUrl !== "string" || !mediaUrl.trim())
-  ) {
-    return "Video URL is required for this lesson";
-  }
-
-  return null;
-};
-
 const lessonFileTypes = {
     slides: {
         extensions: [".ppt", ".pptx"],

@@ -211,10 +211,10 @@ function Settings() {
   return (
     <form
       onSubmit={handleSubmit}
-      className="grid w-full grid-cols-1 gap-4 pb-6 xl:grid-cols-[280px_minmax(0,1fr)]"
+      className="grid w-full grid-cols-1 gap-4 pb-6 xl:grid-cols-[320px_minmax(0,1fr)]"
     >
-      <aside className="h-fit rounded-xl border border-gray-200 bg-white px-5 py-6 text-center">
-        <div className="relative mx-auto h-32 w-32">
+      <aside className="h-fit rounded-xl border border-gray-200 bg-white px-6  py-7 text-center">
+        <div className="relative mx-auto h-40 w-40 max-w-full sm:h-35 sm:w-35">
           <div className="flex h-full w-full items-center justify-center overflow-hidden rounded-full border-4 border-violet-100 bg-violet-50 text-xl font-bold text-violet-600">
             {imagePreview ? (
               <img

@@ -5,7 +5,6 @@ import { Search } from "lucide-react";
 import FormInput from "../../components/auth/FormInput";
 import StatsCards from "../../components/dashboard/StatsCards";
 import { fetchInstructorLearners } from "../../store/slice/instructorSlice";
-import moment from "moment";
 
 const progressRanges = {
   "0-25%": [0, 25],
@@ -31,11 +30,6 @@ function Learners() {
   }, [dispatch]);
 
   const learnerList = Array.isArray(learners) ? learners : [];
-  console.log("Learner Last Active:", learners?.map((item) => ({
-  name: item?.name,
-  lastActive: item?.lastActive,
-  isValid: moment(item?.lastActive).isValid(),
-})));
 
   const courses = [
     ...new Map(
@@ -66,9 +60,32 @@ function Learners() {
   });
 
   const formatLastActive = (date) => {
-    if (!date || !moment(date).isValid()) return "Never";
+    if (!date) {
+      return "Never";
+    }
 
-    return moment(date).fromNow();
+    const lastActive = new Date(date);
+    if (Number.isNaN(lastActive.getTime())) {
+      return "Never";
+    }
+
+    const elapsedSeconds = Math.max(
+      0,
+      Math.floor((Date.now() - lastActive.getTime()) / 1000),
+    );
+
+    if (elapsedSeconds < 60) return "Just now";
+    if (elapsedSeconds < 3600) {
+      const minutes = Math.floor(elapsedSeconds / 60);
+      return `${minutes} minute${minutes === 1 ? "" : "s"} ago`;
+    }
+    if (elapsedSeconds < 86400) {
+      const hours = Math.floor(elapsedSeconds / 3600);
+      return `${hours} hour${hours === 1 ? "" : "s"} ago`;
+    }
+
+    const days = Math.floor(elapsedSeconds / 86400);
+    return `${days} day${days === 1 ? "" : "s"} ago`;
   };
 
   return (

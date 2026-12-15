@@ -29,5 +29,4 @@ router.use("/instructor/lessons", lessonRoutes);
 router.use("/instructor/assignments", instructorAssignmentRoutes);
 router.use("/instructor/learners", instructorLearnerRoutes);
 
-
 export default router;

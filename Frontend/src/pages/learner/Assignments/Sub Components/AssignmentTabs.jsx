@@ -21,7 +21,7 @@ function AssignmentTabs({ activeTab, onTabChange, counts }) {
         >
           {tab.label}
           <span className="hidden ml-1 opacity-75 sm:inline">
-            · {counts[tab.value]}
+            · {counts?.[tab.value] ?? 0}
           </span>
         </button>
       ))}

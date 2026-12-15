@@ -12,7 +12,6 @@ import enrollmentRoutes from "./enrollment.routes.js";
 import instructorAssignmentRoutes, {
   assignmentRoutes,
 } from "./assignment.routes.js";
-import assignmentRoutes from './assignment.routes.js'
 
 
 const router = express.Router();

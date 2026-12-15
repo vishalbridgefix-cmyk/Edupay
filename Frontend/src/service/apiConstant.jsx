@@ -1,3 +1,6 @@
+export const PPT_VIEWER_URL =
+  "https://view.officeapps.live.com/op/embed.aspx?src={{url}}";
+
 export const API_URL = {
   Auth: {
     login: "/auth/login",

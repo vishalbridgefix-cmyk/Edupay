@@ -8,6 +8,8 @@ import { toast } from "react-toastify";
 const initialState = {
   courses: [],
   courseDetails: {},
+  learners: [],
+  learnerStats: [],
   modules: [],
   lessonDetails: {},
 };
@@ -126,6 +128,10 @@ const instructorSlice = createSlice({
         state.lessonDetails = {};
       }
     },
+    fetchInstructorLearnersSuccess: (state, action) => {
+      state.learners = action.payload.learners || [];
+      state.learnerStats = action.payload.stats || [];
+    },
   },
 });
 
@@ -137,6 +143,7 @@ export const {
   fetchCourseByIdSuccess,
   publishCourseSuccess,
   draftCourseSuccess,
+  fetchInstructorLearnersSuccess,
   fetchModulesSuccess,
   createModuleSuccess,
   updateModuleSuccess,
@@ -159,6 +166,22 @@ export const fetchMyCourses = (setLoading) => async (dispatch) => {
     }
   } catch (error) {
     toast.error(error.response?.data?.message || "Failed to fetch courses.");
+  } finally {
+    setLoading?.(false);
+  }
+};
+
+export const fetchInstructorLearners = (setLoading) => async (dispatch) => {
+  setLoading?.(true);
+
+  try {
+    const response = await api.get(API_URL.InstructorLearners.list);
+
+    if (response.status === STATUS_CODES.OK) {
+      dispatch(fetchInstructorLearnersSuccess(response.data.data));
+    }
+  } catch (error) {
+    toast.error(error.response?.data?.message || "Failed to fetch learners.");
   } finally {
     setLoading?.(false);
   }
@@ -262,7 +285,7 @@ export const draftCourse = (courseId) => async (dispatch) => {
 
     if (response.status === STATUS_CODES.OK) {
       dispatch(draftCourseSuccess(response.data.data));
-      toast.success(response.data.message || "Course moved to draft.");
+      toast.success(response.data.message || "Failed to move course to draft.");
     }
   } catch (error) {
     toast.error(

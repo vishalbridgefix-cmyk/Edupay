@@ -44,6 +44,13 @@ instructorRouter.get(
 );
 
 instructorRouter.put(
+  "/:assignmentId/grading",
+  isAuthenticated,
+  instructorMiddleware,
+  assignmentController.updateAssignmentGrading,
+);
+
+instructorRouter.put(
   "/:assignmentId",
   isAuthenticated,
   instructorMiddleware,

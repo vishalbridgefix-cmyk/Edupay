@@ -643,11 +643,160 @@ const deleteLesson = async (req, res) => {
   }
 };
 
+const extractCloudinaryRawPublicId = (fileUrl) => {
+  if (typeof fileUrl !== "string" || !fileUrl.includes("res.cloudinary.com")) {
+    return "";
+  }
+
+  const match = fileUrl.match(/\/raw\/upload\/(?:v\d+\/)?(.+?)(?:\?.*)?$/);
+  return match?.[1] ? decodeURIComponent(match[1]) : "";
+};
+
+const sanitizePdfFilename = (filename) => {
+  const cleaned = String(filename || "lesson-resource.pdf")
+    .replace(/["\r\n\\/]/g, "_")
+    .trim();
+
+  if (!cleaned) {
+    return "lesson-resource.pdf";
+  }
+
+  return cleaned.toLowerCase().endsWith(".pdf") ? cleaned : `${cleaned}.pdf`;
+};
+
+const resolveLessonResource = (lesson, resourceId) => {
+  const resources = Array.isArray(lesson.resources) ? lesson.resources : [];
+
+  if (resourceId) {
+    const matchedResource = resources.find(
+      (resource) =>
+        resource._id?.toString() === resourceId ||
+        resource.publicId === resourceId,
+    );
+
+    if (matchedResource) {
+      return {
+        name: matchedResource.name,
+        url: matchedResource.url,
+        publicId: matchedResource.publicId,
+      };
+    }
+
+    if (lesson.resourcePublicId === resourceId && lesson.resourceUrl) {
+      return {
+        name: lesson.title,
+        url: lesson.resourceUrl,
+        publicId: lesson.resourcePublicId,
+      };
+    }
+
+    return null;
+  }
+
+  if (resources.length > 0) {
+    return {
+      name: resources[0].name,
+      url: resources[0].url,
+      publicId: resources[0].publicId,
+    };
+  }
+
+  if (lesson.resourceUrl) {
+    return {
+      name: lesson.title,
+      url: lesson.resourceUrl,
+      publicId: lesson.resourcePublicId,
+    };
+  }
+
+  if (lesson.format === "resources" && lesson.videoUrl) {
+    return {
+      name: lesson.title,
+      url: lesson.videoUrl,
+      publicId: extractCloudinaryRawPublicId(lesson.videoUrl),
+    };
+  }
+
+  return null;
+};
+
+const getLessonResourceFile = async (req, res) => {
+  try {
+    const { lessonId } = req.params;
+    const resourceId =
+      typeof req.query.resourceId === "string" ? req.query.resourceId.trim() : "";
+
+    if (!mongoose.Types.ObjectId.isValid(lessonId)) {
+      return res.status(HttpStatusCode.BAD_REQUEST).json({
+        success: false,
+        message: Messages.INVALID_ID,
+      });
+    }
+
+    const lesson = await Lesson.findById(lessonId);
+
+    if (!lesson) {
+      return res.status(HttpStatusCode.NOT_FOUND).json({
+        success: false,
+        message: Messages.LESSON_NOT_FOUND,
+      });
+    }
+
+    const resource = resolveLessonResource(lesson, resourceId);
+
+    if (!resource || (!resource.url && !resource.publicId)) {
+      return res.status(HttpStatusCode.NOT_FOUND).json({
+        success: false,
+        message: Messages.LESSON_RESOURCE_NOT_FOUND,
+      });
+    }
+
+    const publicId =
+      resource.publicId || extractCloudinaryRawPublicId(resource.url);
+    const upstreamUrl = publicId
+      ? cloudinary.utils.private_download_url(publicId, "", {
+          resource_type: "raw",
+          type: "upload",
+        })
+      : resource.url;
+
+    const upstreamResponse = await fetch(upstreamUrl);
+
+    if (!upstreamResponse.ok) {
+      console.error(
+        "Lesson PDF fetch failed:",
+        upstreamResponse.status,
+        upstreamResponse.statusText,
+      );
+      return res.status(HttpStatusCode.BAD_GATEWAY || 502).json({
+        success: false,
+        message: "Unable to load lesson PDF",
+      });
+    }
+
+    const pdfBuffer = Buffer.from(await upstreamResponse.arrayBuffer());
+    const filename = sanitizePdfFilename(resource.name || lesson.title);
+
+    res.setHeader("Content-Type", "application/pdf");
+    res.setHeader("Content-Disposition", `inline; filename="${filename}"`);
+    res.setHeader("Cache-Control", "private, max-age=300");
+
+    return res.status(HttpStatusCode.SUCCESS).send(pdfBuffer);
+  } catch (error) {
+    console.error("Failed to serve lesson resource PDF:", error);
+    return res.status(HttpStatusCode.INTERNAL_SERVER_ERROR).json({
+      success: false,
+      message: "Unable to load lesson PDF",
+    });
+  }
+};
+
 // EXPORT CONTROLLERS
 export {
   createLesson,
   getLessonsByModule,
   getLessonById,
+  getLessonResourceFile,
   updateLesson,
   uploadLessonSlides,
   uploadLessonResource,

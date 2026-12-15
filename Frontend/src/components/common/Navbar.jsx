@@ -16,9 +16,9 @@ function Navbar({
 }) {
   const [search, setSearch] = useState("");
   const [showProfile, setShowProfile] = useState(false);
+  const [imageError, setImageError] = useState(false);
 
   const name = user?.fullName || user?.name || "User";
-
   const profileImage = user?.profileImage || user?.ProfileImage;
 
   const initials = name
@@ -30,15 +30,15 @@ function Navbar({
     .toUpperCase();
 
   const handleLogout = async () => {
-  try {
-    await onLogout?.();
-    setShowProfile(false);
-  } catch (error) {
-    toast.error(
-      error.response?.data?.message || "Logout failed. Please try again."
-    );
-  }
-};
+    try {
+      await onLogout?.();
+      setShowProfile(false);
+    } catch (error) {
+      toast.error(
+        error.response?.data?.message || "Logout failed. Please try again.",
+      );
+    }
+  };
 
   return (
     <header className="sticky top-[-1px] z-40 flex min-h-18 w-full items-center justify-between gap-4 bg-[#f7f7fb] pb-6 py-4">
@@ -80,12 +80,13 @@ function Navbar({
             size={13}
             className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400"
           />
+
           <input
             type="text"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search workspace"
-            className="w-40 sm:w-52 h-9 bg-white border border-gray-200 rounded-lg pl-8 pr-3 text-[10px] outline-none focus:border-purple-300"
+            className="w-full lg:w-52 h-9 bg-white border border-gray-200 rounded-lg pl-8 pr-3 text-[10px] outline-none focus:border-purple-300"
           />
         </div>
 
@@ -93,12 +94,15 @@ function Navbar({
           <button
             type="button"
             onClick={() => setShowProfile(!showProfile)}
-            className="flex items-center gap-2"
+            aria-label="Profile menu"
+            aria-expanded={showProfile}
+            className="flex items-center gap-1"
           >
-            {profileImage ? (
+            {profileImage && !imageError ? (
               <img
                 src={profileImage}
                 alt={name}
+                onError={() => setImageError(true)}
                 className="w-9 h-9 rounded-full object-cover"
               />
             ) : (
@@ -107,13 +111,14 @@ function Navbar({
               </div>
             )}
 
-            <ChevronDown size={14} className="text-gray-500" />
+            <ChevronDown size={13} className="text-gray-500" />
           </button>
 
           {showProfile && (
             <div className="absolute right-0 top-12 z-50 w-48 bg-white border border-gray-200 rounded-xl shadow-lg p-2">
               <div className="px-3 py-2 border-b border-gray-100">
                 <p className="text-sm font-semibold text-gray-800">{name}</p>
+
                 <p className="text-xs text-gray-400">{user?.email}</p>
               </div>
 

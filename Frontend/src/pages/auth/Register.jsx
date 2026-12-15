@@ -127,7 +127,6 @@ const Register = () => {
       event.target.value = "";
       return;
     }
-
     clearImage();
 
     profileImageRef.current = file;
@@ -137,19 +136,8 @@ const Register = () => {
       ...prevErrors,
       profileImage: "",
     }));
-  };
 
-  const handleUploadImage = async () => {
-    if (!profileImageRef.current) return;
-
-    setErrors((prevErrors) => ({
-      ...prevErrors,
-      profileImage: "",
-    }));
-
-    const imageUrl = await dispatch(
-      uploadProfileImage(profileImageRef.current),
-    );
+    const imageUrl =dispatch(uploadProfileImage(file));
 
     if (imageUrl) {
       setUploadedImageUrl(imageUrl);
@@ -177,7 +165,6 @@ const Register = () => {
       password: formData.password,
       profileImage: uploadedImageUrl,
     };
-
     dispatch(registerUser(registerData, navigate));
   };
 
@@ -251,7 +238,7 @@ const Register = () => {
 
                 <div>
                   <h4 className="mb-4 text-sm font-bold text-[#19182f]">
-                    Personal information
+                    Personal information{" "}
                   </h4>
 
                   <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
@@ -325,16 +312,6 @@ const Register = () => {
                       <p className="mt-2 text-xs text-gray-400">
                         PNG, JPG or JPEG. Maximum file size 5MB.
                       </p>
-
-                      <button
-                        type="button"
-                        onClick={handleUploadImage}
-                        disabled={!imagePreview}
-                        className="mt-3 rounded-lg bg-violet-100 px-4 py-2 text-xs font-semibold text-violet-700 hover:bg-violet-200 disabled:cursor-not-allowed disabled:opacity-50"
-                      >
-                        Upload Image
-                      </button>
-
                       {errors.profileImage && (
                         <p className="mt-1 text-xs font-medium text-red-500">
                           {errors.profileImage}

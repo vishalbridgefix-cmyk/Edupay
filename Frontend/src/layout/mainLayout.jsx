@@ -103,7 +103,6 @@ function MainLayout({ role }) {
         <main className="mt-4 w-full min-w-0">
           <Outlet context={{ setLearningSubtitle }} />
         </main>
-
       </div>
     </div>
   );

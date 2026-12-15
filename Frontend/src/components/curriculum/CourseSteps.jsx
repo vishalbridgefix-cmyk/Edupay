@@ -1,4 +1,3 @@
-
 function CourseSteps({ onCourseDetails, onPreview }) {
   return (
     <div className="flex flex-wrap gap-2">

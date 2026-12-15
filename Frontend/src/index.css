@@ -1,1 +1,14 @@
 @import "tailwindcss";
+
+@keyframes course-spinner {
+  0%,
+  100% {
+    transform: rotate(var(--rotation)) translate(0, 150%);
+    opacity: 0.25;
+  }
+
+  50% {
+    transform: rotate(var(--rotation)) translate(0, 225%);
+    opacity: 1;
+  }
+}

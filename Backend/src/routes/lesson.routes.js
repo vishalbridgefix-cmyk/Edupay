@@ -4,6 +4,15 @@ import {
     isAuthenticated,
     instructorMiddleware
 } from "../middleware/authMiddleware.js";
+import {
+    uploadLessonResource,
+    uploadLessonSlides,
+} from "../middleware/multer.js";
+import {
+    validateLessonResourceFile,
+    validateLessonSlidesFile,
+    validateDeleteLessonResource,
+} from "../validations/lesson.validation.js";
 
 const router = express.Router();
 
@@ -25,6 +34,35 @@ router.get(
 router.get(
     "/getLesson/:lessonId",
     lessonController.getLessonById
+);
+
+// Upload lesson slides
+router.post(
+    "/:lessonId/upload-slides",
+    isAuthenticated,
+    instructorMiddleware,
+    uploadLessonSlides,
+    validateLessonSlidesFile,
+    lessonController.uploadLessonSlides
+);
+
+// Upload lesson resource
+router.post(
+    "/:lessonId/upload-resource",
+    isAuthenticated,
+    instructorMiddleware,
+    uploadLessonResource,
+    validateLessonResourceFile,
+    lessonController.uploadLessonResource
+);
+
+// Delete a lesson resource by its Cloudinary public ID
+router.delete(
+    "/:lessonId/resources/:resourceId",
+    isAuthenticated,
+    instructorMiddleware,
+    validateDeleteLessonResource,
+    lessonController.deleteLessonResource
 );
 
 // Update Lesson

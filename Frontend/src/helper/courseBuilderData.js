@@ -1,6 +1,5 @@
 export const initialCourse = {
   title: "React.js Masterclass: From Basics to Projects",
-  shortDescription: "Build modern web applications with React",
   category: "Development · Web Development",
   level: "Beginner to Intermediate",
   duration: "6 weeks · 24 learning hours",
@@ -40,15 +39,12 @@ export const publishChecklist = [
   { title: "Learning outcomes added", completed: true },
   { title: "Pricing / access configured", completed: false },
 ];
-
 export const courseFields = [
-  ["title", "Course title"],
-  ["shortDescription", "Short description"],
+  ["title", "Course Title"],
   ["category", "Category"],
-  ["level", "Level"],
-  ["duration", "Estimated duration"],
+  ["difficultyLevel", "Difficulty Level"],
+  ["duration", "Duration"],
 ];
-
 export const visibilityOptions = ["Public", "Private"];
 
 export const enrollmentOptions = [

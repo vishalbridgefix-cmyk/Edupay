@@ -1,0 +1,55 @@
+export const API_URL = {
+  Auth: {
+    login: "/auth/login",
+    logout: "/auth/logout",
+    register: "/auth/register",
+    uploadImg: "/upload/image",
+  },
+
+  SavedCard: {
+    list: "/learner/saveCard",
+  },
+
+  Enrollment: {
+    create: "/learner/enrollment",
+  },
+
+  Course: {
+    getCourses: "/instructor/courses/getCourses",
+    createCourse: "/instructor/courses",
+    updateCourse: "/instructor/courses",
+    deleteCourse: "/instructor/courses",
+    getCourseById: "/instructor/courses",
+    publishCourse: "/instructor/courses/publish",
+    draftCourse: "/instructor/courses/draft",
+    uploadThumbnail: "/upload/course-thumbnail",
+  },
+ navigation: {
+    Curriculum:"/instructor/curriculum",
+    Course:"/instructor/my-courses",
+    CourseBuilder:"/instructor/course-builder",
+    CourseBuilderEdit:"/instructor/course-builder-edit",
+  },
+  
+Module: {
+    create: (courseId) =>
+      `/instructor/modules/create-module/${courseId}`,
+    getAll: (courseId) =>
+      `/instructor/modules/get-modules/${courseId}`,
+    update: (moduleId) =>
+      `/instructor/modules/${moduleId}`,
+    delete: (moduleId) =>
+      `/instructor/modules/${moduleId}`,
+  },
+  Lesson: {
+  create: (moduleId) => `/instructor/lessons/${moduleId}`,
+  getAll: (moduleId) => `/instructor/lessons/module/${moduleId}`,
+  getById: (lessonId) => `/instructor/lessons/getLesson/${lessonId}`,
+  uploadSlides: (lessonId) => `/instructor/lessons/${lessonId}/upload-slides`,
+  uploadResource: (lessonId) => `/instructor/lessons/${lessonId}/upload-resource`,
+  deleteResource: (lessonId, resourceId) =>
+    `/instructor/lessons/${lessonId}/resources/${resourceId}`,
+  update: (lessonId) => `/instructor/lessons/${lessonId}`,
+  delete: (lessonId) => `/instructor/lessons/${lessonId}`,
+},
+};  

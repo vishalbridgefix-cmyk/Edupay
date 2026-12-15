@@ -27,39 +27,29 @@ function PdfLessonViewer({ title, url }) {
       return undefined;
     }
 
-    const controller = new AbortController();
     let objectUrl = "";
 
     const loadPdf = async () => {
       try {
         const response = await api.get(url, {
           responseType: "blob",
-          signal: controller.signal,
         });
 
         const pdfBlob = new Blob([response.data], { type: "application/pdf" });
         objectUrl = URL.createObjectURL(pdfBlob);
-
-        if (!controller.signal.aborted) {
-          setPdfState({ url, blobUrl: objectUrl, error: "" });
-        } else {
-          URL.revokeObjectURL(objectUrl);
-        }
+        setPdfState({ url, blobUrl: objectUrl, error: "" });
       } catch {
-        if (!controller.signal.aborted) {
-          setPdfState({
-            url,
-            blobUrl: "",
-            error: "Unable to load this PDF right now.",
-          });
-        }
+        setPdfState({
+          url,
+          blobUrl: "",
+          error: "Unable to load this PDF right now.",
+        });
       }
     };
 
     loadPdf();
 
     return () => {
-      controller.abort();
       if (objectUrl) {
         URL.revokeObjectURL(objectUrl);
       }

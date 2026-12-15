@@ -10,7 +10,7 @@ import {
   createLesson,
   updateLesson as updateLessonApi,
   deleteLessonResource,
-} from "../../store/slice/instructorSlice";
+} from "../../store/slice/instructorSlice.jsx";
 
 const prepareLessonData = (lesson, order) => ({
   ...lesson,

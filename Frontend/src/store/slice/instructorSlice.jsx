@@ -384,6 +384,37 @@ export const fetchLessonById = (lessonId) => async (dispatch) => {
   }
 };
 
+export const deleteLessonResource =
+  (lessonId, resourceId, moduleId) => async (dispatch) => {
+    try {
+      const response = await api.delete(
+        API_URL.Lesson.deleteResource(lessonId, resourceId),
+      );
+      const updatedLesson = response.data?.data;
+
+      if (response.status !== STATUS_CODES.OK || !updatedLesson) {
+        toast.error(
+          response.data?.message || "Failed to delete lesson resource.",
+        );
+        return null;
+      }
+
+      dispatch(
+        updateLessonSuccess({
+          moduleId: moduleId || updatedLesson.moduleId,
+          lesson: updatedLesson,
+        }),
+      );
+      toast.success(response.data.message || "Lesson resource deleted.");
+      return updatedLesson;
+    } catch (error) {
+      toast.error(
+        error.response?.data?.message || "Failed to delete lesson resource.",
+      );
+      return null;
+    }
+  };
+
 const toLessonFormData = (lessonFiles = {}) => {
   const formData = new FormData();
 
@@ -402,8 +433,10 @@ const hasLessonFiles = (lessonFiles = {}) =>
 const uploadLessonFilesRequest = async (lessonId, lessonFiles) => {
   let response;
 
-  for (const [fieldName, file] of Object.entries(lessonFiles || {})) {
-    if (!file) continue;
+  for (const [fieldName, selectedFiles] of Object.entries(lessonFiles || {})) {
+    const files = Array.isArray(selectedFiles)
+      ? selectedFiles
+      : [selectedFiles];
 
     const uploadUrl =
       fieldName === "slides"
@@ -416,17 +449,21 @@ const uploadLessonFilesRequest = async (lessonId, lessonFiles) => {
       throw new Error(`Unsupported lesson file field: ${fieldName}`);
     }
 
-    response = await api.post(
-      uploadUrl,
-      toLessonFormData({ [fieldName]: file }),
-    );
+    for (const file of files) {
+      if (!file) continue;
 
-    if (response.data?.success === false) {
-      throw new Error(
-        response.data?.error?.message ||
-          response.data?.message ||
-          "File upload failed.",
+      response = await api.post(
+        uploadUrl,
+        toLessonFormData({ [fieldName]: file }),
       );
+
+      if (response.data?.success === false) {
+        throw new Error(
+          response.data?.error?.message ||
+            response.data?.message ||
+            "File upload failed.",
+        );
+      }
     }
   }
 

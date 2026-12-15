@@ -1,9 +1,11 @@
+
 import { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { Search } from "lucide-react";
 import FormInput from "../../components/auth/FormInput";
 import StatsCards from "../../components/dashboard/StatsCards";
 import { fetchInstructorLearners } from "../../store/slice/instructorSlice";
+import moment from "moment";
 
 const progressRanges = {
   "0-25%": [0, 25],
@@ -16,7 +18,7 @@ function Learners() {
   const dispatch = useDispatch();
 
   const { learners = [], learnerStats = [] } = useSelector(
-    (state) => state.instructor,
+    (state) => state?.instructor || {},
   );
 
   const [search, setSearch] = useState("");
@@ -29,23 +31,29 @@ function Learners() {
   }, [dispatch]);
 
   const learnerList = Array.isArray(learners) ? learners : [];
+  console.log("Learner Last Active:", learners?.map((item) => ({
+  name: item?.name,
+  lastActive: item?.lastActive,
+  isValid: moment(item?.lastActive).isValid(),
+})));
 
   const courses = [
     ...new Map(
-      learnerList.map((item) => [item.courseId, item.course]),
+      learnerList.map((item) => [item?.courseId, item?.course]),
     ).entries(),
   ];
 
   const filteredLearners = learnerList.filter((item) => {
-    const name = item.name || "";
-    const email = item.email || "";
-    const itemProgress = Number(item.progress) || 0;
+    const name = item?.name || "";
+    const email = item?.email || "";
+    const itemProgress = Number(item?.progress) || 0;
 
     const matchesSearch = `${name} ${email}`
       .toLowerCase()
       .includes(search.toLowerCase());
 
-    const matchesCourse = course === "All courses" || item.courseId === course;
+    const matchesCourse =
+      course === "All courses" || item?.courseId === course;
 
     const [min, max] = progressRanges[progress] || [0, 100];
 
@@ -58,25 +66,9 @@ function Learners() {
   });
 
   const formatLastActive = (date) => {
-    if (!date) return "Never";
+    if (!date || !moment(date).isValid()) return "Never";
 
-    const lastActiveDate = new Date(date);
-
-    if (Number.isNaN(lastActiveDate.getTime())) {
-      return "Never";
-    }
-
-    const diff = Date.now() - lastActiveDate.getTime();
-
-    if (diff < 0) return "Just now";
-
-    const hours = Math.floor(diff / (1000 * 60 * 60));
-
-    if (hours < 1) return "Just now";
-    if (hours < 24) return `${hours} hours ago`;
-
-    const days = Math.floor(hours / 24);
-    return `${days} days ago`;
+    return moment(date).fromNow();
   };
 
   return (
@@ -170,12 +162,12 @@ function Learners() {
                 </tr>
               ) : filteredLearners.length ? (
                 filteredLearners.map((item) => {
-                  const name = item.name || "Unknown Learner";
-                  const progressValue = Number(item.progress) || 0;
+                  const name = item?.name || "Unknown Learner";
+                  const progressValue = Number(item?.progress) || 0;
 
                   return (
                     <tr
-                      key={item.id}
+                      key={item?.id}
                       className="border-b border-gray-100 last:border-0"
                     >
                       <td className="py-4 pr-4">
@@ -193,14 +185,14 @@ function Learners() {
                               {name}
                             </p>
                             <p className="text-[10px] text-gray-400 mt-1">
-                              {item.email || "-"}
+                              {item?.email || "-"}
                             </p>
                           </div>
                         </div>
                       </td>
 
                       <td className="py-4 pr-4 text-xs text-gray-600">
-                        {item.course || "-"}
+                        {item?.course || "-"}
                       </td>
 
                       <td className="py-4 text-xs text-gray-600">
@@ -208,18 +200,18 @@ function Learners() {
                       </td>
 
                       <td className="py-4 text-xs text-gray-500">
-                        {formatLastActive(item.lastActive)}
+                        {formatLastActive(item?.lastActive)}
                       </td>
 
                       <td className="py-4">
                         <span
                           className={`text-[10px] font-medium px-2.5 py-1 rounded-full ${
-                            item.status === "Active"
+                            item?.status === "Active"
                               ? "bg-green-50 text-green-600"
                               : "bg-orange-50 text-orange-600"
                           }`}
                         >
-                          {item.status || "At risk"}
+                          {item?.status || "At risk"}
                         </span>
                       </td>
 

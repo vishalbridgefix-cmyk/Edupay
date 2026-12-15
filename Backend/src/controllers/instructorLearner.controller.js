@@ -182,7 +182,7 @@ export const getInstructorLearners = async (req, res) => {
             change: "Across enrolled courses",
             icon: "BookOpen",
             color: "text-violet-600",
-          },
+          }, 
         ],
       },
     });

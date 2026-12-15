@@ -11,6 +11,7 @@ function Navbar({
   hideSubtitleOnMobile = false,
   keepTitleOnOneLineOnMobile = false,
   hideSearchOnMobile = false,
+  hideSearch = false,
   isSidebarOpen,
   onToggleSidebar,
 }) {
@@ -75,7 +76,11 @@ function Navbar({
       </div>
 
       <div className="flex items-center gap-3">
-        <div className={`relative ${hideSearchOnMobile ? "hidden sm:block" : ""}`}>
+        <div
+          className={`relative ${
+            hideSearch ? "hidden" : "hidden sm:block"
+          }`}
+        >
           <Search
             size={13}
             className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400"

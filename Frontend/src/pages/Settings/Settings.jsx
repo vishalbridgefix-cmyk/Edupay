@@ -79,12 +79,12 @@ function Settings() {
   }, []);
 
   const handleChange = (event) => {
-    const { name, value } = event.target;
+    const { name, value } = event?.target || {};
     setProfile((current) => ({ ...current, [name]: value }));
   };
 
   const handleImageChange = (event) => {
-    const file = event.target?.files?.[0];
+    const file = event?.target?.files?.[0];
 
     if (!file) {
       return;
@@ -92,13 +92,13 @@ function Settings() {
 
     if (!file.type.startsWith("image/")) {
       toast.error("Please select a valid image.");
-      event.target.value = "";
+      if (event?.target) event.target.value = "";
       return;
     }
 
     if (file.size > 5 * 1024 * 1024) {
       toast.error("Profile image must be less than 5MB.");
-      event.target.value = "";
+      if (event?.target) event.target.value = "";
       return;
     }
 
@@ -109,12 +109,12 @@ function Settings() {
   const handleSubmit = async (event) => {
     event.preventDefault();
 
-    if (!profile.fullName?.trim() || profile.fullName.trim().length < 2) {
+    if (!profile?.fullName?.trim() || profile.fullName.trim().length < 2) {
       toast.error("Full name must be at least 2 characters.");
       return;
     }
 
-    if (!/^[0-9]{10}$/.test(profile.phone || "")) {
+    if (!/^[0-9]{10}$/.test(profile?.phone || "")) {
       toast.error("Phone number must contain 10 digits.");
       return;
     }
@@ -122,7 +122,7 @@ function Settings() {
     setSaving(true);
 
     try {
-      let profileImage = profile.profileImage || "";
+      let profileImage = profile?.profileImage || "";
 
       if (selectedImage) {
         const formData = new FormData();
@@ -133,14 +133,14 @@ function Settings() {
       }
 
       const payload = {
-        fullName: profile.fullName.trim(),
-        phone: profile.phone.trim(),
+        fullName: profile?.fullName?.trim(),
+        phone: profile?.phone?.trim(),
         age:
-          profile.age === "" || profile.age === null
+          profile?.age === "" || profile?.age === null
             ? undefined
-            : Number(profile.age),
-        gender: profile.gender || "other",
-        address: profile.address?.trim() || "",
+            : Number(profile?.age),
+        gender: profile?.gender || "other",
+        address: profile?.address?.trim() || "",
         ...(profileImage ? { profileImage } : {}),
       };
 
@@ -162,7 +162,7 @@ function Settings() {
         const updatedUser = {
           ...user,
           ...updatedProfile,
-          name: updatedProfile.fullName,
+          name: updatedProfile?.fullName,
         };
         localStorage.setItem("user", JSON.stringify(updatedUser));
         dispatch(authSuccess({ user: updatedUser, token }));
@@ -179,7 +179,7 @@ function Settings() {
   };
 
   const initials =
-    profile.fullName
+    profile?.fullName
       ?.split(" ")
       .filter(Boolean)
       .map((name) => name[0])
@@ -187,15 +187,15 @@ function Settings() {
       .slice(0, 2)
       .toUpperCase() || "U";
 
-  const formattedCreatedAt = profile.createdAt
+  const formattedCreatedAt = profile?.createdAt
     ? new Intl.DateTimeFormat(undefined, {
         dateStyle: "medium",
-      }).format(new Date(profile.createdAt))
+      }).format(new Date(profile?.createdAt))
     : "-";
 
   const handleCancelEdit = () => {
     setProfile(originalProfile);
-    setImagePreview(originalProfile.profileImage || "");
+    setImagePreview(originalProfile?.profileImage || "");
     setSelectedImage(null);
     setIsEditing(false);
   };
@@ -214,12 +214,12 @@ function Settings() {
       className="grid w-full grid-cols-1 gap-4 pb-6 xl:grid-cols-[320px_minmax(0,1fr)]"
     >
       <aside className="h-fit rounded-xl border border-gray-200 bg-white px-6  py-7 text-center">
-        <div className="relative mx-auto h-40 w-40 max-w-full sm:h-35 sm:w-35">
+        <div className="relative mx-auto h-40 w-40 max-w-full sm:h-44 sm:w-44">
           <div className="flex h-full w-full items-center justify-center overflow-hidden rounded-full border-4 border-violet-100 bg-violet-50 text-xl font-bold text-violet-600">
             {imagePreview ? (
               <img
                 src={imagePreview}
-                alt={profile.fullName || "Profile"}
+                alt={profile?.fullName || "Profile"}
                 className="h-full w-full object-cover"
               />
             ) : (
@@ -245,11 +245,11 @@ function Settings() {
         </div>
 
         <h2 className="mt-4 text-sm font-bold text-[#30313a]">
-          {profile.fullName || "Learner"}
+          {profile?.fullName || "Learner"}
         </h2>
         <p className="mt-1 flex items-center justify-center gap-1 text-[11px] text-gray-400">
           <Shield size={11} />
-          {String(profile.role || "learner").toUpperCase()}
+          {String(profile?.role || "learner").toUpperCase()}
         </p>
 
         <div className="mt-5 border-t border-gray-100 pt-4 text-left">
@@ -293,7 +293,7 @@ function Settings() {
               </span>
               <input
                 name="fullName"
-                value={profile.fullName}
+                value={profile?.fullName || ""}
                 onChange={handleChange}
                 readOnly={!isEditing}
                 className="h-10 w-full rounded-lg border border-gray-200 px-3 text-xs outline-none focus:border-violet-400"
@@ -306,7 +306,7 @@ function Settings() {
                 Email address
               </span>
               <input
-                value={profile.email}
+                value={profile?.email || ""}
                 readOnly
                 className="h-10 w-full rounded-lg border border-gray-200 bg-gray-50 px-3 text-xs text-gray-500 outline-none"
               />
@@ -319,7 +319,7 @@ function Settings() {
               </span>
               <input
                 name="phone"
-                value={profile.phone}
+                value={profile?.phone || ""}
                 onChange={handleChange}
                 readOnly={!isEditing}
                 inputMode="numeric"
@@ -337,7 +337,7 @@ function Settings() {
                 type="number"
                 min="13"
                 max="100"
-                value={profile.age}
+                value={profile?.age ?? ""}
                 onChange={handleChange}
                 readOnly={!isEditing}
                 className="h-10 w-full rounded-lg border border-gray-200 px-3 text-xs outline-none focus:border-violet-400"
@@ -350,7 +350,7 @@ function Settings() {
               </span>
               <select
                 name="gender"
-                value={profile.gender || "other"}
+                value={profile?.gender || "other"}
                 onChange={handleChange}
                 disabled={!isEditing}
                 className="h-10 w-full rounded-lg border border-gray-200 bg-white px-3 text-xs outline-none focus:border-violet-400"
@@ -368,7 +368,8 @@ function Settings() {
               </span>
               <textarea
                 name="address"
-                value={profile.address}
+                value={profile?.address || ""}
+
                 onChange={handleChange}
                 readOnly={!isEditing}
                 rows={3}

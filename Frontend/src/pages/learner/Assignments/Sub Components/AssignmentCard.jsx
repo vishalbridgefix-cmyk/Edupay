@@ -50,9 +50,9 @@ function getExternalUrl(value) {
 }
 
 function AssignmentCard({ assignment }) {
-  const Icon = formatIcons[assignment.format] || ClipboardList;
-  const assignmentUrl = getExternalUrl(assignment.url);
-  const deadline = new Date(assignment.deadline);
+  const Icon = formatIcons[assignment?.format] || ClipboardList;
+  const assignmentUrl = getExternalUrl(assignment?.url);
+  const deadline = new Date(assignment?.deadline);
   const isPastDue = !Number.isNaN(deadline.getTime()) && deadline < new Date();
 
   return (
@@ -63,10 +63,10 @@ function AssignmentCard({ assignment }) {
 
       <div className="min-w-0 flex-1 py-0.5">
         <h3 className="truncate text-[13px] font-semibold text-[#30313a]">
-          {assignment.title}
+          {assignment?.title || "Untitled assignment"}
         </h3>
         <p className="mt-3 truncate text-[11px] leading-4 text-gray-400">
-          {[assignment.courseTitle, assignment.moduleTitle]
+          {[assignment?.courseTitle, assignment?.moduleTitle]
             .filter(Boolean)
             .join(" · ")}
         </p>
@@ -75,14 +75,16 @@ function AssignmentCard({ assignment }) {
             <CalendarDays size={10} />
             Due {formatDeadline(assignment.deadline)}
           </span>
-          {assignment.totalMarks != null && (
+          {assignment?.totalMarks != null && (
             <span className="flex items-center gap-1">
               <Award size={10} />
-              {assignment.totalMarks} marks
+              {assignment?.totalMarks} marks
             </span>
           )}
-          {assignment.format && (
-            <span>{formatLabels[assignment.format] || assignment.format}</span>
+          {assignment?.format && (
+            <span>
+              {formatLabels[assignment?.format] || assignment?.format}
+            </span>
           )}
         </div>
       </div>
@@ -101,7 +103,7 @@ function AssignmentCard({ assignment }) {
             href={assignmentUrl}
             target="_blank"
             rel="noopener noreferrer"
-            aria-label={`Open assignment: ${assignment.title}`}
+            aria-label={`Open assignment: ${assignment?.title || "Untitled assignment"}`}
             className="inline-flex items-center gap-1 text-[11px] font-semibold text-violet-600 hover:text-violet-800"
           >
             Open

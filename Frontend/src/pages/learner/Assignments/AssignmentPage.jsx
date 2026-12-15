@@ -6,7 +6,7 @@ import AssignmentTabs from "./Sub Components/AssignmentTabs.jsx";
 import AssignmentCard from "./Sub Components/AssignmentCard.jsx";
 
 const isPastDue = (assignment) => {
-  const deadline = new Date(assignment.deadline).getTime();
+  const deadline = new Date(assignment?.deadline).getTime();
   return Number.isFinite(deadline) && deadline < Date.now();
 };
 
@@ -17,12 +17,12 @@ const toNumber = (value) => {
 
 const getGradingDetails = (assignments) => {
   const gradedAssignment = assignments.find((assignment) => {
-    const grading = assignment.grading;
+    const grading = assignment?.grading;
     return (
       grading != null ||
-      assignment.grade != null ||
-      assignment.score != null ||
-      assignment.obtainedMarks != null
+      assignment?.grade != null ||
+      assignment?.score != null ||
+      assignment?.obtainedMarks != null
     );
   });
 
@@ -30,24 +30,24 @@ const getGradingDetails = (assignments) => {
     return { score: 0, maxScore: 0, breakdown: [], feedback: "" };
   }
 
-  const grading = gradedAssignment.grading || {};
+  const grading = gradedAssignment?.grading || {};
   const score = toNumber(
-    grading.score ??
-      grading.obtainedMarks ??
-      gradedAssignment.grade ??
-      gradedAssignment.score ??
-      gradedAssignment.obtainedMarks,
+    grading?.score ??
+      grading?.obtainedMarks ??
+      gradedAssignment?.grade ??
+      gradedAssignment?.score ??
+      gradedAssignment?.obtainedMarks,
   );
   const maxScore = toNumber(
-    grading.maxScore ??
-      grading.totalMarks ??
-      gradedAssignment.maxMarks ??
+    grading?.maxScore ??
+      grading?.totalMarks ??
+      gradedAssignment?.maxMarks ??
       0,
   );
   const rawBreakdown =
-    grading.breakdown ||
-    grading.gradingBreakdown ||
-    gradedAssignment.gradingBreakdown ||
+    grading?.breakdown ||
+    grading?.gradingBreakdown ||
+    gradedAssignment?.gradingBreakdown ||
     [];
 
   const breakdown = Array.isArray(rawBreakdown)
@@ -55,10 +55,14 @@ const getGradingDetails = (assignments) => {
     : Object.entries(rawBreakdown).map(([label, value]) => ({
         label,
         score: toNumber(
-          typeof value === "object" ? value.score ?? value.marks : value,
+          typeof value === "object"
+            ? value?.score ?? value?.marks
+            : value,
         ),
         maxScore: toNumber(
-          typeof value === "object" ? value.maxScore ?? value.totalMarks : 0,
+          typeof value === "object"
+            ? value?.maxScore ?? value?.totalMarks
+            : 0,
         ),
       }));
 
@@ -67,9 +71,9 @@ const getGradingDetails = (assignments) => {
     maxScore,
     breakdown,
     feedback:
-      grading.feedback ||
-      gradedAssignment.instructorFeedback ||
-      gradedAssignment.feedback ||
+      grading?.feedback ||
+      gradedAssignment?.instructorFeedback ||
+      gradedAssignment?.feedback ||
       "",
   };
 };
@@ -122,11 +126,11 @@ function Assignments() {
   const assignmentCounts = useMemo(() => {
     const pastDue = assignments.filter(isPastDue).length;
     const submitted = assignments.filter(
-      (assignment) => Boolean(assignment.submitted),
+      (assignment) => Boolean(assignment?.submitted),
     ).length;
     const grades = assignments.filter((assignment) =>
       ["grade", "grading", "score", "obtainedMarks"].some(
-        (key) => assignment[key] != null,
+        (key) => assignment?.[key] != null,
       ),
     ).length;
 
@@ -154,13 +158,13 @@ function Assignments() {
     }
 
     if (activeTab === "submitted") {
-      return assignments.filter((assignment) => Boolean(assignment.submitted));
+      return assignments.filter((assignment) => Boolean(assignment?.submitted));
     }
 
     if (activeTab === "grades") {
       return assignments.filter((assignment) =>
         ["grade", "grading", "score", "obtainedMarks"].some(
-          (key) => assignment[key] != null,
+          (key) => assignment?.[key] != null,
         ),
       );
     }
@@ -198,7 +202,10 @@ function Assignments() {
           ) : filteredAssignments.length ? (
             <div className="divide-y divide-gray-100">
               {filteredAssignments.map((assignment) => (
-                <AssignmentCard key={assignment._id} assignment={assignment} />
+                <AssignmentCard
+                  key={assignment?._id}
+                  assignment={assignment}
+                />
               ))}
             </div>
           ) : (
@@ -248,9 +255,11 @@ function Assignments() {
             {gradingDetails.breakdown.length ? (
               gradingDetails.breakdown.map((item, index) => {
                 const label =
-                  item.label || item.name || `Grade ${index + 1}`;
-                const score = toNumber(item.score ?? item.marks);
-                const maxScore = toNumber(item.maxScore ?? item.totalMarks);
+                  item?.label || item?.name || `Grade ${index + 1}`;
+                const score = toNumber(item?.score ?? item?.marks);
+                const maxScore = toNumber(
+                  item?.maxScore ?? item?.totalMarks,
+                );
 
                 return (
                   <div

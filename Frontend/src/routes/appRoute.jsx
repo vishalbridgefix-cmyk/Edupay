@@ -15,8 +15,6 @@ import ExploreCourses from "../pages/learner/Explore courses/ExploreCourses.jsx"
 import CourseDetail from "../pages/learner/Course Detail/CourseDetail.jsx";
 import MyLearning from "../pages/learner/My Learning/MyLearning.jsx";
 import AssignmentPage from "../pages/learner/Assignments/AssignmentPage.jsx";
-import Settings from "../pages/learner/Settings/Settings.jsx"
-
 import Curriculum from "../pages/instructor/Curriculum";
 import { CurriculumOverview } from "../components/curriculum/CurriculumOverview.jsx";
 import { CurriculumLessonEditor } from "../components/curriculum/CurriculumLessonEditor.jsx";
@@ -111,7 +109,7 @@ function AppRoutes() {
         },
         {
           path: "settings",
-          element: <Settings/>,
+          element: <h1>Coming Soon ....</h1>,
         },
       ],
     },

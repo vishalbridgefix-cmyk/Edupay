@@ -7,10 +7,15 @@ import { Messages, validationMessages } from "../constants/messages.js";
 import {
   deleteCloudinaryRawFile,
   extractCloudinaryRawPublicId,
-  getCloudinaryPrivateDownloadUrl,
+  getCloudinaryLessonFileResponse,
+  resolveLessonResource,
+  sanitizePdfFilename,
   uploadLessonFile,
 } from "../utils/uploadToCloudinary.js";
-import { validateLessonFileFormat } from "../validations/lesson.validation.js";
+import {
+  validateLessonData,
+  validateLessonFileFormat,
+} from "../validations/lesson.validation.js";
 
 const allowedFields = [
   "title",
@@ -23,23 +28,6 @@ const allowedFields = [
   "previewAccess",
   "completionRule",
 ];
-
-const validateLessonData = (format, mediaUrl) => {
-  const validFormats = ["video", "article", "slides", "resources"];
-
-  if (!validFormats.includes(format)) {
-    return "Invalid lesson format";
-  }
-
-  if (
-    format === "video" &&
-    (typeof mediaUrl !== "string" || !mediaUrl.trim())
-  ) {
-    return "Video URL is required for this lesson";
-  }
-
-  return null;
-};
 
 const verifyModuleOwnership = async (moduleId, instructorId) => {
   const module = await Module.findById(moduleId);
@@ -151,8 +139,6 @@ const createLesson = async (req, res) => {
 // GET ALL LESSONS BY MODULE ID
 const getLessonsByModule = async (req, res) => {
   try {
-    console.log("GET LESSONS BY MODULE CONTROLLER CALLED");
-    console.log("Params:", req.params);
     const { moduleId } = req.params;
 
     if (!mongoose.Types.ObjectId.isValid(moduleId)) {
@@ -629,74 +615,6 @@ const deleteLesson = async (req, res) => {
   }
 };
 
-const sanitizePdfFilename = (filename) => {
-  const cleaned = String(filename || "lesson-resource.pdf")
-    .replace(/["\r\n\\/]/g, "_")
-    .trim();
-
-  if (!cleaned) {
-    return "lesson-resource.pdf";
-  }
-
-  return cleaned.toLowerCase().endsWith(".pdf") ? cleaned : `${cleaned}.pdf`;
-};
-
-const resolveLessonResource = (lesson, resourceId) => {
-  const resources = Array.isArray(lesson.resources) ? lesson.resources : [];
-
-  if (resourceId) {
-    const matchedResource = resources.find(
-      (resource) =>
-        resource._id?.toString() === resourceId ||
-        resource.publicId === resourceId,
-    );
-
-    if (matchedResource) {
-      return {
-        name: matchedResource.name,
-        url: matchedResource.url,
-        publicId: matchedResource.publicId,
-      };
-    }
-
-    if (lesson.resourcePublicId === resourceId && lesson.resourceUrl) {
-      return {
-        name: lesson.title,
-        url: lesson.resourceUrl,
-        publicId: lesson.resourcePublicId,
-      };
-    }
-
-    return null;
-  }
-
-  if (resources.length > 0) {
-    return {
-      name: resources[0].name,
-      url: resources[0].url,
-      publicId: resources[0].publicId,
-    };
-  }
-
-  if (lesson.resourceUrl) {
-    return {
-      name: lesson.title,
-      url: lesson.resourceUrl,
-      publicId: lesson.resourcePublicId,
-    };
-  }
-
-  if (lesson.format === "resources" && lesson.videoUrl) {
-    return {
-      name: lesson.title,
-      url: lesson.videoUrl,
-      publicId: extractCloudinaryRawPublicId(lesson.videoUrl),
-    };
-  }
-
-  return null;
-};
-
 const getLessonResourceFile = async (req, res) => {
   try {
     const { lessonId } = req.params;
@@ -730,11 +648,8 @@ const getLessonResourceFile = async (req, res) => {
 
     const publicId =
       resource.publicId || extractCloudinaryRawPublicId(resource.url);
-    const upstreamUrl = publicId
-      ? getCloudinaryPrivateDownloadUrl(publicId)
-      : resource.url;
-
-    const upstreamResponse = await fetch(upstreamUrl);
+    const upstreamResponse =
+      await getCloudinaryLessonFileResponse(publicId, resource.url);
 
     if (!upstreamResponse.ok) {
       console.error(

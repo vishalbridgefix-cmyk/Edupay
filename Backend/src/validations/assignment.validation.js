@@ -128,6 +128,25 @@ export const validateUpdateAssignment = (req, res, next) => {
         "number.integer": "Order must be a whole number",
         "number.min": "Order must be at least 1",
       }),
+      grade: Joi.number().min(0).allow(null),
+      grading: Joi.object({
+        score: Joi.number().min(0).allow(null),
+        maxScore: Joi.number().min(0).allow(null),
+        breakdown: Joi.array().items(Joi.object()).default([]),
+        feedback: Joi.string().allow("").trim(),
+      }).allow(null),
+      gradingBreakdown: Joi.array().items(
+        Joi.object({
+          label: Joi.string().allow("").optional(),
+          name: Joi.string().allow("").optional(),
+          score: Joi.number().min(0).allow(null),
+          marks: Joi.number().min(0).allow(null),
+          maxScore: Joi.number().min(0).allow(null),
+          totalMarks: Joi.number().min(0).allow(null),
+        }),
+      ).default([]),
+      instructorFeedback: Joi.string().allow("").trim(),
+      submitted: Joi.boolean(),
     })
     .min(1)
     .messages({

@@ -84,19 +84,26 @@ function MainLayout({ role }) {
           }
           hideSubtitleOnMobile={
             role === "learner" &&
-            ["Welcome back, Learner", "Explore courses", "My Learning"].includes(
-              currentNavbarContent?.title,
-            )
+            [
+              "Welcome back, Learner",
+              "Explore courses",
+              "My Learning",
+              "Assignments & grades",
+            ].includes(currentNavbarContent?.title)
           }
           keepTitleOnOneLineOnMobile={
             role === "learner" &&
-            ["Explore courses", "My Learning"].includes(
+            ["Explore courses", "My Learning", "Assignments & grades"].includes(
               currentNavbarContent?.title,
             )
           }
           hideSearchOnMobile={
             role === "learner" &&
-            ["/learner/explore-courses", "/learner/my-learning"].includes(
+            [
+              "/learner/explore-courses",
+              "/learner/my-learning",
+              "/learner/assignments",
+            ].includes(
               location.pathname,
             )
           }

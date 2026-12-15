@@ -1,25 +1,28 @@
 const tabs = [
   { label: "All assignments", value: "all" },
-  { label: "Upcoming", value: "upcoming" },
-  { label: "Past due", value: "overdue" },
+  { label: "To do", value: "upcoming" },
+  { label: "Submitted", value: "submitted" },
+  { label: "Grades", value: "grades" },
 ];
 
 function AssignmentTabs({ activeTab, onTabChange, counts }) {
   return (
-    <div className="flex items-center gap-1.5 overflow-x-auto">
+    <div className="grid grid-cols-4 gap-1 sm:flex sm:flex-wrap sm:items-center">
       {tabs.map((tab) => (
         <button
           key={tab.value}
           type="button"
           onClick={() => onTabChange(tab.value)}
-          className={`shrink-0 rounded-full px-3.5 py-1.5 text-[11px] font-semibold transition ${
+          className={`w-full justify-center whitespace-nowrap rounded-full px-1 py-1.5 text-[11px] font-semibold transition sm:w-auto sm:px-3.5 ${
             activeTab === tab.value
               ? "bg-[#6758d9] text-white shadow-sm"
               : "bg-white text-gray-500 hover:bg-gray-50 hover:text-gray-800"
           }`}
         >
           {tab.label}
-          <span className="ml-1 opacity-75">· {counts[tab.value]}</span>
+          <span className="hidden ml-1 opacity-75 sm:inline">
+            · {counts[tab.value]}
+          </span>
         </button>
       ))}
     </div>

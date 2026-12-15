@@ -47,6 +47,10 @@ Module: {
   getById: (lessonId) => `/instructor/lessons/getLesson/${lessonId}`,
   uploadSlides: (lessonId) => `/instructor/lessons/${lessonId}/upload-slides`,
   uploadResource: (lessonId) => `/instructor/lessons/${lessonId}/upload-resource`,
+  getResourceFile: (lessonId, resourceId) =>
+    resourceId
+      ? `/instructor/lessons/${lessonId}/resource?resourceId=${encodeURIComponent(resourceId)}`
+      : `/instructor/lessons/${lessonId}/resource`,
   deleteResource: (lessonId, resourceId) =>
     `/instructor/lessons/${lessonId}/resources/${resourceId}`,
   update: (lessonId) => `/instructor/lessons/${lessonId}`,

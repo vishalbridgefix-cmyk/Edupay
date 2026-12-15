@@ -52,15 +52,17 @@ function getExternalUrl(value) {
 function AssignmentCard({ assignment }) {
   const Icon = formatIcons[assignment.format] || ClipboardList;
   const assignmentUrl = getExternalUrl(assignment.url);
+  const deadline = new Date(assignment.deadline);
+  const isPastDue = !Number.isNaN(deadline.getTime()) && deadline < new Date();
 
   return (
-    <article className="flex items-start gap-3 rounded-xl px-2.5 py-3 transition hover:bg-[#fafafa]">
+    <article className="flex items-center gap-3 border-b border-gray-100 px-1 py-3 last:border-b-0">
       <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-violet-50 text-violet-600">
         <Icon size={14} strokeWidth={2} />
       </div>
 
-      <div className="min-w-0 flex-1">
-        <h3 className="truncate text-[11px] font-semibold text-[#30313a] sm:text-[13px]">
+      <div className="min-w-0 flex-1 py-0.5">
+        <h3 className="truncate text-[13px] font-semibold text-[#30313a]">
           {assignment.title}
         </h3>
         <p className="mt-3 truncate text-[11px] leading-4 text-gray-400">
@@ -68,7 +70,7 @@ function AssignmentCard({ assignment }) {
             .filter(Boolean)
             .join(" · ")}
         </p>
-        <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-gray-400">
+        <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[10px] text-gray-400">
           <span className="flex items-center gap-1">
             <CalendarDays size={10} />
             Due {formatDeadline(assignment.deadline)}
@@ -86,9 +88,13 @@ function AssignmentCard({ assignment }) {
       </div>
 
       <div className="flex shrink-0 flex-col items-end gap-2">
-        <span className="inline-flex items-center gap-1 rounded-full bg-[#e8f7f1] px-2.5 py-1 text-[9px] font-semibold text-[#4d9a79] sm:text-[11px]">
+        <span className={`inline-flex items-center gap-1 rounded-full px-2 py-1 text-[10px] font-semibold ${
+          isPastDue
+            ? "bg-[#fff0f0] text-[#e58a8a]"
+            : "bg-[#fff7e8] text-[#c99345]"
+        }`}>
           <BadgeCheck size={11} />
-          Available
+          {isPastDue ? "Past due" : "In progress"}
         </span>
         {assignmentUrl && (
           <a

@@ -17,6 +17,11 @@ const allowedFields = [
   "totalMarks",
   "passingMarks",
   "deadline",
+  "grade",
+  "grading",
+  "gradingBreakdown",
+  "instructorFeedback",
+  "submitted",
 ];
 
 // Verify Module Ownership
@@ -420,6 +425,11 @@ const getLearnerAssignments = async (req, res) => {
         moduleTitle: module?.title || "",
         courseId: module?.courseId?._id || null,
         courseTitle: module?.courseId?.title || "",
+        grading: assignment.grading ?? null,
+        grade: assignment.grade ?? null,
+        gradingBreakdown: assignment.gradingBreakdown ?? [],
+        instructorFeedback: assignment.instructorFeedback ?? "",
+        submitted: Boolean(assignment.submitted),
       };
     });
 
@@ -439,6 +449,82 @@ const getLearnerAssignments = async (req, res) => {
   }
 };
 
+const updateAssignmentGrading = async (req, res) => {
+  try {
+    const instructorId = req.user?.userId;
+    const { assignmentId } = req.params;
+    const {
+      grade = null,
+      gradingBreakdown = [],
+      instructorFeedback = "",
+    } = req.body;
+
+    if (!mongoose.Types.ObjectId.isValid(assignmentId)) {
+      return res.status(HttpStatusCode.BAD_REQUEST).json({
+        success: false,
+        message: Messages.INVALID_ID,
+      });
+    }
+
+    const assignment = await Assignment.findById(assignmentId);
+    if (!assignment) {
+      return res.status(HttpStatusCode.NOT_FOUND).json({
+        success: false,
+        message: Messages.ASSIGNMENT_NOT_FOUND,
+      });
+    }
+
+    const result = await verifyModuleOwnership(
+      assignment.moduleId,
+      instructorId,
+    );
+    if (result.error) {
+      return res.status(HttpStatusCode.FORBIDDEN).json({
+        success: false,
+        message: Messages.ASSIGNMENT_UNAUTHORIZED,
+      });
+    }
+
+    const obtainedMarks = grade === null ? 0 : Number(grade);
+    if (
+      !Number.isFinite(obtainedMarks) ||
+      obtainedMarks < 0 ||
+      obtainedMarks > assignment.totalMarks
+    ) {
+      return res.status(HttpStatusCode.BAD_REQUEST).json({
+        success: false,
+        message: `Grade must be between 0 and ${assignment.totalMarks}`,
+      });
+    }
+
+    assignment.grade = obtainedMarks;
+    assignment.grading = {
+      score: obtainedMarks,
+      maxScore: assignment.totalMarks,
+      breakdown: Array.isArray(gradingBreakdown) ? gradingBreakdown : [],
+      feedback: String(instructorFeedback).trim(),
+    };
+    assignment.gradingBreakdown = Array.isArray(gradingBreakdown)
+      ? gradingBreakdown
+      : [];
+    assignment.instructorFeedback = String(instructorFeedback).trim();
+    assignment.submitted = Boolean(assignment.submitted);
+    await assignment.save();
+
+    return res.status(HttpStatusCode.SUCCESS).json({
+      success: true,
+      message: "Assignment grading updated successfully",
+      data: assignment,
+    });
+  } catch (error) {
+    console.error("Update Assignment Grading Error:", error);
+    return res.status(HttpStatusCode.INTERNAL_SERVER_ERROR).json({
+      success: false,
+      message: "Failed to update assignment grading",
+    });
+  }
+};
+
 // Export Controllers
 export {
   createAssignment,
@@ -447,4 +533,5 @@ export {
   updateAssignment,
   deleteAssignment,
   getLearnerAssignments,
+  updateAssignmentGrading,
 };

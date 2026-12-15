@@ -4,10 +4,12 @@ import Module from "../models/module.model.js";
 import Course from "../models/course.model.js";
 import { HttpStatusCode } from "../constants/httpStatus.js";
 import { Messages, validationMessages } from "../constants/messages.js";
-import { randomUUID } from "crypto";
-import { extname } from "path";
-import uploadToCloudinary from "../utils/uploadToCloudinary.js";
-import cloudinary from "../config/cloudinary.js";
+import {
+  deleteCloudinaryRawFile,
+  extractCloudinaryRawPublicId,
+  getCloudinaryPrivateDownloadUrl,
+  uploadLessonFile,
+} from "../utils/uploadToCloudinary.js";
 import { validateLessonFileFormat } from "../validations/lesson.validation.js";
 
 const allowedFields = [
@@ -37,20 +39,6 @@ const validateLessonData = (format, mediaUrl) => {
   }
 
   return null;
-};
-
-const uploadLessonFile = async (file, fieldName) => {
-  const publicId = `${fieldName}-${randomUUID()}${extname(file.originalname).toLowerCase()}`;
-  const result = await uploadToCloudinary(
-    file.buffer,
-    "EduPay/lessons",
-    { resourceType: "raw", publicId },
-  );
-
-  return {
-    url: result.secure_url,
-    publicId: result.public_id,
-  };
 };
 
 const verifyModuleOwnership = async (moduleId, instructorId) => {
@@ -530,9 +518,7 @@ const deleteLessonResource = async (req, res) => {
       });
     }
 
-    const deletionResult = await cloudinary.uploader.destroy(asset.publicId, {
-      resource_type: "raw",
-    });
+    const deletionResult = await deleteCloudinaryRawFile(asset.publicId);
 
     if (
       deletionResult.result !== "ok" &&
@@ -643,15 +629,6 @@ const deleteLesson = async (req, res) => {
   }
 };
 
-const extractCloudinaryRawPublicId = (fileUrl) => {
-  if (typeof fileUrl !== "string" || !fileUrl.includes("res.cloudinary.com")) {
-    return "";
-  }
-
-  const match = fileUrl.match(/\/raw\/upload\/(?:v\d+\/)?(.+?)(?:\?.*)?$/);
-  return match?.[1] ? decodeURIComponent(match[1]) : "";
-};
-
 const sanitizePdfFilename = (filename) => {
   const cleaned = String(filename || "lesson-resource.pdf")
     .replace(/["\r\n\\/]/g, "_")
@@ -754,10 +731,7 @@ const getLessonResourceFile = async (req, res) => {
     const publicId =
       resource.publicId || extractCloudinaryRawPublicId(resource.url);
     const upstreamUrl = publicId
-      ? cloudinary.utils.private_download_url(publicId, "", {
-          resource_type: "raw",
-          type: "upload",
-        })
+      ? getCloudinaryPrivateDownloadUrl(publicId)
       : resource.url;
 
     const upstreamResponse = await fetch(upstreamUrl);

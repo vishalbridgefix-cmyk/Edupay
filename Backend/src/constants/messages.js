@@ -96,6 +96,14 @@ export const Messages = Object.freeze({
   MODULE_DELETED: "Module deleted successfully",
   COURSE_VIEW_FORBIDDEN: "You are not allowed to view this course",
 
+  // Assignment Messages
+  ASSIGNMENT_CREATED: "Assignment created successfully",
+  ASSIGNMENT_UPDATED: "Assignment updated successfully",
+  ASSIGNMENT_STATUS_UPDATED: "Assignment status updated successfully",
+  ASSIGNMENT_DELETED: "Assignment deleted successfully",
+  ASSIGNMENT_NOT_FOUND: "Assignment not found",
+  ASSIGNMENT_UNAUTHORIZED: "You are not authorized to manage this assignment",
+  ASSIGNMENT_INVALID_STATUS: "Status must be either draft or publish",
   CARD_HOLDER_REQUIRED: "Card holder name is required",
   CARD_HOLDER_MIN: "Card holder name must be at least 3 characters",
   CARD_HOLDER_MAX: "Card holder name cannot exceed 100 characters",
@@ -153,6 +161,13 @@ USER_UPDATED:"User Updated SuccesFully",
   ASSIGNMENT_PASSING_MARKS_EXCEEDED: "Passing marks cannot exceed total marks",
 
   ASSIGNMENT_INVALID_DEADLINE: "Please provide a valid assignment deadline",
+
+  ASSIGNMENT_PUBLISHED: "Assignment published successfully",
+  ASSIGNMENT_ALREADY_PUBLISHED: "Assignment is already published",
+  ASSIGNMENT_DRAFT: "Assignment moved to draft successfully",
+//User Messages
+USER_FETCHED:"User Fetched successFully",
+USER_UPDATED:"User Updated SuccesFully",
 
   // Lesson Messages
   LESSON_CREATED: "Lesson created successfully",

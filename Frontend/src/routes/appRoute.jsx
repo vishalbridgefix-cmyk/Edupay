@@ -19,6 +19,7 @@ import AssignmentPage from "../pages/learner/Assignments/AssignmentPage.jsx";
 import Curriculum from "../pages/instructor/Curriculum";
 import { CurriculumOverview } from "../components/curriculum/CurriculumOverview.jsx";
 import { CurriculumLessonEditor } from "../components/curriculum/CurriculumLessonEditor.jsx";
+import Settings from "../pages/learner/Settings/Settings.jsx"
 
 function AppRoutes() {
   const dispatch = useDispatch();
@@ -110,7 +111,7 @@ function AppRoutes() {
         },
         {
           path: "settings",
-          element: <h1>Coming Soon ....</h1>,
+          element: <Settings/>,
         },
       ],
     },

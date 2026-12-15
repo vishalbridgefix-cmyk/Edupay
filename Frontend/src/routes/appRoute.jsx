@@ -4,7 +4,7 @@ import { useRoutes, Navigate } from "react-router-dom";
 import secureLocalStorage from "react-secure-storage";
 import { restoreAuth } from "../store/slice/authSlice";
 import MainLayout from "../layout/mainLayout.jsx";
-import AuthLayout from "../layout/authLayout.jsx"; 
+import AuthLayout from "../layout/authLayout.jsx";
 import Login from "../pages/auth/Login";
 import Register from "../pages/auth/Register";
 import MyCourses from "../pages/instructor/MyCourses";
@@ -18,6 +18,7 @@ import AssignmentPage from "../pages/learner/Assignments/AssignmentPage.jsx";
 import Curriculum from "../pages/instructor/Curriculum";
 import { CurriculumOverview } from "../components/curriculum/CurriculumOverview.jsx";
 import { CurriculumLessonEditor } from "../components/curriculum/CurriculumLessonEditor.jsx";
+import Learners from "../pages/instructor/Learners";
 
 function AppRoutes() {
   const dispatch = useDispatch();
@@ -128,18 +129,23 @@ function AppRoutes() {
           path: "dashboard",
           element: <Dashboard />,
         },
+
         {
           path: "my-courses",
           element: <MyCourses />,
+        },
+        {
+          path: "learners",
+          element: <Learners />,
         },
         {
           path: "course-builder",
           element: <CourseBuilder />,
         },
         {
-  path: "course-builder/:courseId",
-  element: <CourseBuilder />,
-},
+          path: "course-builder/:courseId",
+          element: <CourseBuilder />,
+        },
         {
           path: "curriculum",
           element: <Curriculum />,
@@ -156,7 +162,7 @@ function AppRoutes() {
         },
       ],
     },
-    
+
     // Admin routes
     {
       path: "/admin",

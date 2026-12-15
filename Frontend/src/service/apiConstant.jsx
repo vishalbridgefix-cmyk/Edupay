@@ -27,22 +27,15 @@ export const API_URL = {
     draftCourse: "/instructor/courses/draft",
     uploadThumbnail: "/upload/course-thumbnail",
   },
- navigation: {
-    Curriculum:"/instructor/curriculum",
-    Course:"/instructor/my-courses",
-    CourseBuilder:"/instructor/course-builder",
-    CourseBuilderEdit:"/instructor/course-builder-edit",
-  },
-  
-Module: {
-    create: (courseId) =>
-      `/instructor/modules/create-module/${courseId}`,
-    getAll: (courseId) =>
-      `/instructor/modules/get-modules/${courseId}`,
-    update: (moduleId) =>
-      `/instructor/modules/${moduleId}`,
-    delete: (moduleId) =>
-      `/instructor/modules/${moduleId}`,
+  InstructorLearners: {
+  list: "/instructor/learners",
+},
+
+  navigation: {
+    Curriculum: "/instructor/curriculum",
+    Course: "/instructor/my-courses",
+    CourseBuilder: "/instructor/course-builder",
+    CourseBuilderEdit: "/instructor/course-builder-edit",
   },
   Lesson: {
   create: (moduleId) => `/instructor/lessons/${moduleId}`,

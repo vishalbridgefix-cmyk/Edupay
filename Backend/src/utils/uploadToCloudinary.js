@@ -22,7 +22,6 @@ const uploadToCloudinary = (
         if (error) {
           return reject(error);
         }
-
         resolve(result);
       },
     );
@@ -32,8 +31,10 @@ const uploadToCloudinary = (
 };
 
 export const uploadLessonFile = async (file, fieldName) => {
-  const extension = extname(file.originalname).toLowerCase();
-  const publicId = `${fieldName}-${randomUUID()}${extension}`;
+  const publicId = `${fieldName}-${randomUUID()}${extname(
+    file.originalname,
+  ).toLowerCase()}`;
+
   const result = await uploadToCloudinary(
     file.buffer,
     "EduPay/lessons",
@@ -46,7 +47,7 @@ export const uploadLessonFile = async (file, fieldName) => {
   };
 };
 
-export const deleteCloudinaryRawFile = async (publicId) =>
+export const deleteCloudinaryRawFile = (publicId) =>
   cloudinary.uploader.destroy(publicId, {
     resource_type: "raw",
   });
@@ -60,10 +61,85 @@ export const extractCloudinaryRawPublicId = (fileUrl) => {
   return match?.[1] ? decodeURIComponent(match[1]) : "";
 };
 
-export const getCloudinaryPrivateDownloadUrl = (publicId) =>
-  cloudinary.utils.private_download_url(publicId, "", {
-    resource_type: "raw",
-    type: "upload",
-  });
+export const getCloudinaryLessonFileResponse = async (publicId, fileUrl) => {
+  const upstreamUrl = publicId
+    ? cloudinary.utils.private_download_url(publicId, "", {
+        resource_type: "raw",
+        type: "upload",
+      })
+    : fileUrl;
+
+  return fetch(upstreamUrl);
+};
+
+export const sanitizePdfFilename = (filename) => {
+  const cleaned = String(filename || "lesson-resource.pdf")
+    .replace(/["\r\n\\/]/g, "_")
+    .trim();
+
+  if (!cleaned) {
+    return "lesson-resource.pdf";
+  }
+
+  return cleaned.toLowerCase().endsWith(".pdf")
+    ? cleaned
+    : `${cleaned}.pdf`;
+};
+
+export const resolveLessonResource = (lesson, resourceId) => {
+  const resources = Array.isArray(lesson.resources) ? lesson.resources : [];
+
+  if (resourceId) {
+    const matchedResource = resources.find(
+      (resource) =>
+        resource._id?.toString() === resourceId ||
+        resource.publicId === resourceId,
+    );
+
+    if (matchedResource) {
+      return {
+        name: matchedResource.name,
+        url: matchedResource.url,
+        publicId: matchedResource.publicId,
+      };
+    }
+
+    if (lesson.resourcePublicId === resourceId && lesson.resourceUrl) {
+      return {
+        name: lesson.title,
+        url: lesson.resourceUrl,
+        publicId: lesson.resourcePublicId,
+      };
+    }
+
+    return null;
+  }
+
+  if (resources.length > 0) {
+    return {
+      name: resources[0].name,
+      url: resources[0].url,
+      publicId: resources[0].publicId,
+    };
+  }
+
+  if (lesson.resourceUrl) {
+    return {
+      name: lesson.title,
+      url: lesson.resourceUrl,
+      publicId: lesson.resourcePublicId,
+    };
+  }
+
+  if (lesson.format === "resources" && lesson.videoUrl) {
+    return {
+      name: lesson.title,
+      url: lesson.videoUrl,
+      publicId: extractCloudinaryRawPublicId(lesson.videoUrl),
+    };
+  }
+
+  return null;
+};
 
 export default uploadToCloudinary;

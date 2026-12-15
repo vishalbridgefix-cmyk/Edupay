@@ -1,19 +1,22 @@
 import React, { useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { useDispatch } from "react-redux";
 import FormInput from "../../components/auth/FormInput";
-
 import { UserPlus } from "lucide-react";
+import { registerUser, uploadProfileImage } from "../../store/slice/authSlice";
 
 const roles = ["Learner", "Instructor", "Admin"];
 
 const Register = () => {
   const navigate = useNavigate();
+  const dispatch = useDispatch();
 
   const [role, setRole] = useState("Learner");
   const [showPassword, setShowPassword] = useState(false);
 
   const profileImageRef = useRef(null);
   const [imagePreview, setImagePreview] = useState(null);
+  const [uploadedImageUrl, setUploadedImageUrl] = useState("");
 
   const [formData, setFormData] = useState({
     fullName: "",
@@ -24,6 +27,16 @@ const Register = () => {
   });
 
   const [errors, setErrors] = useState({});
+
+  const clearImage = () => {
+    if (imagePreview) {
+      URL.revokeObjectURL(imagePreview);
+    }
+
+    profileImageRef.current = null;
+    setImagePreview(null);
+    setUploadedImageUrl("");
+  };
 
   const validateForm = () => {
     const newErrors = {};
@@ -86,12 +99,14 @@ const Register = () => {
     }));
   };
 
-  function handleImageChange(event) {
+  const handleImageChange = (event) => {
     const file = event.target.files?.[0];
 
     if (!file) return;
 
     if (!file.type.startsWith("image/")) {
+      clearImage();
+
       setErrors((prevErrors) => ({
         ...prevErrors,
         profileImage: "Please select a valid image.",
@@ -102,6 +117,8 @@ const Register = () => {
     }
 
     if (file.size > 5 * 1024 * 1024) {
+      clearImage();
+
       setErrors((prevErrors) => ({
         ...prevErrors,
         profileImage: "Image size must be less than 5MB.",
@@ -110,42 +127,46 @@ const Register = () => {
       event.target.value = "";
       return;
     }
-
-    if (imagePreview) {
-      URL.revokeObjectURL(imagePreview);
-    }
+    clearImage();
 
     profileImageRef.current = file;
-
     setImagePreview(URL.createObjectURL(file));
 
     setErrors((prevErrors) => ({
       ...prevErrors,
       profileImage: "",
     }));
-  }
 
-  function handleSubmit(event) {
+    const imageUrl =dispatch(uploadProfileImage(file));
+
+    if (imageUrl) {
+      setUploadedImageUrl(imageUrl);
+    }
+  };
+
+  const handleSubmit = (event) => {
     event.preventDefault();
 
-    if (!validateForm()) {
+    if (!validateForm()) return;
+
+    if (profileImageRef.current && !uploadedImageUrl) {
+      setErrors((prevErrors) => ({
+        ...prevErrors,
+        profileImage: "Please upload your selected image first.",
+      }));
       return;
     }
 
     const registerData = {
-      role,
-      fullName: formData?.fullName.trim(),
-      email: formData?.email.trim(),
-      phone: formData?.phone.trim(),
-      password: formData?.password,
-      profileImage: profileImageRef.current,
+      role: role.toLowerCase(),
+      fullName: formData.fullName.trim(),
+      email: formData.email.trim(),
+      phone: formData.phone.trim(),
+      password: formData.password,
+      profileImage: uploadedImageUrl,
     };
-
-    console.log("Register Data:", registerData);
-
-    // Connect your registration API here.
-    // confirmPassword is used for validation and is not sent.
-  }
+    dispatch(registerUser(registerData, navigate));
+  };
 
   return (
     <main className="min-h-screen w-full bg-[#f7f7fb]">
@@ -206,13 +227,6 @@ const Register = () => {
                     ))}
                   </div>
 
-                  {role === "Admin" && (
-                    <p className="mt-3 rounded-lg bg-amber-50 px-3 py-2 text-xs leading-5 text-amber-700">
-                      Admin access should only be granted through an authorized
-                      process.
-                    </p>
-                  )}
-
                   {errors.role && (
                     <p className="mt-2 text-xs font-medium text-red-500">
                       {errors.role}
@@ -224,7 +238,7 @@ const Register = () => {
 
                 <div>
                   <h4 className="mb-4 text-sm font-bold text-[#19182f]">
-                    Personal information
+                    Personal information{" "}
                   </h4>
 
                   <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
@@ -298,7 +312,6 @@ const Register = () => {
                       <p className="mt-2 text-xs text-gray-400">
                         PNG, JPG or JPEG. Maximum file size 5MB.
                       </p>
-
                       {errors.profileImage && (
                         <p className="mt-1 text-xs font-medium text-red-500">
                           {errors.profileImage}
@@ -334,6 +347,7 @@ const Register = () => {
                         </button>
                       }
                     />
+
                     <FormInput
                       label="Confirm password"
                       name="confirmPassword"

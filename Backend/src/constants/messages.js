@@ -57,6 +57,12 @@ export const Messages = Object.freeze({
   COMPLETE_COURSE_DETAILS:
     "Please complete all required course details before publishing",
 
+  // Enrollment Messages
+  ENROLLMENT_CREATED: "Course enrolled successfully",
+  ENROLLMENT_COURSE_NOT_FOUND: "Published course not found",
+  ENROLLMENT_ALREADY_EXISTS: "You are already enrolled in this course",
+  ENROLLMENT_FAILED: "Unable to enroll in this course",
+
   // Instructor / Auth Messages
   INSTRUCTOR_AUTH_REQUIRED: "Instructor authentication is required",
   INSTRUCTOR_ID_NOT_FOUND: "Instructor id not found",
@@ -98,6 +104,22 @@ export const Messages = Object.freeze({
   ASSIGNMENT_NOT_FOUND: "Assignment not found",
   ASSIGNMENT_UNAUTHORIZED: "You are not authorized to manage this assignment",
   ASSIGNMENT_INVALID_STATUS: "Status must be either draft or publish",
+  CARD_HOLDER_REQUIRED: "Card holder name is required",
+  CARD_HOLDER_MIN: "Card holder name must be at least 3 characters",
+  CARD_HOLDER_MAX: "Card holder name cannot exceed 100 characters",
+  LAST_FOUR_REQUIRED: "Last four digits are required",
+  LAST_FOUR_INVALID: "Last four digits must contain exactly 4 digits",
+  EXPIRY_MONTH_REQUIRED: "Expiry month is required",
+  EXPIRY_MONTH_INVALID: "Expiry month must be between 01 and 12",
+  EXPIRY_YEAR_REQUIRED: "Expiry year is required",
+  EXPIRY_YEAR_INVALID: "Expiry year must contain 4 digits",
+  CARD_TYPE_INVALID: "Invalid card type",
+  CARD_NOT_FOUND: "Saved card not found",
+  CARD_CREATED: "Card saved successfully",
+  CARDS_FETCHED: "Saved cards fetched successfully",
+  CARD_UPDATED: "Saved card updated successfully",
+  CARD_DELETED: "Saved card deleted successfully",
+  SAVE_CARD_UPDATE_FIELD_REQUIRED: "At least one valid field is required",
 
   // Common
   NO_VALID_FIELDS: "No valid fields provided to update",
@@ -134,6 +156,29 @@ export const Messages = Object.freeze({
   ASSIGNMENT_PUBLISHED: "Assignment published successfully",
   ASSIGNMENT_ALREADY_PUBLISHED: "Assignment is already published",
   ASSIGNMENT_DRAFT: "Assignment moved to draft successfully",
+//User Messages
+USER_FETCHED:"User Fetched successFully",
+USER_UPDATED:"User Updated SuccesFully",
+
+  // Lesson Messages
+  LESSON_CREATED: "Lesson created successfully",
+  LESSON_FETCHED: "Lessons fetched successfully",
+  LESSON_UPDATED: "Lesson updated successfully",
+  LESSON_DELETED: "Lesson deleted successfully",
+  LESSON_NOT_FOUND: "Lesson not found",
+  LESSON_CREATION_FAILED: "Failed to create lesson",
+  LESSON_FETCH_FAILED: "Failed to fetch lessons",
+  LESSON_UPDATE_FAILED: "Failed to update lesson",
+  LESSON_DELETE_FAILED: "Failed to delete lesson",
+  LESSON_MODULE_REQUIRED: "Module ID is required",
+  LESSON_MODULE_NOT_FOUND: "Module not found",
+  LESSON_UNAUTHORIZED: "You are not authorized to modify this lesson",
+  LESSON_UPLOAD_FAILED: "Lesson file upload failed",
+  LESSON_SLIDES_UPLOADED: "Lesson slides uploaded successfully",
+  LESSON_RESOURCE_UPLOADED: "Lesson resource uploaded successfully",
+  LESSON_RESOURCE_DELETED: "Lesson resource deleted successfully",
+  LESSON_RESOURCE_DELETE_FAILED: "Failed to delete lesson resource",
+  LESSON_RESOURCE_NOT_FOUND: "Lesson resource not found",
 });
 
 // Joi Validation Messages
@@ -218,8 +263,13 @@ export const validationMessages = Object.freeze({
   FIELD_REQUIRED: "This field is required",
   VALUE_INVALID: "Invalid value provided",
   COURSE_VALIDATION_FAILED: "Course validation failed",
+  ENROLLMENT_COURSE_REQUIRED: "Course ID is required",
+  ENROLLMENT_COURSE_INVALID: "Course ID must be a valid MongoDB ID",
+  ENROLLMENT_PAYMENT_METHOD_REQUIRED: "Payment method is required",
+  ENROLLMENT_PAYMENT_METHOD_INVALID: "Payment method must be card or qr",
+  ENROLLMENT_VALIDATION_FAILED: "Enrollment validation failed",
 
-  // Lesson Validation
+  // Lessons
   LESSON_TITLE_REQUIRED: "Lesson title is required",
   LESSON_TITLE_MIN: "Lesson title must be at least 3 characters",
   LESSON_TITLE_MAX: "Lesson title cannot exceed 100 characters",
@@ -297,4 +347,14 @@ export const validationMessages = Object.freeze({
 
   ASSIGNMENT_UPDATE_FIELDS_REQUIRED:
     "Please provide at least one field to update",
+  LESSON_FILE_REQUIRED: "Please select a lesson file to upload",
+  LESSON_FILE_TOO_LARGE: "Lesson files cannot exceed 25 MB",
+  LESSON_SLIDES_FILE_INVALID: "Slides must be PPT or PPTX files",
+  LESSON_RESOURCE_FILE_INVALID: "Lesson resources must be PDF files",
+  LESSON_SLIDES_FORMAT_INVALID:
+    "PPT/PPTX files can only be uploaded to slides lessons",
+  LESSON_RESOURCE_FORMAT_INVALID:
+    "PDF files can only be uploaded to resource lessons",
+  LESSON_RESOURCE_ID_REQUIRED: "Resource ID is required",
+  LESSON_RESOURCE_ID_INVALID: "Invalid resource ID",
 });

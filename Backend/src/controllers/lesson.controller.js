@@ -3,7 +3,12 @@ import Lesson from "../models/lesson.model.js";
 import Module from "../models/module.model.js";
 import Course from "../models/course.model.js";
 import { HttpStatusCode } from "../constants/httpStatus.js";
-import { Messages } from "../constants/messages.js";
+import { Messages, validationMessages } from "../constants/messages.js";
+import { randomUUID } from "crypto";
+import { extname } from "path";
+import uploadToCloudinary from "../utils/uploadToCloudinary.js";
+import cloudinary from "../config/cloudinary.js";
+import { validateLessonFileFormat } from "../validations/lesson.validation.js";
 
 const allowedFields = [
   "title",
@@ -34,6 +39,19 @@ const validateLessonData = (format, videoUrl) => {
   return null;
 };
 
+const uploadLessonFile = async (file, fieldName) => {
+  const publicId = `${fieldName}-${randomUUID()}${extname(file.originalname).toLowerCase()}`;
+  const result = await uploadToCloudinary(
+    file.buffer,
+    "EduPay/lessons",
+    { resourceType: "raw", publicId },
+  );
+
+  return {
+    url: result.secure_url,
+    publicId: result.public_id,
+  };
+};
 
 const verifyModuleOwnership = async (moduleId, instructorId) => {
   const module = await Module.findById(moduleId);
@@ -282,7 +300,6 @@ const updateLesson = async (req, res) => {
 
     // Determine final format and video URL
     const finalFormat = updateData.format ?? lesson.format;
-
     const finalVideoUrl =
       updateData.videoUrl !== undefined ? updateData.videoUrl : lesson.videoUrl;
 
@@ -315,6 +332,230 @@ const updateLesson = async (req, res) => {
     return res.status(HttpStatusCode.BAD_REQUEST).json({
       success: false,
       message: error.message,
+    });
+  }
+};
+
+const uploadLessonFileToLesson = async (req, res, fieldName) => {
+  try {
+    const { lessonId } = req.params;
+    const instructorId = req.user?.userId;
+
+    if (!instructorId) {
+      return res.status(HttpStatusCode.UNAUTHORIZED).json({
+        success: false,
+        message: Messages.INSTRUCTOR_AUTH_REQUIRED,
+      });
+    }
+
+    if (!mongoose.Types.ObjectId.isValid(lessonId)) {
+      return res.status(HttpStatusCode.BAD_REQUEST).json({
+        success: false,
+        message: Messages.INVALID_ID,
+      });
+    }
+
+    if (!req.file) {
+      return res.status(HttpStatusCode.BAD_REQUEST).json({
+        success: false,
+        message: validationMessages.LESSON_FILE_REQUIRED,
+      });
+    }
+
+    const lesson = await Lesson.findById(lessonId);
+
+    if (!lesson) {
+      return res.status(HttpStatusCode.NOT_FOUND).json({
+        success: false,
+        message: Messages.LESSON_NOT_FOUND,
+      });
+    }
+
+    const ownership = await verifyModuleOwnership(lesson.moduleId, instructorId);
+
+    if (ownership.error === "MODULE_NOT_FOUND") {
+      return res.status(HttpStatusCode.NOT_FOUND).json({
+        success: false,
+        message: Messages.LESSON_MODULE_NOT_FOUND,
+      });
+    }
+
+    if (ownership.error === "UNAUTHORIZED") {
+      return res.status(HttpStatusCode.FORBIDDEN).json({
+        success: false,
+        message: Messages.LESSON_UNAUTHORIZED,
+      });
+    }
+
+    const fileValidationError = validateLessonFileFormat(
+      lesson.format,
+      fieldName,
+    );
+
+    if (fileValidationError) {
+      return res.status(HttpStatusCode.BAD_REQUEST).json({
+        success: false,
+        message: fileValidationError,
+      });
+    }
+
+    if (fieldName === "slides") {
+      const slides = await uploadLessonFile(req.file, "slides");
+      lesson.slidesUrl = slides.url;
+      lesson.slidesPublicId = slides.publicId;
+    } else {
+      const resource = await uploadLessonFile(req.file, "resource");
+
+      if (
+        lesson.resourceUrl &&
+        lesson.resourcePublicId &&
+        !lesson.resources.some(
+          (existingResource) =>
+            existingResource.publicId === lesson.resourcePublicId,
+        )
+      ) {
+        lesson.resources.push({
+          name: lesson.resourcePublicId.split("/").pop(),
+          url: lesson.resourceUrl,
+          publicId: lesson.resourcePublicId,
+        });
+      }
+
+      lesson.resources.push({
+        name: req.file.originalname,
+        url: resource.url,
+        publicId: resource.publicId,
+      });
+      lesson.resourceUrl = "";
+      lesson.resourcePublicId = "";
+    }
+
+    const updatedLesson = await lesson.save();
+
+    return res.status(HttpStatusCode.SUCCESS).json({
+      success: true,
+      message:
+        fieldName === "slides"
+          ? Messages.LESSON_SLIDES_UPLOADED
+          : Messages.LESSON_RESOURCE_UPLOADED,
+      data: updatedLesson,
+    });
+  } catch (error) {
+    console.error("Lesson file upload failed:", error);
+    return res.status(HttpStatusCode.INTERNAL_SERVER_ERROR).json({
+      success: false,
+      message: Messages.LESSON_UPLOAD_FAILED,
+    });
+  }
+};
+
+const uploadLessonSlides = (req, res) =>
+  uploadLessonFileToLesson(req, res, "slides");
+
+const uploadLessonResource = (req, res) =>
+  uploadLessonFileToLesson(req, res, "resource");
+
+const deleteLessonResource = async (req, res) => {
+  try {
+    const { lessonId, resourceId } = req.params;
+    const instructorId = req.user?.userId;
+
+    if (!instructorId) {
+      return res.status(HttpStatusCode.UNAUTHORIZED).json({
+        success: false,
+        message: Messages.INSTRUCTOR_AUTH_REQUIRED,
+      });
+    }
+
+    const lesson = await Lesson.findById(lessonId);
+
+    if (!lesson) {
+      return res.status(HttpStatusCode.NOT_FOUND).json({
+        success: false,
+        message: Messages.LESSON_NOT_FOUND,
+      });
+    }
+
+    const ownership = await verifyModuleOwnership(lesson.moduleId, instructorId);
+
+    if (ownership.error === "MODULE_NOT_FOUND") {
+      return res.status(HttpStatusCode.NOT_FOUND).json({
+        success: false,
+        message: Messages.LESSON_MODULE_NOT_FOUND,
+      });
+    }
+
+    if (ownership.error === "UNAUTHORIZED") {
+      return res.status(HttpStatusCode.FORBIDDEN).json({
+        success: false,
+        message: Messages.LESSON_UNAUTHORIZED,
+      });
+    }
+
+    const lessonResource = lesson.resources.find(
+      (resource) =>
+        resource._id.toString() === resourceId ||
+        resource.publicId === resourceId,
+    );
+    const asset = lessonResource
+      ? {
+          publicId: lessonResource.publicId,
+          remove: () => lesson.resources.pull(lessonResource._id),
+        }
+      : lesson.slidesPublicId === resourceId
+        ? {
+            publicId: lesson.slidesPublicId,
+            remove: () => {
+              lesson.slidesUrl = "";
+              lesson.slidesPublicId = "";
+            },
+          }
+        : lesson.resourcePublicId === resourceId
+          ? {
+              publicId: lesson.resourcePublicId,
+              remove: () => {
+                lesson.resourceUrl = "";
+                lesson.resourcePublicId = "";
+              },
+            }
+          : null;
+
+    if (!asset) {
+      return res.status(HttpStatusCode.NOT_FOUND).json({
+        success: false,
+        message: Messages.LESSON_RESOURCE_NOT_FOUND,
+      });
+    }
+
+    const deletionResult = await cloudinary.uploader.destroy(asset.publicId, {
+      resource_type: "raw",
+    });
+
+    if (
+      deletionResult.result !== "ok" &&
+      deletionResult.result !== "not found"
+    ) {
+      console.error("Cloudinary lesson resource deletion failed:", deletionResult);
+      return res.status(HttpStatusCode.INTERNAL_SERVER_ERROR).json({
+        success: false,
+        message: Messages.LESSON_RESOURCE_DELETE_FAILED,
+      });
+    }
+
+    asset.remove();
+
+    const updatedLesson = await lesson.save();
+
+    return res.status(HttpStatusCode.SUCCESS).json({
+      success: true,
+      message: Messages.LESSON_RESOURCE_DELETED,
+      data: updatedLesson,
+    });
+  } catch (error) {
+    console.error("Lesson resource deletion failed:", error);
+    return res.status(HttpStatusCode.INTERNAL_SERVER_ERROR).json({
+      success: false,
+      message: Messages.LESSON_RESOURCE_DELETE_FAILED,
     });
   }
 };
@@ -400,5 +641,8 @@ export {
   getLessonsByModule,
   getLessonById,
   updateLesson,
+  uploadLessonSlides,
+  uploadLessonResource,
+  deleteLessonResource,
   deleteLesson,
 };

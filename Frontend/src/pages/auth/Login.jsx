@@ -1,10 +1,12 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-
+import { useDispatch } from "react-redux";
+import { loginUser } from "../../store/slice/authSlice";
 import FormInput from "../../components/auth/FormInput";
 
 export default function Login() {
   const navigate = useNavigate();
+  const dispatch = useDispatch();
 
   const [formData, setFormData] = useState({
     email: "",
@@ -13,13 +15,14 @@ export default function Login() {
 
   const [errors, setErrors] = useState({});
   const [showPassword, setShowPassword] = useState(false);
+  const [apiError, setApiError] = useState("");
 
   const validateForm = () => {
     const newErrors = {};
 
     if (!formData.email.trim()) {
       newErrors.email = "Email address is required.";
-    } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email)) {
+    } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email.trim())) {
       newErrors.email = "Please enter a valid email address.";
     }
 
@@ -36,21 +39,20 @@ export default function Login() {
 
   function handleSubmit(event) {
     event.preventDefault();
+    setApiError("");
 
-    if (!validateForm()) {
-      return;
-    }
+    if (!validateForm()) return;
 
     const loginData = {
-      email: formData?.email,
-      password: formData?.password,
+      email: formData.email.trim(),
+      password: formData.password,
     };
 
-    console.log("Login Data:", loginData);
+    dispatch(loginUser(loginData, navigate));
   }
 
-  const handleChange = (e) => {
-    const { name, value } = e.target;
+  const handleChange = (event) => {
+    const { name, value } = event.target;
 
     setFormData((prevData) => ({
       ...prevData,
@@ -145,6 +147,9 @@ export default function Login() {
                 >
                   Sign in →
                 </button>
+                {apiError && (
+                  <p className="text-sm text-red-500">{apiError}</p>
+                )}
               </form>
 
               <p className="mt-6 text-sm text-gray-500">

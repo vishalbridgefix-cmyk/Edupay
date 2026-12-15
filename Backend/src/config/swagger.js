@@ -17,8 +17,8 @@ const options = {
 
     servers: [
       {
-        url: "http://192.168.1.13:3000",
-        description: "Local Development Server",
+        url: "/",
+        description: "Current host",
       },
     ],
 

@@ -4,18 +4,11 @@ import Module from "../models/module.model.js";
 import Course from "../models/course.model.js";
 import { HttpStatusCode } from "../constants/httpStatus.js";
 import { Messages, validationMessages } from "../constants/messages.js";
-import {
-  deleteCloudinaryRawFile,
-  extractCloudinaryRawPublicId,
-  getCloudinaryLessonFileResponse,
-  resolveLessonResource,
-  sanitizePdfFilename,
-  uploadLessonFile,
-} from "../utils/uploadToCloudinary.js";
-import {
-  validateLessonData,
-  validateLessonFileFormat,
-} from "../validations/lesson.validation.js";
+import { randomUUID } from "crypto";
+import { extname } from "path";
+import uploadToCloudinary from "../utils/uploadToCloudinary.js";
+import cloudinary from "../config/cloudinary.js";
+import { validateLessonFileFormat } from "../validations/lesson.validation.js";
 
 const allowedFields = [
   "title",
@@ -28,6 +21,37 @@ const allowedFields = [
   "previewAccess",
   "completionRule",
 ];
+
+const validateLessonData = (format, mediaUrl) => {
+  const validFormats = ["video", "article", "slides", "resources"];
+
+  if (!validFormats.includes(format)) {
+    return "Invalid lesson format";
+  }
+
+  if (
+    format === "video" &&
+    (typeof mediaUrl !== "string" || !mediaUrl.trim())
+  ) {
+    return "Video URL is required for this lesson";
+  }
+
+  return null;
+};
+
+const uploadLessonFile = async (file, fieldName) => {
+  const publicId = `${fieldName}-${randomUUID()}${extname(file.originalname).toLowerCase()}`;
+  const result = await uploadToCloudinary(
+    file.buffer,
+    "EduPay/lessons",
+    { resourceType: "raw", publicId },
+  );
+
+  return {
+    url: result.secure_url,
+    publicId: result.public_id,
+  };
+};
 
 const verifyModuleOwnership = async (moduleId, instructorId) => {
   const module = await Module.findById(moduleId);
@@ -139,6 +163,8 @@ const createLesson = async (req, res) => {
 // GET ALL LESSONS BY MODULE ID
 const getLessonsByModule = async (req, res) => {
   try {
+    console.log("GET LESSONS BY MODULE CONTROLLER CALLED");
+    console.log("Params:", req.params);
     const { moduleId } = req.params;
 
     if (!mongoose.Types.ObjectId.isValid(moduleId)) {
@@ -504,7 +530,9 @@ const deleteLessonResource = async (req, res) => {
       });
     }
 
-    const deletionResult = await deleteCloudinaryRawFile(asset.publicId);
+    const deletionResult = await cloudinary.uploader.destroy(asset.publicId, {
+      resource_type: "raw",
+    });
 
     if (
       deletionResult.result !== "ok" &&
@@ -615,6 +643,83 @@ const deleteLesson = async (req, res) => {
   }
 };
 
+const extractCloudinaryRawPublicId = (fileUrl) => {
+  if (typeof fileUrl !== "string" || !fileUrl.includes("res.cloudinary.com")) {
+    return "";
+  }
+
+  const match = fileUrl.match(/\/raw\/upload\/(?:v\d+\/)?(.+?)(?:\?.*)?$/);
+  return match?.[1] ? decodeURIComponent(match[1]) : "";
+};
+
+const sanitizePdfFilename = (filename) => {
+  const cleaned = String(filename || "lesson-resource.pdf")
+    .replace(/["\r\n\\/]/g, "_")
+    .trim();
+
+  if (!cleaned) {
+    return "lesson-resource.pdf";
+  }
+
+  return cleaned.toLowerCase().endsWith(".pdf") ? cleaned : `${cleaned}.pdf`;
+};
+
+const resolveLessonResource = (lesson, resourceId) => {
+  const resources = Array.isArray(lesson.resources) ? lesson.resources : [];
+
+  if (resourceId) {
+    const matchedResource = resources.find(
+      (resource) =>
+        resource._id?.toString() === resourceId ||
+        resource.publicId === resourceId,
+    );
+
+    if (matchedResource) {
+      return {
+        name: matchedResource.name,
+        url: matchedResource.url,
+        publicId: matchedResource.publicId,
+      };
+    }
+
+    if (lesson.resourcePublicId === resourceId && lesson.resourceUrl) {
+      return {
+        name: lesson.title,
+        url: lesson.resourceUrl,
+        publicId: lesson.resourcePublicId,
+      };
+    }
+
+    return null;
+  }
+
+  if (resources.length > 0) {
+    return {
+      name: resources[0].name,
+      url: resources[0].url,
+      publicId: resources[0].publicId,
+    };
+  }
+
+  if (lesson.resourceUrl) {
+    return {
+      name: lesson.title,
+      url: lesson.resourceUrl,
+      publicId: lesson.resourcePublicId,
+    };
+  }
+
+  if (lesson.format === "resources" && lesson.videoUrl) {
+    return {
+      name: lesson.title,
+      url: lesson.videoUrl,
+      publicId: extractCloudinaryRawPublicId(lesson.videoUrl),
+    };
+  }
+
+  return null;
+};
+
 const getLessonResourceFile = async (req, res) => {
   try {
     const { lessonId } = req.params;
@@ -648,8 +753,14 @@ const getLessonResourceFile = async (req, res) => {
 
     const publicId =
       resource.publicId || extractCloudinaryRawPublicId(resource.url);
-    const upstreamResponse =
-      await getCloudinaryLessonFileResponse(publicId, resource.url);
+    const upstreamUrl = publicId
+      ? cloudinary.utils.private_download_url(publicId, "", {
+          resource_type: "raw",
+          type: "upload",
+        })
+      : resource.url;
+
+    const upstreamResponse = await fetch(upstreamUrl);
 
     if (!upstreamResponse.ok) {
       console.error(

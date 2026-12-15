@@ -65,10 +65,11 @@ export const updateProfileController = async (req, res) => {
 
     
 
-    const updateData = {...value};
-    
-    if (req.file) {
-      updateData.ProfileImage = `/uploads/${req.file.filename}`;
+    const updateData = { ...value };
+
+    if (updateData.profileImage !== undefined) {
+      updateData.ProfileImage = updateData.profileImage;
+      delete updateData.profileImage;
     }
 
     if (Object.keys(updateData).length === 0) {

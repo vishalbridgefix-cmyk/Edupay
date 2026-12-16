@@ -57,7 +57,7 @@ function StatCard({ stats }) {
         return (
           <div
             key={config.key}
-            className="flex min-h-[82px] min-w-0 items-center gap-3 rounded-xl border border-gray-200 bg-white px-3 py-3 transition hover:shadow-sm sm:min-h-[88px] sm:px-4"
+            className="flex min-h-[82px] min-w-0 items-center gap-3 rounded-xl border border-gray-200 bg-white px-3 py-3 mx-1 transition hover:shadow-sm sm:min-h-[88px] sm:px-4"
           >
             <div
               className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full ${config.iconBg}`}

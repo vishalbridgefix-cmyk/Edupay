@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { useLocation, useOutletContext } from "react-router-dom";//used for recive parent layout data or function
+import { ChevronDown } from "lucide-react";
 
 import {
   fetchContinueLearning,
@@ -100,13 +101,14 @@ function MyLearning() {
       <div className="mt-5 grid gap-4 sm:grid-cols-2">
         <label className="grid gap-2 text-xs font-medium text-gray-600">
           Course
+          <span className="relative">
           <select
             value={selectedCourse?.courseId || ""}
             onChange={(event) => {
               setSelectedCourseId(event.target.value);
               setSelectedModuleId("");
             }}
-            className="h-10 rounded-lg border border-gray-200 bg-white px-3 text-sm outline-none focus:border-violet-400"
+            className="h-10 w-full appearance-none rounded-lg border border-gray-200 bg-white px-3 pr-9 text-sm outline-none focus:border-violet-400"
           >
             {continueLearning?.map?.((course) => (
               <option key={course?.courseId} value={course?.courseId}>
@@ -114,29 +116,43 @@ function MyLearning() {
               </option>
             ))}
           </select>
+          <ChevronDown
+            aria-hidden="true"
+            size={16}
+            className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-gray-500"
+          />
+          </span>
         </label>
 
         <label className="grid gap-2 text-xs font-medium text-gray-600">
           Module
-          <select
-            value={selectedModule?._id || ""}
-            onChange={(event) => setSelectedModuleId(event.target.value)}
-            disabled={modulesLoading || !modules?.length}
-            className="h-10 rounded-lg border border-gray-200 bg-white px-3 text-sm outline-none focus:border-violet-400 disabled:bg-gray-50"
-          >
-            {!modules?.length ? (
-              <option value="">
-                {modulesLoading ? "Loading modules..." : "No modules found"}
-              </option>
-            ) : (
-              modules?.map?.((module, index) => (
-                <option key={module?._id} value={module?._id}>
-                  Module {String(module?.order || index + 1).padStart(2, "0")} -{" "}
-                  {module?.title}
+          <span className="relative">
+            <select
+              value={selectedModule?._id || ""}
+              onChange={(event) => setSelectedModuleId(event.target.value)}
+              disabled={modulesLoading || !modules?.length}
+              className="h-10 w-full appearance-none rounded-lg border border-gray-200 bg-white px-3 pr-9 text-sm outline-none focus:border-violet-400 disabled:bg-gray-50"
+            >
+              {!modules?.length ? (
+                <option value="">
+                  {modulesLoading ? "Loading modules..." : "No modules found"}
                 </option>
-              ))
-            )}
-          </select>
+              ) : (
+                modules?.map?.((module, index) => (
+                  <option key={module?._id} value={module?._id}>
+                    Module{" "}
+                    {String(module?.order || index + 1).padStart(2, "0")} -{" "}
+                    {module?.title}
+                  </option>
+                ))
+              )}
+            </select>
+            <ChevronDown
+              aria-hidden="true"
+              size={16}
+              className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-gray-500"
+            />
+          </span>
         </label>
       </div>
 

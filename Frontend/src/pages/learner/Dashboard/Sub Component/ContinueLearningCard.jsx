@@ -16,7 +16,7 @@ function ContinueLearningCard({ course }) {
           ? `View completed course ${course?.courseTitle}`
           : `Continue learning ${course?.courseTitle}`
       }
-      className="block min-w-0 rounded-xl border border-gray-200 bg-white p-3 text-left transition hover:shadow-sm"
+      className="block min-w-0 rounded-xl border border-gray-200 bg-white p-3 mx-1 text-left transition hover:shadow-sm"
     >
       {/* Course Thumbnail */}
       <div

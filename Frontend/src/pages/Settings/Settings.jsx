@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import {
   Camera,
+  CalendarDays,
   Mail,
   MapPin,
   Pencil,
@@ -8,6 +9,7 @@ import {
   Save,
   Shield,
   User,
+  VenusAndMars,
   X,
 } from "lucide-react";
 import { useDispatch, useSelector } from "react-redux";
@@ -329,7 +331,8 @@ function Settings() {
             </label>
 
             <label>
-              <span className="mb-1.5 text-xs font-semibold text-gray-700">
+              <span className="mb-1.5 flex items-center gap-1.5 text-xs font-semibold text-gray-700">
+                <CalendarDays size={13} className="text-gray-400" />
                 Age
               </span>
               <input
@@ -345,7 +348,8 @@ function Settings() {
             </label>
 
             <label>
-              <span className="mb-1.5 text-xs font-semibold text-gray-700">
+              <span className="mb-1.5 flex items-center gap-1.5 text-xs font-semibold text-gray-700">
+                <VenusAndMars size={13} className="text-gray-400" />
                 Gender
               </span>
               <select

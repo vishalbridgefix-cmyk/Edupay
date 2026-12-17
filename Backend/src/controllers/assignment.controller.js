@@ -269,14 +269,14 @@ const uploadAssignmentFile = async (req, res) => {
     if (!req.file) {
       return res.status(HttpStatusCode.BAD_REQUEST).json({
         success: false,
-        message: "Assignment file is required",
+        message: Messages.ASSIGNMENT_FILE_REQUIRED,
       });
     }
 
     if (assignment.format === "github") {
       return res.status(HttpStatusCode.BAD_REQUEST).json({
         success: false,
-        message: "GitHub assignments do not support file uploads",
+        message: Messages.ASSIGNMENT_GITHUB_UPLOAD_NOT_SUPPORTED,
       });
     }
 
@@ -285,7 +285,7 @@ const uploadAssignmentFile = async (req, res) => {
     if (!assignmentFileExtensions[assignment.format]?.includes(extension)) {
       return res.status(HttpStatusCode.BAD_REQUEST).json({
         success: false,
-        message: "Uploaded file does not match the assignment format",
+        message: Messages.ASSIGNMENT_FILE_FORMAT_MISMATCH,
       });
     }
 
@@ -308,7 +308,7 @@ const uploadAssignmentFile = async (req, res) => {
 
     return res.status(HttpStatusCode.SUCCESS).json({
       success: true,
-      message: "Assignment file uploaded successfully",
+      message: Messages.ASSIGNMENT_FILE_UPLOADED,
       data: assignment,
     });
   } catch (error) {
@@ -498,7 +498,7 @@ const getLearnerAssignments = async (req, res) => {
     if (!learnerId || !mongoose.Types.ObjectId.isValid(learnerId)) {
       return res.status(HttpStatusCode.UNAUTHORIZED).json({
         success: false,
-        message: "Invalid learner authentication",
+        message: Messages.INVALID_LEARNER_AUTHENTICATION,
       });
     }
 
@@ -643,7 +643,7 @@ const updateAssignmentGrading = async (req, res) => {
 
     return res.status(HttpStatusCode.SUCCESS).json({
       success: true,
-      message: "Assignment grading updated successfully",
+      message: Messages.ASSIGNMENT_GRADING_UPDATED,
       data: assignment,
     });
   } catch (error) {
@@ -651,7 +651,7 @@ const updateAssignmentGrading = async (req, res) => {
 
     return res.status(HttpStatusCode.INTERNAL_SERVER_ERROR).json({
       success: false,
-      message: "Failed to update assignment grading",
+      message: Messages.ASSIGNMENT_GRADING_UPDATE_FAILED,
     });
   }
 };

@@ -125,10 +125,10 @@ export const validateUpdateAssignment = (req, res, next) => {
     // order: allowed on update (for reordering assignments)
     .keys({
       order: Joi.number().integer().min(1).messages({
-        "number.base": "Order must be a number",
-        "number.integer": "Order must be a whole number",
-        "number.min": "Order must be at least 1",
-      }),
+  "number.base": validationMessages.MODULE_ORDER_INVALID,
+  "number.integer": validationMessages.MODULE_ORDER_INTEGER,
+  "number.min": validationMessages.MODULE_ORDER_MIN,
+}),
       grade: Joi.number().min(0).allow(null),
       grading: Joi.object({
         score: Joi.number().min(0).allow(null),
@@ -201,7 +201,7 @@ export const validateAssignmentFile = (req, res, next) => {
   if (!file) {
     return res.status(HttpStatusCode.BAD_REQUEST).json({
       success: false,
-      message: "Assignment file is required",
+     message: validationMessages.ASSIGNMENT_FILE_REQUIRED,
     });
   }
 
@@ -218,7 +218,7 @@ export const validateAssignmentFile = (req, res, next) => {
   if (!fileType || !validMimeType) {
     return res.status(HttpStatusCode.BAD_REQUEST).json({
       success: false,
-      message: "Invalid assignment file type",
+      message: validationMessages.ASSIGNMENT_FILE_INVALID,
     });
   }
 

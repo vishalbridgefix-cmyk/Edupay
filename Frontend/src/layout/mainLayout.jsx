@@ -17,7 +17,7 @@ function MainLayout({ role }) {
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const [learningSubtitle, setLearningSubtitle] = useState(
     "Choose a course and module to begin.",
-  );//Used for learning page subtitle dynamically
+  );
 
   const navigation = getNavigation(role);
 
@@ -35,9 +35,8 @@ function MainLayout({ role }) {
       title: "Platform overview",
       subtitle: "Monitor platform health, growth and activity.",
     },
-
     instructor: {
-      title: "Welcome back, Instructor",
+      title: "Dashboard",
       subtitle: "Here's your teaching activity at a glance.",
     },
     learner: {
@@ -45,24 +44,73 @@ function MainLayout({ role }) {
       subtitle: "Continue learning and explore your courses.",
     },
   };
+
+  const instructorPages = {
+    "/instructor/my-courses": {
+      title: "My Courses",
+      subtitle: "Manage and track your courses.",
+    },
+    "/instructor/course-builder": {
+      title: "Course Builder",
+      subtitle: "Create and manage your course content.",
+    },
+    "/instructor/curriculum/lesson-editor": {
+      title: "Lesson editor",
+      subtitle:
+        "Add lesson content, learning materials and a short knowledge check.",
+    },
+    "/instructor/curriculum": {
+      title: "Curriculum",
+      subtitle: "Organize your course modules and lessons.",
+    },
+    "/instructor/assignments": {
+      title: "Assignments & Grading",
+      subtitle: "Review assignments and manage grading.",
+    },
+    "/instructor/learners": {
+      title: "Learners",
+      subtitle: "View and manage your learners.",
+    },
+    "/instructor/earnings": {
+      title: "Earnings",
+      subtitle: "Track your course earnings.",
+    },
+    "/instructor/messages": {
+      title: "Messages",
+      subtitle: "Manage your conversations.",
+    },
+    "/instructor/settings": {
+      title: "Settings",
+      subtitle: "Manage your account settings.",
+    },
+  };
+
+  const instructorPage = Object.entries(instructorPages).find(
+    ([path]) =>
+      location.pathname === path || location.pathname.startsWith(`${path}/`),
+  );
+
   const currentNavbarContent =
-    role === "learner" && location.pathname === "/learner/explore-courses"
-      ? {
-          title: "Explore courses",
-          subtitle:
-            "Discover your next skill and learn from industry experts.",
-        }
-      : role === "learner" && location.pathname === "/learner/my-learning"
+    role === "instructor"
+      ? instructorPage?.[1] || navbarContent.instructor
+      : role === "learner" && location.pathname === "/learner/explore-courses"
         ? {
-            title: "My Learning",
-            subtitle: learningSubtitle,
+            title: "Explore courses",
+            subtitle:
+              "Discover your next skill and learn from industry experts.",
           }
-        : role === "learner" && location.pathname === "/learner/assignments"
+        : role === "learner" && location.pathname === "/learner/my-learning"
           ? {
-              title: "Assignments & grades",
-              subtitle: "Track deadlines, submit your work and review instructor feedback.",
+              title: "My Learning",
+              subtitle: learningSubtitle,
             }
-        : navbarContent[role];
+          : role === "learner" && location.pathname === "/learner/assignments"
+            ? {
+                title: "Assignments & grades",
+                subtitle:
+                  "Track deadlines, submit your work and review instructor feedback.",
+              }
+            : navbarContent[role];
 
   return (
     <div className="min-h-screen w-full bg-[#f5f5f5]">
@@ -103,9 +151,7 @@ function MainLayout({ role }) {
               "/learner/explore-courses",
               "/learner/my-learning",
               "/learner/assignments",
-            ].includes(
-              location.pathname,
-            )
+            ].includes(location.pathname)
           }
           isSidebarOpen={isSidebarOpen}
           onToggleSidebar={() => setIsSidebarOpen((isOpen) => !isOpen)}

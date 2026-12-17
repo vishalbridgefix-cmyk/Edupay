@@ -1,3 +1,4 @@
+import { extname } from "path";
 import Joi from "joi";
 import { validationMessages } from "../constants/messages.js";
 import { HttpStatusCode } from "../constants/httpStatus.js";
@@ -167,6 +168,59 @@ export const validateUpdateAssignment = (req, res, next) => {
   }
 
   req.body = value;
+
+  next();
+};
+const assignmentFileTypes = {
+  pdf: {
+    extensions: [".pdf"],
+    mimeTypes: ["application/pdf"],
+  },
+  ppt: {
+    extensions: [".ppt", ".pptx"],
+    mimeTypes: [
+      "application/vnd.ms-powerpoint",
+      "application/vnd.openxmlformats-officedocument.presentationml.presentation",
+    ],
+  },
+  video: {
+    extensions: [".mp4", ".mov", ".m4v", ".webm", ".avi"],
+    mimeTypes: [
+      "video/mp4",
+      "video/quicktime",
+      "video/webm",
+      "video/x-msvideo",
+      "video/x-m4v",
+    ],
+  },
+};
+
+export const validateAssignmentFile = (req, res, next) => {
+  const file = req.file;
+
+  if (!file) {
+    return res.status(HttpStatusCode.BAD_REQUEST).json({
+      success: false,
+      message: "Assignment file is required",
+    });
+  }
+
+  const extension = extname(file.originalname).toLowerCase();
+
+  const fileType = Object.values(assignmentFileTypes).find((type) =>
+    type.extensions.includes(extension),
+  );
+
+  const validMimeType =
+    file.mimetype === "application/octet-stream" ||
+    fileType?.mimeTypes.includes(file.mimetype);
+
+  if (!fileType || !validMimeType) {
+    return res.status(HttpStatusCode.BAD_REQUEST).json({
+      success: false,
+      message: "Invalid assignment file type",
+    });
+  }
 
   next();
 };

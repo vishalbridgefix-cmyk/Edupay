@@ -46,7 +46,39 @@ export const uploadLessonFile = async (file, fieldName) => {
     publicId: result.public_id,
   };
 };
+export const uploadAssignmentFile = async (file, format) => {
+  const resourceType = format === "video" ? "video" : "raw";
+  const extension = extname(file.originalname).toLowerCase();
+  const publicId = `assignment-${randomUUID()}${
+    resourceType === "raw" ? extension : ""
+  }`;
 
+  const result = await uploadToCloudinary(
+    file.buffer,
+    "EduPay/assignments",
+    {
+      resourceType,
+      publicId,
+    },
+  );
+
+  return {
+    url: result.secure_url,
+    publicId: result.public_id,
+  };
+};
+export const deleteCloudinaryVideoFile = (publicId) =>
+  cloudinary.uploader.destroy(publicId, {
+    resource_type: "video",
+  });
+
+export const deleteCloudinaryAssignmentFile = (publicId, format) => {
+  if (!publicId) return null;
+
+  return format === "video"
+    ? deleteCloudinaryVideoFile(publicId)
+    : deleteCloudinaryRawFile(publicId);
+};
 export const deleteCloudinaryRawFile = (publicId) =>
   cloudinary.uploader.destroy(publicId, {
     resource_type: "raw",

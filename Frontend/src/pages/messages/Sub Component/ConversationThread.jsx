@@ -11,7 +11,7 @@ function ConversationThread({ conversation, onSendMessage, onBack }) {
   const [draft, setDraft] = useState("");
   const [sending, setSending] = useState(false);
   const [sendError, setSendError] = useState("");
-  const messages = conversation.messages || [];
+  const messages = conversation?.messages || [];
 
   const handleSubmit = async (event) => {
     event.preventDefault();
@@ -44,24 +44,24 @@ function ConversationThread({ conversation, onSendMessage, onBack }) {
             <ArrowLeft size={17} />
           </button>
           <span
-            className={`relative flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-[12px] font-semibold ${conversation.avatarClass}`}
+            className={`relative flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-[12px] font-semibold ${conversation?.avatarClass || ""}`}
           >
-            {conversation.initials}
-            {conversation.online && (
+            {conversation?.initials}
+            {conversation?.online && (
               <span className="absolute bottom-0 right-0 h-2.5 w-2.5 rounded-full border-2 border-white bg-emerald-500" />
             )}
           </span>
           <span className="min-w-0">
             <span className="block truncate text-[12px] font-semibold text-[#30313a]">
-              {conversation.name}
+              {conversation?.name || "User"}
             </span>
             <span className="mt-0.5 block truncate text-[10px] text-gray-400">
-              {conversation.online ? (
+              {conversation?.online ? (
                 <span className="font-medium text-emerald-600">
-                  Online · {conversation.role}
+                  Online · {conversation?.role || "User"}
                 </span>
               ) : (
-                `${conversation.lastActive} · ${conversation.role}`
+                `${conversation?.lastActive || "Offline"} · ${conversation?.role || "User"}`
               )}
             </span>
           </span>
@@ -87,26 +87,26 @@ function ConversationThread({ conversation, onSendMessage, onBack }) {
         {messages.length ? (
           messages.map((message) => (
             <div
-              key={message.id}
-              className={`flex ${message.sender === "me" ? "justify-end" : "justify-start"}`}
+              key={message?.id}
+              className={`flex ${message?.sender === "me" ? "justify-end" : "justify-start"}`}
             >
               <div
                 className={`max-w-[85%] rounded-2xl px-3 py-2.5 sm:max-w-[70%] ${
-                  message.sender === "me"
+                  message?.sender === "me"
                     ? "rounded-br-md bg-[#6955e8] text-white"
                     : "rounded-bl-md bg-[#f5f6fa] text-[#3e404a]"
                 }`}
               >
                 <p className="whitespace-pre-wrap break-words text-[12px] leading-[1.55]">
-                  {message.text}
+                  {message?.text || ""}
                 </p>
                 <p
                   className={`mt-1 text-right text-[10px] ${
-                    message.sender === "me" ? "text-violet-100" : "text-gray-400"
+                    message?.sender === "me" ? "text-violet-100" : "text-gray-400"
                   }`}
                 >
-                  {message.time}
-                  {message.sender === "me" ? " · ✓" : ""}
+                  {message?.time || ""}
+                  {message?.sender === "me" ? " · ✓" : ""}
                 </p>
               </div>
             </div>
@@ -114,7 +114,7 @@ function ConversationThread({ conversation, onSendMessage, onBack }) {
         ) : (
           <div className="flex flex-1 items-center justify-center text-center">
             <p className="max-w-xs text-xs leading-5 text-gray-400">
-              This is the start of your conversation with {conversation.name}.
+              This is the start of your conversation with {conversation?.name || "User"}.
               Send a message to say hello.
             </p>
           </div>

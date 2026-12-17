@@ -10,31 +10,31 @@ const isValidUserId = (userId) =>
   Boolean(userId && mongoose.Types.ObjectId.isValid(userId));
 
 const formatContact = (user) => ({
-  id: user._id,
-  name: user.fullName,
-  role: user.role,
-  profileImage: user.ProfileImage || "",
+  id: user?._id,
+  name: user?.fullName,
+  role: user?.role,
+  profileImage: user?.ProfileImage || "",
 });
 
 const formatConversation = (conversation, currentUserId) => {
   const currentUserIdString = String(currentUserId);
-  const partner = conversation.participants.find(
-    (participant) => String(participant._id) !== currentUserIdString,
+  const partner = conversation?.participants?.find(
+    (participant) => String(participant?._id) !== currentUserIdString,
   );
 
   return {
-    id: conversation._id,
+    id: conversation?._id,
     partner: partner
       ? {
-          id: partner._id,
-          name: partner.fullName,
-          role: partner.role,
-          profileImage: partner.ProfileImage || "",
+          id: partner?._id,
+          name: partner?.fullName,
+          role: partner?.role,
+          profileImage: partner?.ProfileImage || "",
         }
       : null,
-    lastMessageText: conversation.lastMessageText,
-    lastMessageAt: conversation.lastMessageAt,
-    unreadCount: conversation.unreadCounts.get(currentUserIdString) || 0,
+    lastMessageText: conversation?.lastMessageText,
+    lastMessageAt: conversation?.lastMessageAt,
+    unreadCount: conversation?.unreadCounts?.get(currentUserIdString) || 0,
   };
 };
 
@@ -139,7 +139,7 @@ export const startConversation = async (req, res) => {
     if (!isEligiblePartner) {
       return res.status(HttpStatusCode.FORBIDDEN).json({
         success: false,
-        message: "Messaging is only available between enrolled learners and their instructors.",
+        message: Messages.MESSAGING_NOT_AVAILABLE,
       });
     }
 
@@ -222,8 +222,8 @@ export const getConversationMessages = async (req, res) => {
       });
     }
 
-    const partner = conversation.participants.find(
-      (participant) => String(participant._id) !== String(userId),
+    const partner = conversation?.participants?.find(
+      (participant) => String(participant?._id) !== String(userId),
     );
     const partnerIds = await getEligibleMessagePartnerIds(userId, role);
     const canAccessConversation = partnerIds.some(

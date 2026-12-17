@@ -6,6 +6,7 @@ import tokenBlacklistModel from "../models/tokenBlacklist.model.js";
 import { Conversation, Message } from "../models/conversation.model.js";
 import { validateMessagePayload } from "../validations/message.validation.js";
 import { isEligibleMessagePair } from "../services/message.service.js";
+import { Messages } from "../constants/messages.js";
 
 const isAllowedOrigin = (origin) => {
   const configuredOrigins = (process.env.FRONTEND_URL || "http://localhost:5173")
@@ -27,7 +28,7 @@ const getSocketUser = async (socket) => {
   const token = socket.handshake.auth?.token;
 
   if (typeof token !== "string" || !token) {
-    throw new Error("Authentication token is required.");
+    throw new Error(Messages.SOCKET_AUTH_REQUIRED);
   }
 
   const blacklistedToken = await tokenBlacklistModel
@@ -36,7 +37,7 @@ const getSocketUser = async (socket) => {
     .lean();
 
   if (blacklistedToken) {
-    throw new Error("This authentication token has been revoked.");
+    throw new Error(Messages.SOCKET_TOKEN_REVOKED);
   }
 
   const decoded = jwt.verify(token, process.env.JWT_SECRET);
@@ -45,7 +46,7 @@ const getSocketUser = async (socket) => {
     !mongoose.Types.ObjectId.isValid(decoded.userId) ||
     !["learner", "instructor"].includes(decoded.role)
   ) {
-    throw new Error("Only authenticated learners and instructors can connect.");
+    throw new Error(Messages.SOCKET_USERS_ONLY);
   }
 
   return {
@@ -69,7 +70,7 @@ export const initializeMessageSocket = (httpServer) => {
       socket.data.user = await getSocketUser(socket);
       next();
     } catch (error) {
-      next(new Error(error.message || "Socket authentication failed."));
+      next(new Error(error?.message || Messages.SOCKET_AUTH_FAILED));
     }
   });
 
@@ -90,7 +91,7 @@ export const initializeMessageSocket = (httpServer) => {
         if (error) {
           respond({
             success: false,
-            message: error.details[0]?.message || "Invalid message payload.",
+            message: error.details[0]?.message || Messages.INVALID_MESSAGE_PAYLOAD,
           });
           return;
         }
@@ -104,7 +105,7 @@ export const initializeMessageSocket = (httpServer) => {
         if (!conversation) {
           respond({
             success: false,
-            message: "Conversation not found or access denied.",
+            message: Messages.CONVERSATION_ACCESS_DENIED,
           });
           return;
         }
@@ -116,7 +117,7 @@ export const initializeMessageSocket = (httpServer) => {
         if (!recipientId) {
           respond({
             success: false,
-            message: "Conversation recipient was not found.",
+            message: Messages.CONVERSATION_RECIPIENT_NOT_FOUND,
           });
           return;
         }
@@ -132,7 +133,7 @@ export const initializeMessageSocket = (httpServer) => {
         if (!eligible) {
           respond({
             success: false,
-            message: "Messaging is only available between enrolled learners and their instructors.",
+            message: Messages.MESSAGING_NOT_AVAILABLE,
           });
           return;
         }
@@ -176,7 +177,7 @@ export const initializeMessageSocket = (httpServer) => {
         console.error("Socket Message Send Error:", error);
         respond({
           success: false,
-          message: "Unable to send message.",
+          message: Messages.MESSAGE_SEND_FAILED,
         });
       }
     });

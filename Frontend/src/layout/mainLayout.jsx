@@ -122,9 +122,6 @@ function MainLayout({ role }) {
               currentNavbarContent?.title,
             )
           }
-          hideSearchOnMobile={
-            !isDashboardPage
-          }
           hideSearch={!isDashboardPage}
           isSidebarOpen={isSidebarOpen}
           onToggleSidebar={() => setIsSidebarOpen((isOpen) => !isOpen)}

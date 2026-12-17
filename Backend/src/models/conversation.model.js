@@ -1,4 +1,5 @@
 import mongoose from "mongoose";
+import { Messages } from "../constants/messages.js";
 
 const conversationSchema = new mongoose.Schema(
   {
@@ -18,7 +19,7 @@ const conversationSchema = new mongoose.Schema(
             String(participants[0]) !== String(participants[1])
           );
         },
-        message: "A conversation must have two distinct participants.",
+        message: Messages.CONVERSATION_DISTINCT_PARTICIPANTS,
       },
     },
     participantKey: {

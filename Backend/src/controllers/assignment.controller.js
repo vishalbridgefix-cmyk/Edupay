@@ -5,7 +5,16 @@ import Course from "../models/course.model.js";
 import Enrollment from "../models/enrollment.model.js";
 import { HttpStatusCode } from "../constants/httpStatus.js";
 import { Messages } from "../constants/messages.js";
-
+import { extname } from "path";
+import {
+  uploadAssignmentFile as uploadAssignmentFileToCloudinary,
+  deleteCloudinaryAssignmentFile,
+} from "../utils/uploadToCloudinary.js";
+const assignmentFileExtensions = {
+  video: [".mp4", ".mov", ".m4v", ".webm", ".avi"],
+  pdf: [".pdf"],
+  ppt: [".ppt", ".pptx"],
+};
 // Allowed Assignment Fields
 const allowedFields = [
   "title",
@@ -31,7 +40,7 @@ const verifyModuleOwnership = async (moduleId, instructorId) => {
   if (!module) {
     return { error: "MODULE_NOT_FOUND" };
   }
-
+ 
   const course = await Course.findOne({
     _id: module.courseId,
     instructor: instructorId,
@@ -217,7 +226,108 @@ const getAssignmentById = async (req, res) => {
     });
   }
 };
+// Upload Assignment File
+const uploadAssignmentFile = async (req, res) => {
+  try {
+    const { assignmentId } = req.params;
+    const instructorId = req.user?.userId;
 
+    if (!instructorId) {
+      return res.status(HttpStatusCode.UNAUTHORIZED).json({
+        success: false,
+        message: Messages.INSTRUCTOR_ID_NOT_FOUND,
+      });
+    }
+
+    if (!mongoose.Types.ObjectId.isValid(assignmentId)) {
+      return res.status(HttpStatusCode.BAD_REQUEST).json({
+        success: false,
+        message: Messages.INVALID_ID,
+      });
+    }
+
+    const assignment = await Assignment.findById(assignmentId);
+
+    if (!assignment) {
+      return res.status(HttpStatusCode.NOT_FOUND).json({
+        success: false,
+        message: Messages.ASSIGNMENT_NOT_FOUND,
+      });
+    }
+
+    const result = await verifyModuleOwnership(
+      assignment.moduleId,
+      instructorId,
+    );
+
+    if (result.error === "MODULE_NOT_FOUND") {
+      return res.status(HttpStatusCode.NOT_FOUND).json({
+        success: false,
+        message: Messages.MODULE_NOT_FOUND,
+      });
+    }
+
+    if (result.error === "UNAUTHORIZED") {
+      return res.status(HttpStatusCode.FORBIDDEN).json({
+        success: false,
+        message: Messages.ASSIGNMENT_UNAUTHORIZED,
+      });
+    }
+
+    if (!req.file) {
+      return res.status(HttpStatusCode.BAD_REQUEST).json({
+        success: false,
+        message: "Assignment file is required",
+      });
+    }
+
+    if (assignment.format === "github") {
+      return res.status(HttpStatusCode.BAD_REQUEST).json({
+        success: false,
+        message: "GitHub assignments do not support file uploads",
+      });
+    }
+
+    const extension = extname(req.file.originalname).toLowerCase();
+
+    if (!assignmentFileExtensions[assignment.format]?.includes(extension)) {
+      return res.status(HttpStatusCode.BAD_REQUEST).json({
+        success: false,
+        message: "Uploaded file does not match the assignment format",
+      });
+    }
+
+    const oldPublicId = assignment.publicId;
+    const oldFormat = assignment.format;
+
+    const uploadedFile = await uploadAssignmentFileToCloudinary(
+      req.file,
+      assignment.format,
+    );
+
+    assignment.url = uploadedFile.url;
+    assignment.publicId = uploadedFile.publicId;
+
+    await assignment.save();
+
+    if (oldPublicId && oldPublicId !== uploadedFile.publicId) {
+      await deleteCloudinaryAssignmentFile(oldPublicId, oldFormat);
+    }
+
+    return res.status(HttpStatusCode.SUCCESS).json({
+      success: true,
+      message: "Assignment file uploaded successfully",
+      data: assignment,
+    });
+  } catch (error) {
+    console.error("Upload Assignment File Error:", error);
+
+    return res.status(HttpStatusCode.INTERNAL_SERVER_ERROR).json({
+      success: false,
+      message: Messages.INTERNAL_SERVER_ERROR,
+    });
+  }
+};
 // Update Assignment
 const updateAssignment = async (req, res) => {
   try {
@@ -247,7 +357,6 @@ const updateAssignment = async (req, res) => {
       });
     }
 
-    // Verify the instructor owns the course this assignment belongs to
     const result = await verifyModuleOwnership(
       assignment.moduleId,
       instructorId,
@@ -267,15 +376,29 @@ const updateAssignment = async (req, res) => {
       });
     }
 
-    // Update allowed fields only
+    const oldFormat = assignment.format;
+    const oldPublicId = assignment.publicId;
+    const formatChanged =
+      req.body.format !== undefined && req.body.format !== oldFormat;
+
     allowedFields.forEach((field) => {
       if (req.body[field] !== undefined) {
         assignment[field] = req.body[field];
       }
     });
 
+    if (formatChanged) {
+      assignment.url =
+        assignment.format === "github" ? req.body.url || null : null;
+      assignment.publicId = null;
+    }
+
     assignment.status = "publish";
     await assignment.save();
+
+    if (formatChanged && oldPublicId) {
+      await deleteCloudinaryAssignmentFile(oldPublicId, oldFormat);
+    }
 
     return res.status(HttpStatusCode.SUCCESS).json({
       success: true,
@@ -302,7 +425,6 @@ const updateAssignment = async (req, res) => {
       });
   }
 };
-
 // Delete Assignment
 const deleteAssignment = async (req, res) => {
   try {
@@ -349,6 +471,13 @@ const deleteAssignment = async (req, res) => {
         success: false,
         message: Messages.ASSIGNMENT_UNAUTHORIZED,
       });
+    }
+
+    if (assignment.publicId) {
+      await deleteCloudinaryAssignmentFile(
+        assignment.publicId,
+        assignment.format,
+      );
     }
 
     await assignment.deleteOne();
@@ -530,6 +659,7 @@ export {
   createAssignment,
   getAssignmentsByModule,
   getAssignmentById,
+  uploadAssignmentFile,
   updateAssignment,
   deleteAssignment,
   getLearnerAssignments,

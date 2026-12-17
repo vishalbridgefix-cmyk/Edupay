@@ -13,6 +13,9 @@ function CourseOutline({
   onAddLesson,
   onDeleteModule,
   onDeleteLesson,
+  onAddAssignment,
+  onUpdateAssignment,
+  onDeleteAssignment,
 }) {
   const [showForm, setShowForm] = useState(false);
   const [title, setTitle] = useState("");
@@ -129,6 +132,9 @@ function CourseOutline({
               onAddLesson={() => onAddLesson(module?._id)}
               onDeleteModule={onDeleteModule}
               onDeleteLesson={onDeleteLesson}
+              onAddAssignment={onAddAssignment}
+              onUpdateAssignment={onUpdateAssignment}
+              onDeleteAssignment={onDeleteAssignment}
             />
           ))}
         </div>

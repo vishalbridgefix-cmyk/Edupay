@@ -3,8 +3,10 @@ dotenv.config();
 
 import server from "./src/app.js";
 import connectTODb from "./src/config/db.js";
+import { initializeMessageSocket } from "./src/socket/messageSocket.js";
 
-connectTODb();
+await connectTODb();
+initializeMessageSocket(server);
 
 const PORT = process.env.PORT;
 

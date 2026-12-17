@@ -20,6 +20,7 @@ import Curriculum from "../pages/instructor/Curriculum";
 import { CurriculumOverview } from "../components/curriculum/CurriculumOverview.jsx";
 import { CurriculumLessonEditor } from "../components/curriculum/CurriculumLessonEditor.jsx";
 import Settings from "../pages/Settings/Settings.jsx"
+import Messages from "../pages/messages/Messages.jsx";
 
 function AppRoutes() {
   const dispatch = useDispatch();
@@ -103,7 +104,7 @@ function AppRoutes() {
         },
         {
           path: "messages",
-          element: <h1>Coming Soon ....</h1>,
+          element: <Messages />,
         },
         {
           path: "certificates",
@@ -138,6 +139,10 @@ function AppRoutes() {
         {
           path: "learners",
           element: <Learners />,
+        },
+        {
+          path: "messages",
+          element: <Messages />,
         },
         {
           path: "course-builder",

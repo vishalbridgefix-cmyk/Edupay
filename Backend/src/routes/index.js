@@ -13,6 +13,7 @@ import enrollmentRoutes from "./enrollment.routes.js";
 import instructorAssignmentRoutes, {
   assignmentRoutes,
 } from "./assignment.routes.js";
+import messageRoutes from "./message.routes.js";
 
 
 const router = express.Router();
@@ -28,5 +29,6 @@ router.use("/instructor/modules", moduleRoutes);
 router.use("/instructor/lessons", lessonRoutes);
 router.use("/instructor/assignments", instructorAssignmentRoutes);
 router.use("/instructor/learners", instructorLearnerRoutes);
+router.use("/messages", messageRoutes);
 
 export default router;

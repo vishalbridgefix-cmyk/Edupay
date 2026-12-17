@@ -67,10 +67,20 @@ function MainLayout({ role }) {
               title: "Settings",
               subtitle: "Manage your profile and account information.",
             }
+        : role === "learner" && location.pathname === "/learner/messages"
+          ? {
+              title: "Messages",
+              subtitle: "Connect with your instructors and learning community.",
+            }
         : role === "instructor" && location.pathname === "/instructor/settings"
           ? {
               title: "Settings",
               subtitle: "Manage your profile and account information.",
+            }
+        : role === "instructor" && location.pathname === "/instructor/messages"
+          ? {
+              title: "Messages",
+              subtitle: "Connect with your learners and teaching community.",
             }
         : navbarContent[role];
 
@@ -104,6 +114,7 @@ function MainLayout({ role }) {
               "My Learning",
               "Assignments & grades",
               "Settings",
+              "Messages",
             ].includes(currentNavbarContent?.title)
           }
           keepTitleOnOneLineOnMobile={

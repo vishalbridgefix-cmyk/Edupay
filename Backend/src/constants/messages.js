@@ -80,6 +80,19 @@ export const Messages = Object.freeze({
 
   // Authorization Messages
   INSTRUCTOR_ONLY: "Only instructors can manage courses",
+  MESSAGING_NOT_AVAILABLE:
+    "Messaging is only available between enrolled learners and their instructors.",
+  CONVERSATION_DISTINCT_PARTICIPANTS:
+    "A conversation must have two distinct participants.",
+  SOCKET_AUTH_REQUIRED: "Authentication token is required.",
+  SOCKET_TOKEN_REVOKED: "This authentication token has been revoked.",
+  SOCKET_USERS_ONLY:
+    "Only authenticated learners and instructors can connect.",
+  SOCKET_AUTH_FAILED: "Socket authentication failed.",
+  INVALID_MESSAGE_PAYLOAD: "Invalid message payload.",
+  CONVERSATION_ACCESS_DENIED: "Conversation not found or access denied.",
+  CONVERSATION_RECIPIENT_NOT_FOUND: "Conversation recipient was not found.",
+  MESSAGE_SEND_FAILED: "Unable to send message.",
 
   // User Messages
   USER_FETCHED: "User Fetched successfully",

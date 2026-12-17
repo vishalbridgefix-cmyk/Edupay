@@ -44,20 +44,6 @@ export const registerUser = (registerData, navigate) => async () => {
   }
 };
 
-export const uploadProfileImage = (image) => async () => {
-  try {
-    const formData = new FormData();
-    formData.append("image", image);
-    const response = await api.post(API_URL.Auth.uploadImg, formData);
-    if (response?.status === STATUS_CODES.OK) {
-      toast.success(response?.data?.message);
-      return response?.data?.data?.imageUrl;
-    }
-  } catch (error) {
-    toast.error(error.response?.data?.message);
-  }
-};
-
 export const loginUser = (data, navigate) => async (dispatch) => {
   try {
     const response = await api.post(API_URL.Auth.login, data);

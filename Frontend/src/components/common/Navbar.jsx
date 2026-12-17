@@ -10,7 +10,6 @@ function Navbar({
   hideTitleOnMobile = false,
   hideSubtitleOnMobile = false,
   keepTitleOnOneLineOnMobile = false,
-  hideSearchOnMobile = false,
   hideSearch = false,
   isSidebarOpen,
   onToggleSidebar,

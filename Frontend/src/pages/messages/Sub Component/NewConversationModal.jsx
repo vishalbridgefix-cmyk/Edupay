@@ -41,25 +41,25 @@ function NewConversationModal({
         </header>
 
         <div className="mt-2 max-h-72 overflow-y-auto">
-          {contacts.length ? (
-            contacts.map((contact) => (
+          {contacts?.length ? (
+            contacts?.map((contact) => (
               <button
-                key={contact.id}
+                key={contact?.id}
                 type="button"
-                onClick={() => onSelectContact(contact)}
+                onClick={() => onSelectContact?.(contact)}
                 className="flex w-full items-center gap-3 rounded-xl px-2 py-3 text-left transition hover:bg-gray-50"
               >
                 <span
-                  className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-[12px] font-semibold ${contact.avatarClass}`}
+                  className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-[12px] font-semibold ${contact?.avatarClass || ""}`}
                 >
-                  {contact.initials}
+                  {contact?.initials || "U"}
                 </span>
                 <span>
                   <span className="block text-[12px] font-semibold text-gray-700">
-                    {contact.name}
+                    {contact?.name || "User"}
                   </span>
                   <span className="mt-0.5 block text-[11px] text-gray-400">
-                    {contact.role}
+                    {contact?.role || "User"}
                   </span>
                 </span>
               </button>

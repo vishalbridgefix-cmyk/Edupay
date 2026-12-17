@@ -1,7 +1,7 @@
 import { MessageCircle, Plus, Search } from "lucide-react";
 
 function ConversationList({
-  conversations,
+  conversations = [],
   selectedId,
   search,
   onSearchChange,
@@ -40,37 +40,37 @@ function ConversationList({
       </div>
 
       <div className="min-h-0 flex-1 overflow-y-auto p-2">
-        {conversations.length ? (
-          conversations.map((conversation) => {
+        {conversations?.length ? (
+          conversations?.map((conversation) => {
             const latestMessage =
-              conversation.messages[conversation.messages.length - 1];
+              conversation?.messages?.[conversation?.messages?.length - 1];
             const preview =
-              conversation.lastMessage || latestMessage?.text || "Start a conversation";
+              conversation?.lastMessage || latestMessage?.text || "Start a conversation";
 
             return (
               <button
-                key={conversation.id}
+                key={conversation?.id}
                 type="button"
-                onClick={() => onSelect(conversation.id)}
-                aria-current={selectedId === conversation.id ? "true" : undefined}
+                onClick={() => onSelect?.(conversation?.id)}
+                aria-current={selectedId === conversation?.id ? "true" : undefined}
                 className={`flex w-full items-center gap-2.5 rounded-xl px-2.5 py-3 text-left transition ${
-                  selectedId === conversation.id
+                  selectedId === conversation?.id
                     ? "bg-[#f3f0ff]"
                     : "hover:bg-gray-50"
                 }`}
               >
                 <span
-                  className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-[12px] font-semibold ${conversation.avatarClass}`}
+                  className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-[12px] font-semibold ${conversation?.avatarClass || ""}`}
                 >
-                  {conversation.initials}
+                  {conversation?.initials || "U"}
                 </span>
                 <span className="min-w-0 flex-1">
                   <span className="flex items-center justify-between gap-2">
                     <span className="truncate text-[12px] font-semibold text-[#30313a]">
-                      {conversation.name}
+                      {conversation?.name || "User"}
                     </span>
                     <span className="shrink-0 text-[10px] text-gray-400">
-                      {conversation.lastMessageTime ||
+                      {conversation?.lastMessageTime ||
                         (latestMessage?.time === "Yesterday"
                           ? "1d"
                           : latestMessage?.time || "")}
@@ -80,9 +80,9 @@ function ConversationList({
                     <span className="truncate text-[10px] text-gray-500">
                       {preview}
                     </span>
-                    {conversation.unread > 0 && (
+                    {conversation?.unread > 0 && (
                       <span className="flex h-4 min-w-4 shrink-0 items-center justify-center rounded-full bg-violet-600 px-1 text-[9px] font-semibold text-white">
-                        {conversation.unread}
+                        {conversation?.unread}
                       </span>
                     )}
                   </span>

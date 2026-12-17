@@ -32,7 +32,7 @@ const emptyProfile = {
 
 function Settings() {
   const dispatch = useDispatch();
-  const { user, token } = useSelector((state) => state.auth);
+  const { user, token } = useSelector((state) => state?.auth || {});
   const imageInputRef = useRef(null);
 
   const [profile, setProfile] = useState(emptyProfile);
@@ -92,13 +92,13 @@ function Settings() {
       return;
     }
 
-    if (!file.type.startsWith("image/")) {
+    if (!file?.type?.startsWith("image/")) {
       toast.error("Please select a valid image.");
       if (event?.target) event.target.value = "";
       return;
     }
 
-    if (file.size > 5 * 1024 * 1024) {
+    if (file?.size > 5 * 1024 * 1024) {
       toast.error("Profile image must be less than 5MB.");
       if (event?.target) event.target.value = "";
       return;
@@ -109,9 +109,9 @@ function Settings() {
   };
 
   const handleSubmit = async (event) => {
-    event.preventDefault();
+    event?.preventDefault?.();
 
-    if (!profile?.fullName?.trim() || profile.fullName.trim().length < 2) {
+    if (!profile?.fullName?.trim() || profile?.fullName?.trim().length < 2) {
       toast.error("Full name must be at least 2 characters.");
       return;
     }
@@ -162,8 +162,8 @@ function Settings() {
         setIsEditing(false);
 
         const updatedUser = {
-          ...user,
-          ...updatedProfile,
+          ...(user || {}),
+          ...(updatedProfile || {}),
           name: updatedProfile?.fullName,
         };
         localStorage.setItem("user", JSON.stringify(updatedUser));
@@ -184,19 +184,21 @@ function Settings() {
     profile?.fullName
       ?.split(" ")
       .filter(Boolean)
-      .map((name) => name[0])
+      .map((name) => name?.[0])
       .join("")
       .slice(0, 2)
       .toUpperCase() || "U";
 
-  const formattedCreatedAt = profile?.createdAt
-    ? new Intl.DateTimeFormat(undefined, {
-        dateStyle: "medium",
-      }).format(new Date(profile?.createdAt))
-    : "-";
+  const createdAt = profile?.createdAt ? new Date(profile.createdAt) : null;
+  const formattedCreatedAt =
+    createdAt && !Number.isNaN(createdAt?.getTime())
+      ? new Intl.DateTimeFormat(undefined, {
+          dateStyle: "medium",
+        }).format(createdAt)
+      : "-";
 
   const handleCancelEdit = () => {
-    setProfile(originalProfile);
+    setProfile(originalProfile || emptyProfile);
     setImagePreview(originalProfile?.profileImage || "");
     setSelectedImage(null);
     setIsEditing(false);

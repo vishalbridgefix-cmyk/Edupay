@@ -58,51 +58,51 @@ const getErrorMessage = (error, fallback) => {
 };
 
 const normalizeContact = (contact) => ({
-  id: String(contact.id || contact._id),
-  name: contact.name || contact.fullName || "User",
-  role: getRoleLabel(contact.role),
-  initials: getInitials(contact.name || contact.fullName),
-  avatarClass: getAvatarClass(contact.role),
-  profileImage: contact.profileImage || contact.ProfileImage || "",
+  id: String(contact?.id || contact?._id || ""),
+  name: contact?.name || contact?.fullName || "User",
+  role: getRoleLabel(contact?.role),
+  initials: getInitials(contact?.name || contact?.fullName),
+  avatarClass: getAvatarClass(contact?.role),
+  profileImage: contact?.profileImage || contact?.ProfileImage || "",
 });
 
 const normalizeConversation = (conversation) => {
-  const partner = conversation.partner || {};
-  const partnerRole = partner.role || "user";
-  const partnerName = partner.name || partner.fullName || "User";
+  const partner = conversation?.partner || {};
+  const partnerRole = partner?.role || "user";
+  const partnerName = partner?.name || partner?.fullName || "User";
 
   return {
-    id: String(conversation.id || conversation._id),
-    partnerId: String(partner.id || partner._id || ""),
+    id: String(conversation?.id || conversation?._id || ""),
+    partnerId: String(partner?.id || partner?._id || ""),
     name: partnerName,
     role: getRoleLabel(partnerRole),
     initials: getInitials(partnerName),
     avatarClass: getAvatarClass(partnerRole),
-    profileImage: partner.profileImage || partner.ProfileImage || "",
+    profileImage: partner?.profileImage || partner?.ProfileImage || "",
     online: false,
     lastActive: "Offline",
-    unread: Number(conversation.unreadCount) || 0,
-    lastMessage: conversation.lastMessageText || "",
-    lastMessageTime: formatConversationTime(conversation.lastMessageAt),
+    unread: Number(conversation?.unreadCount) || 0,
+    lastMessage: conversation?.lastMessageText || "",
+    lastMessageTime: formatConversationTime(conversation?.lastMessageAt),
     messages: [],
   };
 };
 
 const normalizeMessage = (message, currentUserId) => {
-  const sender = message.senderId || message.sender;
+  const sender = message?.senderId || message?.sender;
   const senderId =
     typeof sender === "object" && sender !== null ? sender._id : sender;
 
   return {
-    id: String(message.id || message._id),
+    id: String(message?.id || message?._id || ""),
     sender: String(senderId) === String(currentUserId) ? "me" : "them",
-    text: message.text,
-    time: formatMessageTime(message.createdAt),
+    text: message?.text || "",
+    time: formatMessageTime(message?.createdAt),
   };
 };
 
 function Messages() {
-  const { user, token } = useSelector((state) => state.auth);
+  const { user, token } = useSelector((state) => state?.auth || {});
   const userId = user?._id;
   const sessionMissing = !token || !userId;
   const [contacts, setContacts] = useState([]);
@@ -130,7 +130,7 @@ function Messages() {
 
   const fetchConversations = useCallback(async () => {
     const response = await api.get("/messages/conversations");
-    const records = response.data?.data;
+    const records = response?.data?.data;
 
     if (!Array.isArray(records)) {
       throw new Error("The conversations response was invalid.");
@@ -145,7 +145,7 @@ function Messages() {
         `/messages/conversations/${conversationId}/messages`,
         { signal },
       );
-      const records = response.data?.data;
+      const records = response?.data?.data;
 
       if (!Array.isArray(records)) {
         throw new Error("The message history response was invalid.");
@@ -183,7 +183,7 @@ function Messages() {
           api.get("/messages/contacts", { signal: controller.signal }),
           fetchConversations(),
         ]);
-        const contactRecords = contactsResponse.data?.data;
+        const contactRecords = contactsResponse?.data?.data;
 
         if (!Array.isArray(contactRecords)) {
           throw new Error("The contacts response was invalid.");
@@ -268,7 +268,7 @@ function Messages() {
     };
 
     const handleNewMessage = (record) => {
-      const conversationId = String(record.conversationId);
+      const conversationId = String(record?.conversationId || "");
       const message = normalizeMessage(record, userId);
       const isActiveConversation = selectedIdRef.current === conversationId;
       const conversationExists = conversationsRef.current.some(
@@ -352,10 +352,10 @@ function Messages() {
 
     return conversations.filter(
       (conversation) =>
-        conversation.name.toLowerCase().includes(query) ||
-        conversation.role.toLowerCase().includes(query) ||
-        conversation.messages.some((message) =>
-          message.text.toLowerCase().includes(query),
+        conversation?.name?.toLowerCase().includes(query) ||
+        conversation?.role?.toLowerCase().includes(query) ||
+        conversation?.messages?.some((message) =>
+          message?.text?.toLowerCase().includes(query),
         ),
     );
   }, [conversations, search]);
@@ -418,7 +418,7 @@ function Messages() {
         const response = await api.post("/messages/conversations", {
           recipientId: contact.id,
         });
-        const record = response.data?.data;
+        const record = response?.data?.data;
 
         if (!record) {
           throw new Error("The new conversation response was invalid.");

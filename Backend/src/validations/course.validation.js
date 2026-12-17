@@ -1,176 +1,203 @@
+import { extname } from "path";
 import Joi from "joi";
 import { validationMessages } from "../constants/messages.js";
+import { HttpStatusCode } from "../constants/httpStatus.js";
 
-// Common Course Fields
-const courseFields = {
-    title: Joi.string()
-        .trim()
-        .min(3)
-        .max(100)
-        .messages({
-            "string.empty": validationMessages.COURSE_TITLE_REQUIRED,
-            "string.min": validationMessages.COURSE_TITLE_MIN,
-            "string.max": validationMessages.COURSE_TITLE_MAX,
-            "string.base": validationMessages.COURSE_TITLE_INVALID,
-        }),
+// Common Assignment Fields
+const assignmentFields = {
+  title: Joi.string().trim().min(3).max(100).messages({
+    "string.empty": validationMessages.ASSIGNMENT_TITLE_REQUIRED,
+    "string.min": validationMessages.ASSIGNMENT_TITLE_MIN,
+    "string.max": validationMessages.ASSIGNMENT_TITLE_MAX,
+    "string.base": validationMessages.ASSIGNMENT_TITLE_INVALID,
+  }),
 
-    description: Joi.string()
-        .trim()
-        .min(10)
-        .max(2000)
-        .messages({
-            "string.empty": validationMessages.COURSE_DESCRIPTION_REQUIRED,
-            "string.min": validationMessages.COURSE_DESCRIPTION_MIN,
-            "string.max": validationMessages.COURSE_DESCRIPTION_MAX,
-            "string.base": validationMessages.COURSE_DESCRIPTION_INVALID,
-        }),
+  instruction: Joi.string().trim().required().messages({
+    "string.empty": validationMessages.ASSIGNMENT_INSTRUCTION_REQUIRED,
+    "any.required": validationMessages.ASSIGNMENT_INSTRUCTION_REQUIRED,
+    "string.base": validationMessages.ASSIGNMENT_INSTRUCTION_INVALID,
+  }),
 
-    thumbnail: Joi.string()
-        .allow("")
-        .messages({
-            "string.base": validationMessages.THUMBNAIL_INVALID,
-        }),
+  url: Joi.when("format", {
+    is: "github",
+    then: Joi.string().uri().required().messages({
+      "string.empty": validationMessages.ASSIGNMENT_URL_REQUIRED,
+      "string.uri": validationMessages.ASSIGNMENT_URL_INVALID,
+      "any.required": validationMessages.ASSIGNMENT_URL_REQUIRED,
+    }),
+    otherwise: Joi.forbidden(),
+  }),
 
-    category: Joi.string()
-        .trim()
-        .min(1)
-        .messages({
-            "string.empty": validationMessages.COURSE_CATEGORY_REQUIRED,
-            "string.base": validationMessages.COURSE_CATEGORY_INVALID,
-        }),
+  format: Joi.string()
+    .valid("video", "github", "pdf", "ppt")
+    .required()
+    .messages({
+      "any.only": validationMessages.ASSIGNMENT_FORMAT_INVALID,
+      "any.required": validationMessages.ASSIGNMENT_FORMAT_REQUIRED,
+      "string.base": validationMessages.ASSIGNMENT_FORMAT_INVALID,
+    }),
 
-    difficultyLevel: Joi.string()
-        .valid("Beginner", "Intermediate", "Advanced")
-        .messages({
-            "any.only": validationMessages.DIFFICULTY_INVALID,
-            "string.base": validationMessages.VALUE_INVALID,
-        }),
+  duration: Joi.number().min(1).required().messages({
+    "number.base": validationMessages.ASSIGNMENT_DURATION_INVALID,
+    "number.min": validationMessages.ASSIGNMENT_DURATION_MIN,
+    "any.required": validationMessages.ASSIGNMENT_DURATION_REQUIRED,
+  }),
 
-    duration: Joi.number()
-        .positive()
-        .messages({
-            "number.base": validationMessages.DURATION_INVALID,
-            "number.positive": validationMessages.DURATION_POSITIVE,
-        }),
+  level: Joi.string().valid("easy", "medium", "hard").required().messages({
+    "any.only": validationMessages.ASSIGNMENT_LEVEL_INVALID,
+    "any.required": validationMessages.ASSIGNMENT_LEVEL_REQUIRED,
+    "string.base": validationMessages.ASSIGNMENT_LEVEL_INVALID,
+  }),
 
-    price: Joi.number()
-        .min(0)
-        .messages({
-            "number.base": validationMessages.PRICE_INVALID,
-            "number.min": validationMessages.PRICE_NEGATIVE,
-        }),
+  totalMarks: Joi.number().min(1).required().messages({
+    "number.base": validationMessages.ASSIGNMENT_TOTAL_MARKS_INVALID,
+    "number.min": validationMessages.ASSIGNMENT_TOTAL_MARKS_MIN,
+    "any.required": validationMessages.ASSIGNMENT_TOTAL_MARKS_REQUIRED,
+  }),
 
-    requirements: Joi.array()
-        .items(
-            Joi.string().trim().messages({
-                "string.base": validationMessages.REQUIREMENT_ITEM_INVALID,
-            })
-        )
-        .messages({
-            "array.base": validationMessages.REQUIREMENTS_INVALID,
-        }),
+  passingMarks: Joi.number().min(0).required().messages({
+    "number.base": validationMessages.ASSIGNMENT_PASSING_MARKS_INVALID,
+    "number.min": validationMessages.ASSIGNMENT_PASSING_MARKS_MIN,
+    "any.required": validationMessages.ASSIGNMENT_PASSING_MARKS_REQUIRED,
+  }),
 
-    learningOutcomes: Joi.array()
-        .items(
-            Joi.string().trim().messages({
-                "string.base": validationMessages.LEARNING_OUTCOME_ITEM_INVALID,
-            })
-        )
-        .messages({
-            "array.base": validationMessages.LEARNING_OUTCOMES_INVALID,
-        }),
-
-    lessons: Joi.array()
-        .items(
-            Joi.string().hex().length(24).messages({
-                "string.hex": validationMessages.LESSON_ID_INVALID,
-                "string.length": validationMessages.LESSON_ID_INVALID,
-                "string.base": validationMessages.LESSON_ID_INVALID,
-            })
-        )
-        .messages({
-            "array.base": validationMessages.LESSONS_INVALID,
-        }),
-
-    status: Joi.string()
-        .valid("Draft", "Published")
-        .messages({
-            "any.only": validationMessages.STATUS_INVALID,
-        }),
+  deadline: Joi.date().iso().required().messages({
+    "date.base": validationMessages.ASSIGNMENT_DEADLINE_INVALID,
+    "date.format": validationMessages.ASSIGNMENT_DEADLINE_INVALID,
+    "any.required": validationMessages.ASSIGNMENT_DEADLINE_REQUIRED,
+  }),
 };
 
-
-// Create Course Schema
-const courseSchema = Joi.object({
-    ...courseFields,
-
-    title: courseFields.title.required().messages({
-        "any.required": validationMessages.COURSE_TITLE_REQUIRED,
-    }),
-
-    description: courseFields.description.required().messages({
-        "any.required": validationMessages.COURSE_DESCRIPTION_REQUIRED,
-    }),
-
-    category: courseFields.category.required().messages({
-        "any.required": validationMessages.COURSE_CATEGORY_REQUIRED,
-    }),
-
-    difficultyLevel: courseFields.difficultyLevel.required().messages({
-        "any.required": validationMessages.DIFFICULTY_REQUIRED,
-    }),
-
-    duration: courseFields.duration.required().messages({
-        "any.required": validationMessages.DURATION_REQUIRED,
-    }),
-
-    price: courseFields.price.required().messages({
-        "any.required": validationMessages.PRICE_REQUIRED,
-    }),
-
-    status: Joi.forbidden().messages({
-        "any.unknown": validationMessages.STATUS_NOT_ALLOWED,
-    }),
-});
-
-
-// Update Course Schema
-const updateCourseSchema = Joi.object({
-    ...courseFields,
-
-    status: Joi.forbidden().messages({
-        "any.unknown": validationMessages.STATUS_NOT_ALLOWED,
-    }),
+// Create Assignment Schema
+const assignmentSchema = Joi.object({
+  ...assignmentFields,
 })
-    .min(1)
-    .messages({
-        "object.min": validationMessages.UPDATE_FIELD_REQUIRED,
-    });
+  .custom((assignment, helpers) => {
+    if (assignment.passingMarks > assignment.totalMarks) {
+      return helpers.error("assignment.marks");
+    }
 
+    return assignment;
+  })
+  .messages({
+    "assignment.marks": validationMessages.ASSIGNMENT_PASSING_MARKS_EXCEEDED,
+  })
+  .unknown(false);
+
+// Update Assignment Schema
+const updateAssignmentSchema = assignmentSchema
+  .fork(
+    [
+      "title",
+      "instruction",
+      "format",
+      "duration",
+      "level",
+      "totalMarks",
+      "passingMarks",
+      "deadline",
+    ],
+    (schema) => schema.optional(),
+  )
+  .append({
+    order: Joi.number().integer().min(1).messages({
+      "number.base": validationMessages.ASSIGNMENT_ORDER_INVALID,
+      "number.integer": validationMessages.ASSIGNMENT_ORDER_INTEGER,
+      "number.min": validationMessages.ASSIGNMENT_ORDER_MIN,
+    }),
+
+    gradingBreakdown: Joi.array().messages({
+      "array.base": validationMessages.ASSIGNMENT_GRADING_BREAKDOWN_INVALID,
+    }),
+
+    instructorFeedback: Joi.string().messages({
+      "string.base": validationMessages.ASSIGNMENT_FEEDBACK_INVALID,
+    }),
+
+    submitted: Joi.boolean().messages({
+      "boolean.base": validationMessages.ASSIGNMENT_SUBMITTED_INVALID,
+    }),
+  })
+  .min(1)
+  .messages({
+    "object.min": validationMessages.ASSIGNMENT_UPDATE_FIELDS_REQUIRED,
+  });
 
 // Validation Middleware
 const validateData = (schema) => {
-    return (req, res, next) => {
-        const { error, value } = schema.validate(req.body, {
-            abortEarly: false,
-            stripUnknown: true,
-        });
+  return (req, res, next) => {
+    const { error, value } = schema.validate(req.body, {
+      abortEarly: false,
+      stripUnknown: false,
+    });
 
-        if (error) {
-            return res.status(400).json({
-                success: false,
-                message: validationMessages.COURSE_VALIDATION_FAILED,
-                errors: error.details.map((detail) => detail.message),
-            });
-        }
+    if (error) {
+      return res.status(HttpStatusCode.BAD_REQUEST).json({
+        success: false,
+        message: validationMessages.ASSIGNMENT_VALIDATION_FAILED,
+        errors: error.details.map((detail) => detail.message),
+      });
+    }
 
-        req.body = value;
-        next();
-    };
+    req.body = value;
+    next();
+  };
 };
 
+// Assignment File Types
+export const assignmentFileTypes = {
+  pdf: {
+    extensions: [".pdf"],
+    mimeTypes: ["application/pdf"],
+  },
+  ppt: {
+    extensions: [".ppt", ".pptx"],
+    mimeTypes: [
+      "application/vnd.ms-powerpoint",
+      "application/vnd.openxmlformats-officedocument.presentationml.presentation",
+    ],
+  },
+  video: {
+    extensions: [".mp4", ".mov", ".avi", ".mkv"],
+    mimeTypes: [
+      "video/mp4",
+      "video/quicktime",
+      "video/x-msvideo",
+      "video/x-matroska",
+    ],
+  },
+};
+
+// Assignment File Validation
+export const validateAssignmentFile = (req, res, next) => {
+  if (!req.file) {
+    return res.status(HttpStatusCode.BAD_REQUEST).json({
+      success: false,
+      message: validationMessages.ASSIGNMENT_FILE_REQUIRED,
+    });
+  }
+
+  const extension = extname(req.file.originalname).toLowerCase();
+
+  const fileType = Object.values(assignmentFileTypes).find((type) =>
+    type.extensions.includes(extension),
+  );
+
+  if (
+    !fileType ||
+    (!fileType.mimeTypes.includes(req.file.mimetype) &&
+      req.file.mimetype !== "application/octet-stream")
+  ) {
+    return res.status(HttpStatusCode.BAD_REQUEST).json({
+      success: false,
+      message: validationMessages.ASSIGNMENT_FILE_INVALID,
+    });
+  }
+
+  next();
+};
 
 // Export Middlewares
-export const validateCourse = validateData(courseSchema);
+export const validateCreateAssignment = validateData(assignmentSchema);
 
-export const validateUpdateCourse = validateData(updateCourseSchema);
+export const validateUpdateAssignment = validateData(updateAssignmentSchema);

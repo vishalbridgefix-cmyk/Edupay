@@ -14,9 +14,7 @@ import {
 
 import * as assignmentController from "../controllers/assignment.controller.js";
 
-import {
-  uploadAssignmentFile as uploadAssignmentFileMiddleware,
-} from "../middleware/multer.js";
+import { uploadAssignmentFile as uploadAssignmentFileMiddleware } from "../middleware/multer.js";
 const instructorRouter = express.Router();
 const learnerRouter = express.Router();
 

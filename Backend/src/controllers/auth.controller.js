@@ -10,6 +10,7 @@ import {
   loginSchema
 } from "../validations/user.validation.js";
 import { Messages } from "../constants/messages.js";
+import uploadToCloudinary from "../utils/uploadToCloudinary.js";
 
 
 export const registerController = async (req, res) => {
@@ -26,7 +27,7 @@ export const registerController = async (req, res) => {
       });
     }
 
-    const {
+    let {
       fullName,
       email,
       password,
@@ -37,6 +38,14 @@ export const registerController = async (req, res) => {
       role,
       profileImage
     } = value;
+
+    if (req.file) {
+      const uploadResult = await uploadToCloudinary(
+        req.file.buffer,
+        "EduPay/profileImages",
+      );
+      profileImage = uploadResult.secure_url;
+    }
 
 
     // Check existing user

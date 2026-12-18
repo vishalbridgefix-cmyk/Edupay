@@ -223,7 +223,7 @@ function Assignments() {
       </div>
 
       <aside className="space-y-4">
-        <section className="rounded-xl border border-gray-200 bg-white px-4 py-4">
+        <section className="rounded-xl border border-gray-200 bg-white px-4 py-4 mt-[40px]">
           <h2 className="text-sm font-semibold text-[#30313a]">
             Assignment grading
           </h2>

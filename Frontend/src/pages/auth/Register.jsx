@@ -3,7 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { useDispatch } from "react-redux";
 import FormInput from "../../components/auth/FormInput";
 import { UserPlus } from "lucide-react";
-import { registerUser, uploadProfileImage } from "../../store/slice/authSlice";
+import { registerUser } from "../../store/slice/authSlice";
 
 const roles = ["Learner", "Instructor", "Admin"];
 
@@ -16,7 +16,6 @@ const Register = () => {
 
   const profileImageRef = useRef(null);
   const [imagePreview, setImagePreview] = useState(null);
-  const [uploadedImageUrl, setUploadedImageUrl] = useState("");
 
   const [formData, setFormData] = useState({
     fullName: "",
@@ -35,7 +34,6 @@ const Register = () => {
 
     profileImageRef.current = null;
     setImagePreview(null);
-    setUploadedImageUrl("");
   };
 
   const validateForm = () => {
@@ -144,22 +142,17 @@ const Register = () => {
 
     if (!validateForm()) return;
 
-    if (profileImageRef.current && !uploadedImageUrl) {
-      setErrors((prevErrors) => ({
-        ...prevErrors,
-        profileImage: "Please upload your selected image first.",
-      }));
-      return;
+    const registerData = new FormData();
+    registerData.append("role", role.toLowerCase());
+    registerData.append("fullName", formData.fullName.trim());
+    registerData.append("email", formData.email.trim());
+    registerData.append("phone", formData.phone.trim());
+    registerData.append("password", formData.password);
+
+    if (profileImageRef.current) {
+      registerData.append("image", profileImageRef.current);
     }
 
-    const registerData = {
-      role: role.toLowerCase(),
-      fullName: formData.fullName.trim(),
-      email: formData.email.trim(),
-      phone: formData.phone.trim(),
-      password: formData.password,
-      profileImage: uploadedImageUrl,
-    };
     dispatch(registerUser(registerData, navigate));
   };
 

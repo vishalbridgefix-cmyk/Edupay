@@ -75,6 +75,10 @@ export const updateProfileSchema = Joi.object({
     .trim()
     .allow(""),
 
+  profileImage: Joi.string()
+    .trim()
+    .allow(""),
+
   role: Joi.string()
     .valid("learner", "instructor", "admin"),
 });

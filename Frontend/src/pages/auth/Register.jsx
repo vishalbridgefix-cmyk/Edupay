@@ -99,51 +99,46 @@ const Register = () => {
     }));
   };
 
-  const handleImageChange = (event) => {
-    const file = event.target.files?.[0];
+ const handleImageChange = async (event) => {
+  const file = event.target.files?.[0];
 
-    if (!file) return;
+  if (!file) return;
 
-    if (!file.type.startsWith("image/")) {
-      clearImage();
-
-      setErrors((prevErrors) => ({
-        ...prevErrors,
-        profileImage: "Please select a valid image.",
-      }));
-
-      event.target.value = "";
-      return;
-    }
-
-    if (file.size > 5 * 1024 * 1024) {
-      clearImage();
-
-      setErrors((prevErrors) => ({
-        ...prevErrors,
-        profileImage: "Image size must be less than 5MB.",
-      }));
-
-      event.target.value = "";
-      return;
-    }
+  if (!file.type.startsWith("image/")) {
     clearImage();
-
-    profileImageRef.current = file;
-    setImagePreview(URL.createObjectURL(file));
-
     setErrors((prevErrors) => ({
       ...prevErrors,
-      profileImage: "",
+      profileImage: "Please select a valid image.",
     }));
+    event.target.value = "";
+    return;
+  }
 
-    const imageUrl =dispatch(uploadProfileImage(file));
+  if (file.size > 5 * 1024 * 1024) {
+    clearImage();
+    setErrors((prevErrors) => ({
+      ...prevErrors,
+      profileImage: "Image size must be less than 5MB.",
+    }));
+    event.target.value = "";
+    return;
+  }
 
-    if (imageUrl) {
-      setUploadedImageUrl(imageUrl);
-    }
-  };
+  clearImage();
+  profileImageRef.current = file;
+  setImagePreview(URL.createObjectURL(file));
 
+  setErrors((prevErrors) => ({
+    ...prevErrors,
+    profileImage: "",
+  }));
+
+  const imageUrl = await dispatch(uploadProfileImage(file));
+
+  if (imageUrl) {
+    setUploadedImageUrl(imageUrl);
+  }
+};
   const handleSubmit = (event) => {
     event.preventDefault();
 

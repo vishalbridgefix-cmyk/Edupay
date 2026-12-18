@@ -23,7 +23,10 @@ const assignmentSchema = new mongoose.Schema(
       type: String,
       default: null,
     },
-
+    publicId: {
+      type: String,
+      default: null,
+    },
     format: {
       type: String,
       enum: ["video", "github", "pdf", "ppt"],

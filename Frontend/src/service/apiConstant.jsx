@@ -62,4 +62,12 @@ export const API_URL = {
     update: (lessonId) => `/instructor/lessons/${lessonId}`,
     delete: (lessonId) => `/instructor/lessons/${lessonId}`,
   },
+   Assignment: {
+  create: (moduleId) => `/instructor/assignments/modules/${moduleId}`,
+  getAll: (moduleId) => `/instructor/assignments/modules/${moduleId}`,
+  getById: (assignmentId) => `/instructor/assignments/${assignmentId}`,
+  update: (assignmentId) => `/instructor/assignments/${assignmentId}`,
+  delete: (assignmentId) => `/instructor/assignments/${assignmentId}`,
+  upload: (assignmentId) => `/instructor/assignments/${assignmentId}/upload`,
+},
 };

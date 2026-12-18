@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{{CERTIFICATE_TITLE}}</title>
+    <style>
+      @page {
+        size: landscape;
+        margin: 0;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        background: #ffffff;
+        font-family: Georgia, "Times New Roman", serif;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+
+      .certificate {
+        width: 297mm;
+        height: 210mm;
+        position: relative;
+        overflow: hidden;
+        background: #ffffff;
+        border: 10mm solid #6554c0;
+      }
+
+      .certificate::before,
+      .certificate::after {
+        content: "";
+        position: absolute;
+        z-index: 0;
+      }
+
+      .certificate::before {
+        left: -60mm;
+        top: -70mm;
+        width: 170mm;
+        height: 170mm;
+        background: #123f79;
+        transform: rotate(35deg);
+        opacity: 0.96;
+      }
+
+      .certificate::after {
+        right: -55mm;
+        bottom: -70mm;
+        width: 170mm;
+        height: 170mm;
+        background: #123f79;
+        transform: rotate(35deg);
+        opacity: 0.96;
+      }
+
+      .inner-border {
+        position: absolute;
+        inset: 8mm;
+        z-index: 1;
+        border: 1.5px solid #d6d0b2;
+      }
+
+      .content {
+        position: relative;
+        z-index: 2;
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+        padding: 20mm 34mm 12mm;
+      }
+
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 4mm;
+        color: #123f79;
+        font-family: Arial, sans-serif;
+        font-size: 18mm;
+        font-weight: 800;
+        line-height: 1;
+      }
+
+      .brand span:last-child {
+        color: #167ee6;
+      }
+
+      .ribbon {
+        width: 220mm;
+        margin-top: 12mm;
+        padding: 4mm 8mm;
+        background: #123f79;
+        color: #ffffff;
+        border-left: 4mm solid #d8aa3e;
+        border-right: 4mm solid #d8aa3e;
+        font-family: Georgia, serif;
+        font-size: 11mm;
+        font-weight: 700;
+        letter-spacing: 0.5mm;
+      }
+
+      .certify {
+        margin-top: 10mm;
+        color: #302d44;
+        font-size: 8mm;
+        font-style: italic;
+      }
+
+      .learner-name {
+        min-width: 160mm;
+        margin-top: 7mm;
+        padding: 0 8mm 2mm;
+        border-bottom: 1px solid #123f79;
+        color: #302d44;
+        font-size: 16mm;
+        font-weight: 700;
+      }
+
+      .completed {
+        margin-top: 5mm;
+        color: #302d44;
+        font-size: 7mm;
+        font-style: italic;
+      }
+
+      .course-name {
+        max-width: 185mm;
+        margin-top: 4mm;
+        color: #6554c0;
+        font-size: 10mm;
+        font-weight: 700;
+      }
+
+      .message {
+        margin-top: 7mm;
+        color: #302d44;
+        font-size: 5.5mm;
+        font-style: italic;
+        line-height: 1.45;
+      }
+
+      .footer {
+        width: 220mm;
+        margin-top: auto;
+        display: grid;
+        grid-template-columns: 1fr 55mm 1fr;
+        align-items: end;
+        padding-bottom: 7mm;
+        color: #123f79;
+        font-family: Georgia, serif;
+      }
+
+      .footer-field {
+        padding: 0 12mm 2mm;
+        border-bottom: 1px solid #123f79;
+        font-size: 5mm;
+        font-weight: 700;
+      }
+
+      .footer-label {
+        margin-top: 3mm;
+        font-size: 5mm;
+        font-weight: 700;
+      }
+
+      .seal {
+        width: 34mm;
+        height: 34mm;
+        margin: 0 auto -3mm;
+        display: grid;
+        place-items: center;
+        border: 2mm solid #d8aa3e;
+        border-radius: 50%;
+        background: #f4d675;
+        color: #123f79;
+        font-size: 12mm;
+        font-weight: 700;
+      }
+
+      @media print {
+        body,
+        .certificate {
+          width: 297mm;
+          height: 210mm;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="certificate">
+      <div class="inner-border"></div>
+      <div class="content">
+        <div class="brand"><span>Edu</span><span>Pay</span></div>
+
+        <div class="ribbon">COMPLETION CERTIFICATE</div>
+
+        <div class="certify">This is to certify that</div>
+        <div class="learner-name">{{LEARNER_NAME}}</div>
+
+        <div class="completed">has successfully completed the</div>
+        <div class="course-name">{{COURSE_NAME}}</div>
+
+        <div class="message">
+          We appreciate your dedication and hard work.<br />
+          and wish you continued success in your learning journey.
+        </div>
+
+        <div class="footer">
+          <div>
+            <div class="footer-field">{{ISSUE_DATE}}</div>
+            <div class="footer-label">Issue Date</div>
+          </div>
+
+          <div class="seal">A+</div>
+
+          <div>
+            <div class="footer-field">EduPay</div>
+            <div class="footer-label">Authorized Signatory</div>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <script>
+      window.addEventListener("load", () => {
+        window.setTimeout(() => window.print(), 300);
+      });
+    </script>
+  </body>
+</html>

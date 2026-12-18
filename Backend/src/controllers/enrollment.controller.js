@@ -1,5 +1,7 @@
   import Course from "../models/course.model.js";
 import Enrollment from "../models/enrollment.model.js";
+import Module from "../models/module.model.js";
+import Lesson from "../models/lesson.model.js";
 import { HttpStatusCode } from "../constants/httpStatus.js";
 import { Messages } from "../constants/messages.js";
 

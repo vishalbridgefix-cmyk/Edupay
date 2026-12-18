@@ -1,5 +1,7 @@
 
 import { useEffect, useState } from "react";
+import { Check, CheckCircle2 } from "lucide-react";
+import { toast } from "react-toastify";
 
 import api from "../../../../service/api";
 import { API_URL } from "../../../../service/apiConstant.jsx";
@@ -7,12 +9,20 @@ import { LESSON_MESSAGES } from "../../../../enums/lessonEnums";
 import PdfLessonViewer from "./PdfLessonViewer.jsx";
 import PptLessonViewer from "./PptLessonViewer.jsx";
 
-function LessonVideoPlayer({ moduleId }) {
+function LessonVideoPlayer({
+  courseId,
+  moduleId,
+  onProgressUpdated,
+  onActivityRecorded,
+}) {
   const [lessons, setLessons] = useState([]);
   const [selectedLessonId, setSelectedLessonId] = useState("");
   const [selectedResourceId, setSelectedResourceId] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  const [completedLessonIds, setCompletedLessonIds] = useState([]);
+  const [completingLessonId, setCompletingLessonId] = useState("");
+  const [activityStartedAt, setActivityStartedAt] = useState(Date.now());
 
   const selectedLesson =
     lessons.find((lesson) => String(lesson._id) === selectedLessonId) ||
@@ -62,6 +72,12 @@ function LessonVideoPlayer({ moduleId }) {
   const hasArticleContent =
     lessonFormat === "article" &&
     Boolean(selectedLesson?.notes || selectedLesson?.description);
+  const moduleCompletedLessons = lessons.filter((lesson) =>
+    completedLessonIds.includes(String(lesson._id)),
+  ).length;
+  const moduleProgress = lessons.length
+    ? Math.round((moduleCompletedLessons / lessons.length) * 100)
+    : 0;
 
   useEffect(() => {
     if (!moduleId) {
@@ -108,6 +124,60 @@ function LessonVideoPlayer({ moduleId }) {
 
     return () => controller.abort();
   }, [moduleId]);
+
+  useEffect(() => {
+    if (!courseId) return;
+
+    const controller = new AbortController();
+
+    api
+      .get(`/learner/courses/${courseId}/progress`, {
+        signal: controller.signal,
+      })
+      .then((response) => {
+        setCompletedLessonIds(response.data?.data?.completedLessonIds || []);
+      })
+      .catch((requestError) => {
+        if (!controller.signal.aborted && requestError?.response?.status !== 404) {
+          console.error(
+            requestError?.response?.data?.message ||
+              requestError?.message ||
+              "Unable to load lesson progress.",
+          );
+        }
+      });
+
+    return () => controller.abort();
+  }, [courseId]);
+
+  useEffect(() => {
+    setActivityStartedAt(Date.now());
+  }, [selectedLessonId, moduleId]);
+
+  useEffect(() => {
+    const recordActivity = async () => {
+      const elapsedMinutes = Math.floor((Date.now() - activityStartedAt) / 60000);
+      if (elapsedMinutes < 1) return;
+
+      try {
+        await api.post("/learner/learning-activity", {
+          durationMinutes: elapsedMinutes,
+          activityDate: new Date().toISOString(),
+        });
+        onActivityRecorded?.();
+      } catch (requestError) {
+        console.error(
+          requestError?.response?.data?.message ||
+            requestError?.message ||
+            "Unable to record learning activity.",
+        );
+      }
+    };
+
+    return () => {
+      recordActivity();
+    };
+  }, [selectedLessonId, moduleId, activityStartedAt]);
 
   return (
     <div className="mt-6 grid min-w-0 gap-5 lg:grid-cols-[minmax(0,1fr)_260px]">
@@ -179,16 +249,68 @@ function LessonVideoPlayer({ moduleId }) {
 
         {selectedLesson && (
           <div className="mt-4">
-            <h2 className="text-base font-bold text-[#24213d]">
-              {selectedLesson.title}
-            </h2>
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+              <div className="min-w-0">
+                <h2 className="text-base font-bold text-[#24213d]">
+                  {selectedLesson.title}
+                </h2>
 
-            {lessonFormat !== "article" &&
-              (selectedLesson.notes || selectedLesson.description) && (
-              <p className="mt-2 whitespace-pre-line text-sm leading-6 text-gray-500">
-                {selectedLesson.notes || selectedLesson.description}
-              </p>
+                {lessonFormat !== "article" &&
+                  (selectedLesson.notes || selectedLesson.description) && (
+                  <p className="mt-2 whitespace-pre-line text-sm leading-6 text-gray-500">
+                    {selectedLesson.notes || selectedLesson.description}
+                  </p>
+                  )}
+              </div>
+
+              {completedLessonIds.includes(String(selectedLesson._id)) ? (
+                <button
+                  type="button"
+                  disabled
+                  className="flex h-10 shrink-0 items-center justify-center gap-2 rounded-lg border border-emerald-200 bg-emerald-50 px-4 text-xs font-bold text-emerald-700"
+                >
+                  <CheckCircle2 size={16} />
+                  Completed
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  disabled={
+                    !courseId ||
+                    completingLessonId === String(selectedLesson._id)
+                  }
+                  onClick={async () => {
+                    const lessonId = String(selectedLesson._id);
+                    setCompletingLessonId(lessonId);
+                    try {
+                      const response = await api.post(
+                        `/learner/courses/${courseId}/lessons/${lessonId}/complete`,
+                      );
+                      setCompletedLessonIds(
+                        response.data?.data?.completedLessonIds || [],
+                      );
+                      onProgressUpdated?.();
+                      toast.success(
+                        response.data?.message ||
+                          "Lesson marked as completed.",
+                      );
+                    } catch (requestError) {
+                      toast.error(
+                        requestError?.response?.data?.message ||
+                          requestError?.message ||
+                          "Unable to mark lesson as completed.",
+                      );
+                    } finally {
+                      setCompletingLessonId("");
+                    }
+                  }}
+                  className="flex h-10 shrink-0 items-center justify-center gap-2 rounded-lg bg-[#6554c0] px-4 text-xs font-bold text-white shadow-[0_6px_16px_rgba(101,84,192,0.18)] transition hover:bg-[#5948af] disabled:cursor-wait disabled:opacity-70"
+                >
+                  <Check size={16} />
+                  Mark as completed
+                </button>
               )}
+            </div>
           </div>
         )}
       </div>
@@ -197,6 +319,19 @@ function LessonVideoPlayer({ moduleId }) {
         <h2 className="text-sm font-bold text-[#24213d]">
           {LESSON_MESSAGES.HEADING}
         </h2>
+
+        <div className="mt-3">
+          <div className="flex items-center justify-between text-[10px] font-semibold text-gray-500">
+            <span>Module progress</span>
+            <span>{moduleProgress}%</span>
+          </div>
+          <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-gray-200">
+            <div
+              className="h-full rounded-full bg-[#7054ed] transition-[width]"
+              style={{ width: `${moduleProgress}%` }}
+            />
+          </div>
+        </div>
 
         {loading ? (
           <p className="mt-3 text-xs text-gray-500">
@@ -207,6 +342,9 @@ function LessonVideoPlayer({ moduleId }) {
             {lessons.map((lesson, index) => {
               const isSelected =
                 String(lesson._id) === String(selectedLesson?._id);
+              const isCompleted = completedLessonIds.includes(
+                String(lesson._id),
+              );
 
               return (
                 <button
@@ -223,7 +361,16 @@ function LessonVideoPlayer({ moduleId }) {
                       : "text-gray-600 hover:bg-gray-50"
                   }`}
                 >
-                  {String(index + 1).padStart(2, "0")} - {lesson.title}
+                  <span className="flex items-center gap-2">
+                    {isCompleted ? (
+                      <CheckCircle2 size={14} className="shrink-0 text-emerald-600" />
+                    ) : (
+                      <span className="w-[14px] shrink-0 text-center text-[10px] text-gray-400">
+                        {String(index + 1).padStart(2, "0")}
+                      </span>
+                    )}
+                    <span className="truncate">{lesson.title}</span>
+                  </span>
                 </button>
               );
             })}

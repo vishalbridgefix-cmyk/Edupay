@@ -62,6 +62,16 @@ function MainLayout({ role }) {
               title: "Assignments & grades",
               subtitle: "Track deadlines, submit your work and review instructor feedback.",
             }
+        : role === "learner" && location.pathname === "/learner/schedule"
+          ? {
+              title: "Schedule",
+              subtitle: "View and manage your upcoming learning sessions.",
+            }
+        : role === "learner" && location.pathname === "/learner/certificates"
+          ? {
+              title: "Certificates & achievements",
+              subtitle: "Celebrate your progress with earned certificates and achievement milestones.",
+            }
         : role === "learner" && location.pathname === "/learner/settings"
           ? {
               title: "Settings",
@@ -113,6 +123,8 @@ function MainLayout({ role }) {
               "Explore courses",
               "My Learning",
               "Assignments & grades",
+              "Schedule",
+              "Certificates & achievements",
               "Settings",
               "Messages",
             ].includes(currentNavbarContent?.title)

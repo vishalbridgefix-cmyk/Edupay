@@ -20,16 +20,28 @@ const learnerScheduleSchema = new mongoose.Schema(
       required: true,
     },
 
+    course: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "Course",
+      required: true,
+    },
+
+    module: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "Module",
+      required: true,
+    },
+
+    lesson: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "Lesson",
+      required: true,
+    },
+
     instructor: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "users",
       required: true,
-    },
-
-    sessionType: {
-      type: String,
-      required: true,
-      trim: true,
     },
   },
   { timestamps: true }

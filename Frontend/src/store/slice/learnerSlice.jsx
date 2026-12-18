@@ -366,12 +366,14 @@ export const fetchCourseModules =
   };
 
 // Fetch Upcoming Schedule
-export const fetchUpcomingSchedule = () => async (dispatch) => {
+export const fetchUpcomingSchedule = ({ limit = 10, page = 1 } = {}) => async (dispatch) => {
   try {
     dispatch(setUpcomingScheduleLoading(true));
     dispatch(setUpcomingScheduleError(null));
 
-    const response = await api.get("/learner/dashboard/upcoming-schedule");
+    const response = await api.get("/learner/dashboard/upcoming-schedule", {
+      params: { page, limit },
+    });
 
     dispatch(setUpcomingSchedule(response.data.data || []));
   } catch (error) {

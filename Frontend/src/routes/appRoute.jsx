@@ -15,6 +15,8 @@ import ExploreCourses from "../pages/learner/Explore courses/ExploreCourses.jsx"
 import CourseDetail from "../pages/learner/Course Detail/CourseDetail.jsx";
 import MyLearning from "../pages/learner/My Learning/MyLearning.jsx";
 import AssignmentPage from "../pages/learner/Assignments/AssignmentPage.jsx";
+import SchedulePage from "../pages/learner/Schedule/SchedulePage.jsx";
+import CertificatesPage from "../pages/learner/Certificates/CertificatesPage.jsx";
 import Learners from "../pages/instructor/Learners.jsx"
 import Curriculum from "../pages/instructor/Curriculum";
 import { CurriculumOverview } from "../components/curriculum/CurriculumOverview.jsx";
@@ -100,7 +102,7 @@ function AppRoutes() {
         },
         {
           path: "schedule",
-          element: <h1>Coming Soon ....</h1>,
+          element: <SchedulePage />,
         },
         {
           path: "messages",
@@ -108,7 +110,7 @@ function AppRoutes() {
         },
         {
           path: "certificates",
-          element: <h1>Coming Soon ....</h1>,
+          element: <CertificatesPage />,
         },
         {
           path: "settings",

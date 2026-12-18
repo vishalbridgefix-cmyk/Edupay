@@ -377,4 +377,13 @@ export const validationMessages = Object.freeze({
     "PDF files can only be uploaded to resource lessons",
   LESSON_RESOURCE_ID_REQUIRED: "Resource ID is required",
   LESSON_RESOURCE_ID_INVALID: "Invalid resource ID",
+  ASSIGNMENT_FILE_REQUIRED: "Assignment file is required",
+ASSIGNMENT_FILE_INVALID: "Invalid assignment file type",
+ASSIGNMENT_GITHUB_UPLOAD_NOT_SUPPORTED: "GitHub assignments do not support file uploads",
+ASSIGNMENT_FILE_FORMAT_MISMATCH: "Uploaded file does not match the assignment format",
+ASSIGNMENT_FILE_UPLOADED: "Assignment file uploaded successfully",
+INVALID_LEARNER_AUTHENTICATION: "Invalid learner authentication",
+ASSIGNMENT_GRADING_UPDATED: "Assignment grading updated successfully",
+ASSIGNMENT_GRADING_UPDATE_FAILED: "Failed to update assignment grading",
+ASSIGNMENT_GRADE_RANGE: "Grade must be between 0 and",
 });

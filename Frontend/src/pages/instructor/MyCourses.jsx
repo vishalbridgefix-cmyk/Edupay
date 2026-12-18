@@ -29,10 +29,13 @@ function MyCourses() {
   const courses = useSelector((state) => state.instructor?.courses ?? []);
 
   useEffect(() => {
-      dispatch(fetchMyCourses(setLoading));
+    dispatch(fetchMyCourses(setLoading));
   }, []);
 
-  const filteredCourses = activeTab === "All courses"? courses: courses.filter((course) => {
+  const filteredCourses =
+    activeTab === "All courses"
+      ? courses
+      : courses.filter((course) => {
           const status = activeTab === "Drafts" ? "Draft" : activeTab;
           return course?.status === status;
         });
@@ -56,36 +59,49 @@ function MyCourses() {
     setOpenMenuId(null);
   };
 
-  const handleDeleteCourse =  (courseId) => {
+  const handleDeleteCourse = (courseId) => {
     const confirmDelete = window.confirm(
       COURSE_MESSAGES.COURSE_DELETE_CONFIRMATION,
     );
 
     if (!confirmDelete) return;
-      dispatch(deleteCourseAPI(courseId));
-      setOpenMenuId(null); 
+
+    dispatch(deleteCourseAPI(courseId));
+    setOpenMenuId(null);
   };
 
-  const handleMoveToDraft =  (courseId) => {
+  const handleMoveToDraft = (courseId) => {
     const confirmMove = window.confirm(
       "Are you sure you want to move this published course to Draft?",
     );
+
     if (!confirmMove) return;
-      dispatch(draftCourse(courseId));
-      setOpenMenuId(null);
+
+    dispatch(draftCourse(courseId));
+    setOpenMenuId(null);
   };
+
   const openCourseBuilder = () => {
     navigate(API_URL.navigation.CourseBuilder);
   };
+
   return (
     <div className="w-full">
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-5">
-        <div>
-          <h1 className="text-xl font-bold text-gray-900">My courses</h1>
-
-          <p className="text-xs text-gray-400 mt-1">
-            Manage drafts, published courses and performance.
-          </p>
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4">
+        <div className="flex flex-wrap gap-2">
+          {tabs.map((tab) => (
+            <button
+              key={tab}
+              onClick={() => setActiveTab(tab)}
+              className={`px-5 py-2 rounded-full text-xs font-medium transition ${
+                activeTab === tab
+                  ? "bg-violet-600 text-white"
+                  : "bg-white text-gray-500 hover:bg-violet-50"
+              }`}
+            >
+              {tab}
+            </button>
+          ))}
         </div>
 
         <button
@@ -95,22 +111,6 @@ function MyCourses() {
           <Plus size={15} />
           Create course
         </button>
-      </div>
-
-      <div className="flex flex-wrap gap-2 mb-4">
-        {tabs.map((tab) => (
-          <button
-            key={tab}
-            onClick={() => setActiveTab(tab)}
-            className={`px-5 py-2 rounded-full text-xs font-medium transition ${
-              activeTab === tab
-                ? "bg-violet-600 text-white"
-                : "bg-white text-gray-500 hover:bg-violet-50"
-            }`}
-          >
-            {tab}
-          </button>
-        ))}
       </div>
 
       <div className="bg-white rounded-xl border border-gray-100 min-h-105 p-4 sm:p-5">

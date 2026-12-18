@@ -1,3 +1,4 @@
+import { extname } from "path";
 import Joi from "joi";
 import { validationMessages } from "../constants/messages.js";
 import { HttpStatusCode } from "../constants/httpStatus.js";
@@ -124,10 +125,10 @@ export const validateUpdateAssignment = (req, res, next) => {
     // order: allowed on update (for reordering assignments)
     .keys({
       order: Joi.number().integer().min(1).messages({
-        "number.base": "Order must be a number",
-        "number.integer": "Order must be a whole number",
-        "number.min": "Order must be at least 1",
-      }),
+  "number.base": validationMessages.MODULE_ORDER_INVALID,
+  "number.integer": validationMessages.MODULE_ORDER_INTEGER,
+  "number.min": validationMessages.MODULE_ORDER_MIN,
+}),
       grade: Joi.number().min(0).allow(null),
       grading: Joi.object({
         score: Joi.number().min(0).allow(null),
@@ -167,6 +168,59 @@ export const validateUpdateAssignment = (req, res, next) => {
   }
 
   req.body = value;
+
+  next();
+};
+const assignmentFileTypes = {
+  pdf: {
+    extensions: [".pdf"],
+    mimeTypes: ["application/pdf"],
+  },
+  ppt: {
+    extensions: [".ppt", ".pptx"],
+    mimeTypes: [
+      "application/vnd.ms-powerpoint",
+      "application/vnd.openxmlformats-officedocument.presentationml.presentation",
+    ],
+  },
+  video: {
+    extensions: [".mp4", ".mov", ".m4v", ".webm", ".avi"],
+    mimeTypes: [
+      "video/mp4",
+      "video/quicktime",
+      "video/webm",
+      "video/x-msvideo",
+      "video/x-m4v",
+    ],
+  },
+};
+
+export const validateAssignmentFile = (req, res, next) => {
+  const file = req.file;
+
+  if (!file) {
+    return res.status(HttpStatusCode.BAD_REQUEST).json({
+      success: false,
+     message: validationMessages.ASSIGNMENT_FILE_REQUIRED,
+    });
+  }
+
+  const extension = extname(file.originalname).toLowerCase();
+
+  const fileType = Object.values(assignmentFileTypes).find((type) =>
+    type.extensions.includes(extension),
+  );
+
+  const validMimeType =
+    file.mimetype === "application/octet-stream" ||
+    fileType?.mimeTypes.includes(file.mimetype);
+
+  if (!fileType || !validMimeType) {
+    return res.status(HttpStatusCode.BAD_REQUEST).json({
+      success: false,
+      message: validationMessages.ASSIGNMENT_FILE_INVALID,
+    });
+  }
 
   next();
 };

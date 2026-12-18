@@ -1,4 +1,3 @@
-
 import { createSlice } from "@reduxjs/toolkit";
 import api from "../../service/api";
 import { STATUS_CODES } from "../../enums/statusCode";
@@ -12,6 +11,8 @@ const initialState = {
   learnerStats: [],
   modules: [],
   lessonDetails: {},
+  assignments: [],
+  assignmentDetails: {},
 };
 
 const instructorSlice = createSlice({
@@ -132,6 +133,60 @@ const instructorSlice = createSlice({
       state.learners = action.payload.learners || [];
       state.learnerStats = action.payload.stats || [];
     },
+    fetchAssignmentsSuccess: (state, action) => {
+      const module = state.modules.find(
+        (item) => item._id === action.payload.moduleId,
+      );
+
+      if (module) {
+        module.assignments = action.payload.assignments;
+      }
+    },
+    fetchAssignmentByIdSuccess: (state, action) => {
+      state.assignmentDetails = action.payload;
+    },
+    createAssignmentSuccess: (state, action) => {
+      const module = state.modules.find(
+        (item) => item._id === action.payload.moduleId,
+      );
+
+      if (module) {
+        module.assignments = [
+          ...(module.assignments || []),
+          action.payload.assignment,
+        ];
+      }
+    },
+    updateAssignmentSuccess: (state, action) => {
+      const module = state.modules.find(
+        (item) => item._id === action.payload.moduleId,
+      );
+
+      if (module) {
+        module.assignments = module.assignments?.map((assignment) =>
+          assignment._id === action.payload.assignment._id
+            ? action.payload.assignment
+            : assignment,
+        );
+      }
+
+      state.assignmentDetails = action.payload.assignment;
+    },
+    deleteAssignmentSuccess: (state, action) => {
+      const module = state.modules.find(
+        (item) => item._id === action.payload.moduleId,
+      );
+
+      if (module) {
+        module.assignments = module.assignments?.filter(
+          (assignment) => assignment._id !== action.payload.assignmentId,
+        );
+      }
+
+      if (state.assignmentDetails?._id === action.payload.assignmentId) {
+        state.assignmentDetails = {};
+      }
+    },
   },
 });
 
@@ -153,6 +208,11 @@ export const {
   createLessonSuccess,
   updateLessonSuccess,
   deleteLessonSuccess,
+  fetchAssignmentsSuccess,
+  fetchAssignmentByIdSuccess,
+  createAssignmentSuccess,
+  updateAssignmentSuccess,
+  deleteAssignmentSuccess,
 } = instructorSlice.actions;
 
 export const fetchMyCourses = (setLoading) => async (dispatch) => {
@@ -285,7 +345,9 @@ export const draftCourse = (courseId) => async (dispatch) => {
 
     if (response.status === STATUS_CODES.OK) {
       dispatch(draftCourseSuccess(response.data.data));
-      toast.success(response.data.message || "Failed to move course to draft.");
+      toast.success(
+        response.data.message || "Course moved to draft successfully.",
+      );
     }
   } catch (error) {
     toast.error(
@@ -378,57 +440,23 @@ export const fetchLessonById = (lessonId) => async (dispatch) => {
 
     if (response.status === STATUS_CODES.OK) {
       dispatch(fetchLessonByIdSuccess(response.data.data));
+      return response.data.data;
     }
   } catch (error) {
     toast.error(error.response?.data?.message || "Failed to fetch lesson.");
   }
 };
 
-export const deleteLessonResource =
-  (lessonId, resourceId, moduleId) => async (dispatch) => {
-    try {
-      const response = await api.delete(
-        API_URL.Lesson.deleteResource(lessonId, resourceId),
-      );
-      const updatedLesson = response.data?.data;
-
-      if (response.status !== STATUS_CODES.OK || !updatedLesson) {
-        toast.error(
-          response.data?.message || "Failed to delete lesson resource.",
-        );
-        return null;
-      }
-
-      dispatch(
-        updateLessonSuccess({
-          moduleId: moduleId || updatedLesson.moduleId,
-          lesson: updatedLesson,
-        }),
-      );
-      toast.success(response.data.message || "Lesson resource deleted.");
-      return updatedLesson;
-    } catch (error) {
-      toast.error(
-        error.response?.data?.message || "Failed to delete lesson resource.",
-      );
-      return null;
-    }
-  };
-
-const toLessonFormData = (lessonFiles = {}) => {
+const toLessonFormData = (fieldName, file) => {
   const formData = new FormData();
-
-  Object.entries(lessonFiles).forEach(([key, file]) => {
-    if (file) {
-      formData.append(key, file);
-    }
-  });
-
+  formData.append(fieldName, file);
   return formData;
 };
 
 const hasLessonFiles = (lessonFiles = {}) =>
-  Object.values(lessonFiles).some(Boolean);
+  Object.values(lessonFiles).some((file) =>
+    Array.isArray(file) ? file.length > 0 : Boolean(file),
+  );
 
 const uploadLessonFilesRequest = async (lessonId, lessonFiles) => {
   let response;
@@ -446,23 +474,22 @@ const uploadLessonFilesRequest = async (lessonId, lessonFiles) => {
           : null;
 
     if (!uploadUrl) {
-      throw new Error(`Unsupported lesson file field: ${fieldName}`);
+      toast.error(`Unsupported lesson file field: ${fieldName}`);
+      return null;
     }
 
     for (const file of files) {
       if (!file) continue;
 
-      response = await api.post(
-        uploadUrl,
-        toLessonFormData({ [fieldName]: file }),
-      );
+      response = await api.post(uploadUrl, toLessonFormData(fieldName, file));
 
       if (response.data?.success === false) {
-        throw new Error(
+        toast.error(
           response.data?.error?.message ||
             response.data?.message ||
             "File upload failed.",
         );
+        return null;
       }
     }
   }
@@ -472,6 +499,8 @@ const uploadLessonFilesRequest = async (lessonId, lessonFiles) => {
 
 export const createLesson =
   (moduleId, lessonData, lessonFiles) => async (dispatch) => {
+    let lesson;
+
     try {
       const response = await api.post(
         API_URL.Lesson.create(moduleId),
@@ -479,45 +508,36 @@ export const createLesson =
       );
 
       if (response.status === STATUS_CODES.CREATED) {
-        let lesson = response.data.data;
+        lesson = response.data.data;
 
         dispatch(createLessonSuccess({ moduleId, lesson }));
 
-        if (hasLessonFiles(lessonFiles)) {
-          try {
-            const uploadResponse = await uploadLessonFilesRequest(
-              lesson._id,
-              lessonFiles,
-            );
+        toast.success(response.data.message || "Lesson created successfully.");
 
+        if (hasLessonFiles(lessonFiles)) {
+          const uploadResponse = await uploadLessonFilesRequest(
+            lesson._id,
+            lessonFiles,
+          );
+
+          if (uploadResponse?.status === STATUS_CODES.OK) {
             lesson = uploadResponse.data.data;
 
-            dispatch(
-              updateLessonSuccess({
-                moduleId,
-                lesson,
-              }),
-            );
-          } catch (error) {
-            toast.error(
-              error.response?.data?.error?.message ||
-                error.response?.data?.message ||
-                error.message ||
-                "Lesson created, but the file upload failed.",
-            );
-
-            return lesson._id;
+            dispatch(updateLessonSuccess({ moduleId, lesson }));
           }
         }
 
-        toast.success(response.data.message || "Lesson created successfully.");
         return lesson._id;
       }
 
       return false;
     } catch (error) {
-      toast.error(error.response?.data?.message || "Failed to create lesson.");
-      return false;
+      toast.error(
+        error.response?.data?.message ||
+          "Failed to create lesson or upload files.",
+      );
+
+      return lesson?._id || false;
     }
   };
 
@@ -540,12 +560,12 @@ export const updateLesson =
         );
 
         if (hasLessonFiles(lessonFiles)) {
-          try {
-            const uploadResponse = await uploadLessonFilesRequest(
-              lessonId,
-              lessonFiles,
-            );
+          const uploadResponse = await uploadLessonFilesRequest(
+            lessonId,
+            lessonFiles,
+          );
 
+          if (uploadResponse?.status === STATUS_CODES.OK) {
             updatedLesson = uploadResponse.data.data;
 
             dispatch(
@@ -554,19 +574,11 @@ export const updateLesson =
                 lesson: updatedLesson,
               }),
             );
-          } catch (error) {
-            toast.error(
-              error.response?.data?.error?.message ||
-                error.response?.data?.message ||
-                error.message ||
-                "Lesson updated, but the file upload failed.",
-            );
-
-            return false;
           }
         }
 
         toast.success(response.data.message || "Lesson updated successfully.");
+
         return true;
       }
 
@@ -589,7 +601,7 @@ export const deleteLesson = (lessonId, moduleId) => async (dispatch) => {
         }),
       );
 
-      toast.success(response.data?.message || "Lesson deleted successfully.");
+      toast.success(response.data.message || "Lesson deleted successfully.");
       return true;
     }
 
@@ -600,4 +612,204 @@ export const deleteLesson = (lessonId, moduleId) => async (dispatch) => {
   }
 };
 
+export const deleteLessonResource =
+  (lessonId, resourceId, moduleId) => async (dispatch) => {
+    try {
+      const response = await api.delete(
+        API_URL.Lesson.deleteResource(lessonId, resourceId),
+      );
+
+      if (response.status === STATUS_CODES.OK) {
+        const updatedLesson = response.data.data;
+
+        dispatch(
+          updateLessonSuccess({
+            moduleId: moduleId || updatedLesson.moduleId,
+            lesson: updatedLesson,
+          }),
+        );
+
+        toast.success(
+          response.data.message || "Lesson resource deleted successfully.",
+        );
+
+        return updatedLesson;
+      }
+
+      return false;
+    } catch (error) {
+      toast.error(
+        error.response?.data?.message || "Failed to delete lesson resource.",
+      );
+      return false;
+    }
+  };
+
+export const fetchAssignmentsByModule =
+  (moduleId, setLoading) => async (dispatch) => {
+    setLoading?.(true);
+
+    try {
+      const response = await api.get(API_URL.Assignment.getAll(moduleId));
+
+      if (response.status === STATUS_CODES.OK) {
+        dispatch(
+          fetchAssignmentsSuccess({
+            moduleId,
+            assignments: response.data.data,
+          }),
+        );
+      }
+    } catch (error) {
+      toast.error(
+        error.response?.data?.message || "Failed to fetch assignments.",
+      );
+    } finally {
+      setLoading?.(false);
+    }
+  };
+
+export const fetchAssignmentById = (assignmentId) => async (dispatch) => {
+  try {
+    const response = await api.get(API_URL.Assignment.getById(assignmentId));
+
+    if (response.status === STATUS_CODES.OK) {
+      dispatch(fetchAssignmentByIdSuccess(response.data.data));
+      return response.data.data;
+    }
+  } catch (error) {
+    toast.error(error.response?.data?.message || "Failed to fetch assignment.");
+  }
+};
+
+export const createAssignment =
+  (moduleId, assignmentData) => async (dispatch) => {
+    try {
+      const response = await api.post(
+        API_URL.Assignment.create(moduleId),
+        assignmentData,
+      );
+
+      if (response.status === STATUS_CODES.CREATED) {
+        dispatch(
+          createAssignmentSuccess({
+            moduleId,
+            assignment: response.data.data,
+          }),
+        );
+
+        toast.success(
+          response.data.message || "Assignment created successfully.",
+        );
+
+        return response.data.data;
+      }
+
+      return false;
+    } catch (error) {
+      toast.error(
+        error.response?.data?.message || "Failed to create assignment.",
+      );
+      return false;
+    }
+  };
+
+export const updateAssignment =
+  (assignmentId, assignmentData, moduleId) => async (dispatch) => {
+    try {
+      const response = await api.put(
+        API_URL.Assignment.update(assignmentId),
+        assignmentData,
+      );
+
+      if (response.status === STATUS_CODES.OK) {
+        dispatch(
+          updateAssignmentSuccess({
+            moduleId: moduleId || response.data.data.moduleId,
+            assignment: response.data.data,
+          }),
+        );
+
+        toast.success(
+          response.data.message || "Assignment updated successfully.",
+        );
+
+        return response.data.data;
+      }
+
+      return false;
+    } catch (error) {
+      toast.error(
+        error.response?.data?.message || "Failed to update assignment.",
+      );
+      return false;
+    }
+  };
+
+export const deleteAssignment =
+  (assignmentId, moduleId) => async (dispatch) => {
+    try {
+      const response = await api.delete(
+        API_URL.Assignment.delete(assignmentId),
+      );
+
+      if (response.status === STATUS_CODES.OK) {
+        dispatch(
+          deleteAssignmentSuccess({
+            assignmentId,
+            moduleId,
+          }),
+        );
+
+        toast.success(
+          response.data.message || "Assignment deleted successfully.",
+        );
+
+        return true;
+      }
+
+      return false;
+    } catch (error) {
+      toast.error(
+        error.response?.data?.message || "Failed to delete assignment.",
+      );
+      return false;
+    }
+  };
+export const uploadAssignmentFile =
+  (assignmentId, file, moduleId) => async (dispatch) => {
+    try {
+      const formData = new FormData();
+      formData.append("file", file);
+
+      const response = await api.post(
+        API_URL.Assignment.upload(assignmentId),
+        formData,
+      );
+
+      if (response.status === STATUS_CODES.OK) {
+        const assignment = response.data.data;
+
+        dispatch(
+          updateAssignmentSuccess({
+            moduleId: moduleId || assignment.moduleId,
+            assignment,
+          }),
+        );
+
+        toast.success(
+          response.data.message || "Assignment file uploaded successfully.",
+        );
+
+        return assignment;
+      }
+
+      return false;
+    } catch (error) {
+      toast.error(
+        error.response?.data?.message || "Failed to upload assignment file.",
+      );
+      return false;
+    }
+  };
 export default instructorSlice.reducer;

@@ -1,3 +1,4 @@
+
 import { useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { useDispatch } from "react-redux";
@@ -171,14 +172,6 @@ export function CurriculumLessonEditor() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold text-gray-900">Lesson editor</h1>
-
-        <p className="text-sm text-gray-500 mt-1">
-          Add lesson content, learning materials and a short knowledge check.
-        </p>
-      </div>
-
       <div className="flex items-center justify-between gap-3">
         <button
           type="button"

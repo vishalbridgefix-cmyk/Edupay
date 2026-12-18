@@ -15,13 +15,13 @@ import ExploreCourses from "../pages/learner/Explore courses/ExploreCourses.jsx"
 import CourseDetail from "../pages/learner/Course Detail/CourseDetail.jsx";
 import MyLearning from "../pages/learner/My Learning/MyLearning.jsx";
 import AssignmentPage from "../pages/learner/Assignments/AssignmentPage.jsx";
-import Learners from "../pages/instructor/Learners.jsx"
+import Learners from "../pages/instructor/Learners.jsx";
 import Curriculum from "../pages/instructor/Curriculum";
 import { CurriculumOverview } from "../components/curriculum/CurriculumOverview.jsx";
 import { CurriculumLessonEditor } from "../components/curriculum/CurriculumLessonEditor.jsx";
-import Settings from "../pages/Settings/Settings.jsx"
+import Settings from "../pages/Settings/Settings.jsx";
 import Messages from "../pages/messages/Messages.jsx";
-
+import Assignments from "../pages/instructor/Assignments";
 function AppRoutes() {
   const dispatch = useDispatch();
 
@@ -96,7 +96,7 @@ function AppRoutes() {
         },
         {
           path: "assignments",
-          element: <AssignmentPage/>,
+          element: <AssignmentPage />,
         },
         {
           path: "schedule",
@@ -112,7 +112,7 @@ function AppRoutes() {
         },
         {
           path: "settings",
-          element: <Settings/>,
+          element: <Settings />,
         },
       ],
     },
@@ -143,6 +143,10 @@ function AppRoutes() {
         {
           path: "messages",
           element: <Messages />,
+        },
+        {
+          path: "assignments",
+          element: <Assignments />,
         },
         {
           path: "course-builder",

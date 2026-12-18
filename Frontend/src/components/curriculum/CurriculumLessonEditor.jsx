@@ -8,8 +8,9 @@ import LearningResources from "./LearningResources";
 
 import {
   createLesson,
-  updateLesson as updateLessonApi
-} from "../../store/slice/instructorSlice";
+  updateLesson as updateLessonApi,
+  deleteLessonResource,
+} from "../../store/slice/instructorSlice.jsx";
 
 const prepareLessonData = (lesson, order) => ({
   ...lesson,

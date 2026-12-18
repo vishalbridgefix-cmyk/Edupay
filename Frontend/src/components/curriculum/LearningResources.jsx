@@ -1,5 +1,15 @@
 
 import { FileText, Trash2 } from "lucide-react";
+import { API_URL } from "../../service/apiConstant.jsx";
+
+const getLessonResourceViewUrl = (lessonId, resourceId, fallbackUrl) => {
+  if (!lessonId) {
+    return fallbackUrl;
+  }
+
+  const baseUrl = (import.meta.env.VITE_API_BASE_URL || "").replace(/\/$/, "");
+  return `${baseUrl}${API_URL.Lesson.getResourceFile(lessonId, resourceId)}`;
+};
 
 function LearningResources({
   lesson = {},
@@ -17,12 +27,16 @@ function LearningResources({
           },
         ]
       : []),
-    ...(lesson?.resources || []).map((resource, index) => ({
-      id: resource?._id || resource?.publicId || `resource-${index}`,
-      resourceId: resource?._id || resource?.publicId,
-      name: resource?.name || `Resource ${index + 1}`,
-      url: resource?.url,
-    })),
+    ...(lesson?.resources || []).map((resource, index) => {
+      const resourceId = resource?._id || resource?.publicId;
+
+      return {
+        id: resourceId || `resource-${index}`,
+        resourceId,
+        name: resource?.name || `Resource ${index + 1}`,
+        url: getLessonResourceViewUrl(lesson?._id, resourceId, resource?.url),
+      };
+    }),
     ...(lesson?.resourceUrl &&
     !lesson?.resources?.some(
       (resource) => resource?.publicId === lesson?.resourcePublicId,
@@ -32,7 +46,11 @@ function LearningResources({
             id: lesson?.resourcePublicId || "resource",
             resourceId: lesson?.resourcePublicId,
             name: "Resource",
-            url: lesson.resourceUrl,
+            url: getLessonResourceViewUrl(
+              lesson?._id,
+              lesson?.resourcePublicId,
+              lesson.resourceUrl,
+            ),
           },
         ]
       : []),

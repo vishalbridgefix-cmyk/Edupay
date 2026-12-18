@@ -45,19 +45,35 @@ function MainLayout({ role }) {
       subtitle: "Continue learning and explore your courses.",
     },
   };
-  const currentNavbarContent =
-    role === "learner" && location.pathname === "/learner/explore-courses"
+  
+const currentNavbarContent =
+  role === "instructor" &&
+  location.pathname === "/instructor/earnings"
+    ? {
+        title: "Earnings & Analytics",
+        subtitle: "Track revenue, payouts and course performance.",
+      }
+    : role === "learner" &&
+        location.pathname === "/learner/explore-courses"
       ? {
           title: "Explore courses",
           subtitle:
             "Discover your next skill and learn from industry experts.",
         }
-      : role === "learner" && location.pathname === "/learner/my-learning"
+      : role === "learner" &&
+          location.pathname === "/learner/my-learning"
         ? {
             title: "My Learning",
             subtitle: learningSubtitle,
           }
-        : navbarContent[role];
+        : role === "learner" &&
+            location.pathname === "/learner/assignments"
+          ? {
+              title: "Assignments & grades",
+              subtitle:
+                "Track deadlines, submit your work and review instructor feedback.",
+            }
+          : navbarContent[role];
 
   return (
     <div className="min-h-screen w-full bg-[#f5f5f5]">
@@ -79,19 +95,26 @@ function MainLayout({ role }) {
           }
           hideSubtitleOnMobile={
             role === "learner" &&
-            ["Welcome back, Learner", "Explore courses", "My Learning"].includes(
-              currentNavbarContent?.title,
-            )
+            [
+              "Welcome back, Learner",
+              "Explore courses",
+              "My Learning",
+              "Assignments & grades",
+            ].includes(currentNavbarContent?.title)
           }
           keepTitleOnOneLineOnMobile={
             role === "learner" &&
-            ["Explore courses", "My Learning"].includes(
+            ["Explore courses", "My Learning", "Assignments & grades"].includes(
               currentNavbarContent?.title,
             )
           }
           hideSearchOnMobile={
             role === "learner" &&
-            ["/learner/explore-courses", "/learner/my-learning"].includes(
+            [
+              "/learner/explore-courses",
+              "/learner/my-learning",
+              "/learner/assignments",
+            ].includes(
               location.pathname,
             )
           }

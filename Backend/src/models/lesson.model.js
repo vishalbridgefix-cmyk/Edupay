@@ -32,7 +32,7 @@ const lessonSchema = new mongoose.Schema(
       default: "article",
     },
 
-    // Video URL - Required only when format is video
+    // Media URL for video, slides, or resource lessons
     videoUrl: {
       type: String,
       trim: true,

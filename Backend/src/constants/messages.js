@@ -120,9 +120,19 @@ export const Messages = Object.freeze({
   CARD_UPDATED: "Saved card updated successfully",
   CARD_DELETED: "Saved card deleted successfully",
   SAVE_CARD_UPDATE_FIELD_REQUIRED: "At least one valid field is required",
+  // Assignment Messages
+  ASSIGNMENT_CREATED: "Assignment created successfully",
+  ASSIGNMENT_UPDATED: "Assignment updated successfully",
+  ASSIGNMENT_DELETED: "Assignment deleted successfully",
+  ASSIGNMENT_NOT_FOUND: "Assignment not found",
+  ASSIGNMENT_UNAUTHORIZED: "You are not authorized to manage this assignment",
 
   // Common
   NO_VALID_FIELDS: "No valid fields provided to update",
+
+//User Messages
+USER_FETCHED:"User Fetched successFully",
+USER_UPDATED:"User Updated SuccesFully",
 
   // Assignment Messages
   ASSIGNMENT_TITLE_REQUIRED: "Assignment title is required",
@@ -150,7 +160,6 @@ export const Messages = Object.freeze({
   ASSIGNMENT_INVALID_PASSING_MARKS: "Passing marks cannot be negative",
   ASSIGNMENT_PASSING_MARKS_EXCEEDED: "Passing marks cannot exceed total marks",
 
-  ASSIGNMENT_INVALID_STATUS: "Status must be draft or publish",
   ASSIGNMENT_INVALID_DEADLINE: "Please provide a valid assignment deadline",
 
   ASSIGNMENT_PUBLISHED: "Assignment published successfully",
@@ -269,7 +278,7 @@ export const validationMessages = Object.freeze({
   ENROLLMENT_PAYMENT_METHOD_INVALID: "Payment method must be card or qr",
   ENROLLMENT_VALIDATION_FAILED: "Enrollment validation failed",
 
-  // Lessons
+  // Lesson Validation
   LESSON_TITLE_REQUIRED: "Lesson title is required",
   LESSON_TITLE_MIN: "Lesson title must be at least 3 characters",
   LESSON_TITLE_MAX: "Lesson title cannot exceed 100 characters",
@@ -340,8 +349,6 @@ export const validationMessages = Object.freeze({
   ASSIGNMENT_PASSING_MARKS_NEGATIVE: "Passing marks cannot be negative",
 
   ASSIGNMENT_PASSING_MARKS_EXCEEDED: "Passing marks cannot exceed total marks",
-
-  ASSIGNMENT_STATUS_INVALID: "Status must be draft or publish",
 
   ASSIGNMENT_DEADLINE_INVALID: "Please provide a valid assignment deadline",
 

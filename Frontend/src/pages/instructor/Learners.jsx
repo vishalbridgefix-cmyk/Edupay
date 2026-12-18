@@ -1,4 +1,3 @@
-
 import { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { Search } from "lucide-react";
@@ -31,11 +30,6 @@ function Learners() {
   }, [dispatch]);
 
   const learnerList = Array.isArray(learners) ? learners : [];
-  console.log("Learner Last Active:", learners?.map((item) => ({
-  name: item?.name,
-  lastActive: item?.lastActive,
-  isValid: moment(item?.lastActive).isValid(),
-})));
 
   const courses = [
     ...new Map(
@@ -52,8 +46,7 @@ function Learners() {
       .toLowerCase()
       .includes(search.toLowerCase());
 
-    const matchesCourse =
-      course === "All courses" || item?.courseId === course;
+    const matchesCourse = course === "All courses" || item?.courseId === course;
 
     const [min, max] = progressRanges[progress] || [0, 100];
 
@@ -73,13 +66,6 @@ function Learners() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-xl font-bold text-gray-900">Your learners</h1>
-        <p className="text-xs text-gray-400 mt-1">
-          Manage your learners and track their learning progress.
-        </p>
-      </div>
-
       <StatsCards stats={learnerStats} />
 
       <div className="bg-white rounded-xl border border-gray-100 p-4 sm:p-5">

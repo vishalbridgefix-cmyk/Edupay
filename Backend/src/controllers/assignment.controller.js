@@ -5,6 +5,17 @@ import Course from "../models/course.model.js";
 import Enrollment from "../models/enrollment.model.js";
 import { HttpStatusCode } from "../constants/httpStatus.js";
 import { Messages } from "../constants/messages.js";
+import { extname } from "path";
+import {
+  uploadAssignmentFile as uploadAssignmentFileToCloudinary,
+  deleteCloudinaryAssignmentFile,
+} from "../utils/uploadToCloudinary.js";
+
+const assignmentFileExtensions = {
+  video: [".mp4", ".mov", ".m4v", ".webm", ".avi"],
+  pdf: [".pdf"],
+  ppt: [".ppt", ".pptx"],
+};
 
 // Allowed Assignment Fields
 const allowedFields = [
@@ -29,7 +40,7 @@ const verifyModuleOwnership = async (moduleId, instructorId) => {
   const module = await Module.findById(moduleId);
 
   if (!module) {
-    return { error: "MODULE_NOT_FOUND" };
+    return { error: Messages.ASSIGNMENT_MODULE_NOT_FOUND };
   }
 
   const course = await Course.findOne({
@@ -38,7 +49,7 @@ const verifyModuleOwnership = async (moduleId, instructorId) => {
   });
 
   if (!course) {
-    return { error: "UNAUTHORIZED" };
+    return { error: Messages.ASSIGNMENT_UNAUTHORIZED };
   }
 
   return { module, course };
@@ -50,7 +61,6 @@ const createAssignment = async (req, res) => {
     const { moduleId } = req.params;
     const instructorId = req.user?.userId;
 
-    // Check instructor authentication
     if (!instructorId) {
       return res.status(HttpStatusCode.UNAUTHORIZED).json({
         success: false,
@@ -58,7 +68,6 @@ const createAssignment = async (req, res) => {
       });
     }
 
-    // Validate module ID
     if (!mongoose.Types.ObjectId.isValid(moduleId)) {
       return res.status(HttpStatusCode.BAD_REQUEST).json({
         success: false,
@@ -66,24 +75,22 @@ const createAssignment = async (req, res) => {
       });
     }
 
-    // Verify module ownership
     const result = await verifyModuleOwnership(moduleId, instructorId);
 
-    if (result.error === "MODULE_NOT_FOUND") {
+    if (result.error === Messages.ASSIGNMENT_MODULE_NOT_FOUND) {
       return res.status(HttpStatusCode.NOT_FOUND).json({
         success: false,
         message: Messages.ASSIGNMENT_MODULE_NOT_FOUND,
       });
     }
 
-    if (result.error === "UNAUTHORIZED") {
+    if (result.error === Messages.ASSIGNMENT_UNAUTHORIZED) {
       return res.status(HttpStatusCode.FORBIDDEN).json({
         success: false,
         message: Messages.ASSIGNMENT_UNAUTHORIZED,
       });
     }
 
-    // Collect allowed fields only
     const assignmentData = {};
 
     allowedFields.forEach((field) => {
@@ -92,14 +99,12 @@ const createAssignment = async (req, res) => {
       }
     });
 
-    // Generate automatic assignment order
     const lastAssignment = await Assignment.findOne({
       moduleId,
     }).sort({ order: -1 });
 
     const nextOrder = lastAssignment ? lastAssignment.order + 1 : 1;
 
-    // Create assignment
     const assignment = await Assignment.create({
       ...assignmentData,
       moduleId,
@@ -138,7 +143,6 @@ const getAssignmentsByModule = async (req, res) => {
   try {
     const { moduleId } = req.params;
 
-    // Validate module ID
     if (!mongoose.Types.ObjectId.isValid(moduleId)) {
       return res.status(HttpStatusCode.BAD_REQUEST).json({
         success: false,
@@ -146,7 +150,6 @@ const getAssignmentsByModule = async (req, res) => {
       });
     }
 
-    // Check module existence
     const module = await Module.findById(moduleId);
 
     if (!module) {
@@ -156,7 +159,6 @@ const getAssignmentsByModule = async (req, res) => {
       });
     }
 
-    // Fetch assignments
     const assignments = await Assignment.find({
       moduleId,
     }).sort({
@@ -185,7 +187,6 @@ const getAssignmentById = async (req, res) => {
   try {
     const { assignmentId } = req.params;
 
-    // Validate assignment ID
     if (!mongoose.Types.ObjectId.isValid(assignmentId)) {
       return res.status(HttpStatusCode.BAD_REQUEST).json({
         success: false,
@@ -193,7 +194,6 @@ const getAssignmentById = async (req, res) => {
       });
     }
 
-    // Find assignment
     const assignment = await Assignment.findById(assignmentId);
 
     if (!assignment) {
@@ -214,6 +214,109 @@ const getAssignmentById = async (req, res) => {
     return res.status(HttpStatusCode.INTERNAL_SERVER_ERROR).json({
       success: false,
       message: Messages.ASSIGNMENT_FETCH_FAILED,
+    });
+  }
+};
+
+// Upload Assignment File
+const uploadAssignmentFile = async (req, res) => {
+  try {
+    const { assignmentId } = req.params;
+    const instructorId = req.user?.userId;
+
+    if (!instructorId) {
+      return res.status(HttpStatusCode.UNAUTHORIZED).json({
+        success: false,
+        message: Messages.INSTRUCTOR_ID_NOT_FOUND,
+      });
+    }
+
+    if (!mongoose.Types.ObjectId.isValid(assignmentId)) {
+      return res.status(HttpStatusCode.BAD_REQUEST).json({
+        success: false,
+        message: Messages.INVALID_ID,
+      });
+    }
+
+    const assignment = await Assignment.findById(assignmentId);
+
+    if (!assignment) {
+      return res.status(HttpStatusCode.NOT_FOUND).json({
+        success: false,
+        message: Messages.ASSIGNMENT_NOT_FOUND,
+      });
+    }
+
+    const result = await verifyModuleOwnership(
+      assignment.moduleId,
+      instructorId,
+    );
+
+    if (result.error === Messages.ASSIGNMENT_MODULE_NOT_FOUND) {
+      return res.status(HttpStatusCode.NOT_FOUND).json({
+        success: false,
+        message: Messages.MODULE_NOT_FOUND,
+      });
+    }
+
+    if (result.error === Messages.ASSIGNMENT_UNAUTHORIZED) {
+      return res.status(HttpStatusCode.FORBIDDEN).json({
+        success: false,
+        message: Messages.ASSIGNMENT_UNAUTHORIZED,
+      });
+    }
+
+    if (!req.file) {
+      return res.status(HttpStatusCode.BAD_REQUEST).json({
+        success: false,
+        message: Messages.ASSIGNMENT_FILE_REQUIRED,
+      });
+    }
+
+    if (assignment.format === "github") {
+      return res.status(HttpStatusCode.BAD_REQUEST).json({
+        success: false,
+        message: Messages.ASSIGNMENT_GITHUB_UPLOAD_NOT_SUPPORTED,
+      });
+    }
+
+    const extension = extname(req.file.originalname).toLowerCase();
+
+    if (!assignmentFileExtensions[assignment.format]?.includes(extension)) {
+      return res.status(HttpStatusCode.BAD_REQUEST).json({
+        success: false,
+        message: Messages.ASSIGNMENT_FILE_FORMAT_MISMATCH,
+      });
+    }
+
+    const oldPublicId = assignment.publicId;
+    const oldFormat = assignment.format;
+
+    const uploadedFile = await uploadAssignmentFileToCloudinary(
+      req.file,
+      assignment.format,
+    );
+
+    assignment.url = uploadedFile.url;
+    assignment.publicId = uploadedFile.publicId;
+
+    await assignment.save();
+
+    if (oldPublicId && oldPublicId !== uploadedFile.publicId) {
+      await deleteCloudinaryAssignmentFile(oldPublicId, oldFormat);
+    }
+
+    return res.status(HttpStatusCode.SUCCESS).json({
+      success: true,
+      message: Messages.ASSIGNMENT_FILE_UPLOADED,
+      data: assignment,
+    });
+  } catch (error) {
+    console.error("Upload Assignment File Error:", error);
+
+    return res.status(HttpStatusCode.INTERNAL_SERVER_ERROR).json({
+      success: false,
+      message: Messages.INTERNAL_SERVER_ERROR,
     });
   }
 };
@@ -247,35 +350,48 @@ const updateAssignment = async (req, res) => {
       });
     }
 
-    // Verify the instructor owns the course this assignment belongs to
     const result = await verifyModuleOwnership(
       assignment.moduleId,
       instructorId,
     );
 
-    if (result.error === "MODULE_NOT_FOUND") {
+    if (result.error === Messages.ASSIGNMENT_MODULE_NOT_FOUND) {
       return res.status(HttpStatusCode.NOT_FOUND).json({
         success: false,
         message: Messages.MODULE_NOT_FOUND,
       });
     }
 
-    if (result.error === "UNAUTHORIZED") {
+    if (result.error === Messages.ASSIGNMENT_UNAUTHORIZED) {
       return res.status(HttpStatusCode.FORBIDDEN).json({
         success: false,
         message: Messages.ASSIGNMENT_UNAUTHORIZED,
       });
     }
 
-    // Update allowed fields only
+    const oldFormat = assignment.format;
+    const oldPublicId = assignment.publicId;
+    const formatChanged =
+      req.body.format !== undefined && req.body.format !== oldFormat;
+
     allowedFields.forEach((field) => {
       if (req.body[field] !== undefined) {
         assignment[field] = req.body[field];
       }
     });
 
+    if (formatChanged) {
+      assignment.url =
+        assignment.format === "github" ? req.body.url || null : null;
+      assignment.publicId = null;
+    }
+
     assignment.status = "publish";
     await assignment.save();
+
+    if (formatChanged && oldPublicId) {
+      await deleteCloudinaryAssignmentFile(oldPublicId, oldFormat);
+    }
 
     return res.status(HttpStatusCode.SUCCESS).json({
       success: true,
@@ -337,18 +453,25 @@ const deleteAssignment = async (req, res) => {
       instructorId,
     );
 
-    if (result.error === "MODULE_NOT_FOUND") {
+    if (result.error === Messages.ASSIGNMENT_MODULE_NOT_FOUND) {
       return res.status(HttpStatusCode.NOT_FOUND).json({
         success: false,
         message: Messages.MODULE_NOT_FOUND,
       });
     }
 
-    if (result.error === "UNAUTHORIZED") {
+    if (result.error === Messages.ASSIGNMENT_UNAUTHORIZED) {
       return res.status(HttpStatusCode.FORBIDDEN).json({
         success: false,
         message: Messages.ASSIGNMENT_UNAUTHORIZED,
       });
+    }
+
+    if (assignment.publicId) {
+      await deleteCloudinaryAssignmentFile(
+        assignment.publicId,
+        assignment.format,
+      );
     }
 
     await assignment.deleteOne();
@@ -375,7 +498,7 @@ const getLearnerAssignments = async (req, res) => {
     if (!learnerId || !mongoose.Types.ObjectId.isValid(learnerId)) {
       return res.status(HttpStatusCode.UNAUTHORIZED).json({
         success: false,
-        message: "Invalid learner authentication",
+        message: Messages.INVALID_LEARNER_AUTHENTICATION,
       });
     }
 
@@ -411,6 +534,7 @@ const getLearnerAssignments = async (req, res) => {
     const moduleById = new Map(
       modules.map((module) => [String(module._id), module]),
     );
+
     const assignments = await Assignment.find({
       moduleId: { $in: modules.map((module) => module._id) },
     })
@@ -467,6 +591,7 @@ const updateAssignmentGrading = async (req, res) => {
     }
 
     const assignment = await Assignment.findById(assignmentId);
+
     if (!assignment) {
       return res.status(HttpStatusCode.NOT_FOUND).json({
         success: false,
@@ -478,6 +603,7 @@ const updateAssignmentGrading = async (req, res) => {
       assignment.moduleId,
       instructorId,
     );
+
     if (result.error) {
       return res.status(HttpStatusCode.FORBIDDEN).json({
         success: false,
@@ -486,6 +612,7 @@ const updateAssignmentGrading = async (req, res) => {
     }
 
     const obtainedMarks = grade === null ? 0 : Number(grade);
+
     if (
       !Number.isFinite(obtainedMarks) ||
       obtainedMarks < 0 ||
@@ -504,23 +631,27 @@ const updateAssignmentGrading = async (req, res) => {
       breakdown: Array.isArray(gradingBreakdown) ? gradingBreakdown : [],
       feedback: String(instructorFeedback).trim(),
     };
+
     assignment.gradingBreakdown = Array.isArray(gradingBreakdown)
       ? gradingBreakdown
       : [];
+
     assignment.instructorFeedback = String(instructorFeedback).trim();
     assignment.submitted = Boolean(assignment.submitted);
+
     await assignment.save();
 
     return res.status(HttpStatusCode.SUCCESS).json({
       success: true,
-      message: "Assignment grading updated successfully",
+      message: Messages.ASSIGNMENT_GRADING_UPDATED,
       data: assignment,
     });
   } catch (error) {
     console.error("Update Assignment Grading Error:", error);
+
     return res.status(HttpStatusCode.INTERNAL_SERVER_ERROR).json({
       success: false,
-      message: "Failed to update assignment grading",
+      message: Messages.ASSIGNMENT_GRADING_UPDATE_FAILED,
     });
   }
 };
@@ -530,6 +661,7 @@ export {
   createAssignment,
   getAssignmentsByModule,
   getAssignmentById,
+  uploadAssignmentFile,
   updateAssignment,
   deleteAssignment,
   getLearnerAssignments,

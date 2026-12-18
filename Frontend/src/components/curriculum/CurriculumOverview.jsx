@@ -1,3 +1,4 @@
+
 import { useState, useRef, useEffect } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
@@ -15,6 +16,11 @@ import {
   deleteModule,
   fetchLessonsByModule,
   deleteLesson,
+  fetchAssignmentsByModule,
+  createAssignment,
+  updateAssignment,
+  deleteAssignment,
+  uploadAssignmentFile,
 } from "../../store/slice/instructorSlice";
 
 const cloneData = (data) => JSON.parse(JSON.stringify(data ?? []));
@@ -37,11 +43,13 @@ export function CurriculumOverview() {
   );
 
   const loadedModuleIds = useRef(new Set());
+  const loadedAssignmentModuleIds = useRef(new Set());
 
   useEffect(() => {
     if (!courseId) return;
 
     loadedModuleIds.current.clear();
+    loadedAssignmentModuleIds.current.clear();
     dispatch(fetchModules(courseId));
   }, [courseId, dispatch]);
 
@@ -51,13 +59,16 @@ export function CurriculumOverview() {
     modules.forEach((module) => {
       const moduleCourseId = module?.courseId?._id || module?.courseId;
 
-      if (
-        module?._id &&
-        String(moduleCourseId) === String(courseId) &&
-        !loadedModuleIds.current.has(module._id)
-      ) {
-        loadedModuleIds.current.add(module._id);
-        dispatch(fetchLessonsByModule(module._id));
+      if (module?._id && String(moduleCourseId) === String(courseId)) {
+        if (!loadedModuleIds.current.has(module._id)) {
+          loadedModuleIds.current.add(module._id);
+          dispatch(fetchLessonsByModule(module._id));
+        }
+
+        if (!loadedAssignmentModuleIds.current.has(module._id)) {
+          loadedAssignmentModuleIds.current.add(module._id);
+          dispatch(fetchAssignmentsByModule(module._id));
+        }
       }
     });
   }, [modules, courseId, dispatch]);
@@ -118,6 +129,7 @@ export function CurriculumOverview() {
     dispatch(deleteModule(moduleId));
 
     loadedModuleIds.current.delete(moduleId);
+    loadedAssignmentModuleIds.current.delete(moduleId);
 
     if (selectedModuleId === moduleId) {
       setSelectedModuleId(null);
@@ -135,6 +147,57 @@ export function CurriculumOverview() {
     }
 
     dispatch(fetchLessonsByModule(moduleId));
+  };
+
+  const addAssignment = async (moduleId, assignmentData, file) => {
+    if (!moduleId || !assignmentData) return false;
+
+    const assignment = await dispatch(
+      createAssignment(moduleId, assignmentData),
+    );
+
+    if (!assignment) return false;
+
+    if (file) {
+      const uploadedAssignment = await dispatch(
+        uploadAssignmentFile(assignment._id, file, moduleId),
+      );
+
+      if (!uploadedAssignment) return false;
+    }
+
+    return true;
+  };
+
+  const editAssignment = async (
+    assignmentId,
+    moduleId,
+    assignmentData,
+    file,
+  ) => {
+    if (!assignmentId || !moduleId || !assignmentData) return false;
+
+    const assignment = await dispatch(
+      updateAssignment(assignmentId, assignmentData, moduleId),
+    );
+
+    if (!assignment) return false;
+
+    if (file) {
+      const uploadedAssignment = await dispatch(
+        uploadAssignmentFile(assignmentId, file, moduleId),
+      );
+
+      if (!uploadedAssignment) return false;
+    }
+
+    return true;
+  };
+
+  const removeAssignment = (assignmentId, moduleId) => {
+    if (!assignmentId || !moduleId) return;
+
+    dispatch(deleteAssignment(assignmentId, moduleId));
   };
 
   const openLessonEditor = (moduleId, lessonId = null) => {
@@ -206,17 +269,6 @@ export function CurriculumOverview() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold text-gray-900">
-          {selectedCourse?.title} - Curriculum
-        </h1>
-
-        <p className="text-sm text-gray-500 mt-1">
-          Organize modules, lessons and learning resources into a clear learning
-          path.
-        </p>
-      </div>
-
       <CourseSteps
         onCourseDetails={() => openCourseBuilder(false)}
         onPreview={() => openCourseBuilder(true)}
@@ -238,6 +290,12 @@ export function CurriculumOverview() {
             }}
             onSelectLesson={selectLesson}
             onAddLesson={addLesson}
+            onAddAssignment={addAssignment}
+            onUpdateAssignment={editAssignment}
+            onDeleteAssignment={removeAssignment}
+            onUploadAssignmentFile={(assignmentId, file, moduleId) =>
+              dispatch(uploadAssignmentFile(assignmentId, file, moduleId))
+            }
           />
         </div>
 

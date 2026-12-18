@@ -21,6 +21,7 @@ import { CurriculumLessonEditor } from "../components/curriculum/CurriculumLesso
 import Learners from "../pages/instructor/Learners";
 import Earnings from "../pages/instructor/Earnings";
 
+import Assignments from "../pages/instructor/Assignments";
 function AppRoutes() {
   const dispatch = useDispatch();
 
@@ -144,6 +145,10 @@ function AppRoutes() {
           path: "learners",
           element: <Learners />,
         },
+        {
+  path: "assignments",
+  element: <Assignments />,
+},
         {
           path: "course-builder",
           element: <CourseBuilder />,

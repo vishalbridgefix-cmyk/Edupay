@@ -1,4 +1,3 @@
-
 import { createSlice } from "@reduxjs/toolkit";
 import api from "../../service/api";
 import { STATUS_CODES } from "../../enums/statusCode";
@@ -12,6 +11,16 @@ const initialState = {
   learnerStats: [],
   modules: [],
   lessonDetails: {},
+  earnings: {
+    totalEnrollments: 0,
+    estimatedRevenue: 0,
+    platformCommissionRate: 10,
+    platformFee: 0,
+    instructorEarnings: 0,
+    monthlyEnrollments: {},
+    monthlyRevenue: [],
+    courseEnrollments: [],
+  },
 };
 
 const instructorSlice = createSlice({
@@ -21,35 +30,42 @@ const instructorSlice = createSlice({
     fetchCoursesSuccess: (state, action) => {
       state.courses = action.payload;
     },
+
     createCourseSuccess: (state, action) => {
       state.courses.push(action.payload);
     },
+
     updateCourseSuccess: (state, action) => {
       state.courses = state.courses.map((course) =>
         course._id === action.payload._id ? action.payload : course,
       );
       state.courseDetails = action.payload;
     },
+
     deleteCourseSuccess: (state, action) => {
       state.courses = state.courses.filter(
         (course) => course._id !== action.payload,
       );
     },
+
     fetchCourseByIdSuccess: (state, action) => {
       state.courseDetails = action.payload;
     },
+
     publishCourseSuccess: (state, action) => {
       state.courseDetails = action.payload;
       state.courses = state.courses.map((course) =>
         course._id === action.payload._id ? action.payload : course,
       );
     },
+
     draftCourseSuccess: (state, action) => {
       state.courseDetails = action.payload;
       state.courses = state.courses.map((course) =>
         course._id === action.payload._id ? action.payload : course,
       );
     },
+
     fetchModulesSuccess: (state, action) => {
       state.modules = action.payload.map((module) => {
         const existingModule = state.modules.find(
@@ -62,9 +78,11 @@ const instructorSlice = createSlice({
         };
       });
     },
+
     createModuleSuccess: (state, action) => {
       state.modules.push(action.payload);
     },
+
     updateModuleSuccess: (state, action) => {
       state.modules = state.modules.map((module) =>
         module._id === action.payload._id
@@ -72,11 +90,13 @@ const instructorSlice = createSlice({
           : module,
       );
     },
+
     deleteModuleSuccess: (state, action) => {
       state.modules = state.modules.filter(
         (module) => module._id !== action.payload,
       );
     },
+
     fetchLessonsSuccess: (state, action) => {
       const module = state.modules.find(
         (item) => item._id === action.payload.moduleId,
@@ -86,9 +106,11 @@ const instructorSlice = createSlice({
         module.lessons = action.payload.lessons;
       }
     },
+
     fetchLessonByIdSuccess: (state, action) => {
       state.lessonDetails = action.payload;
     },
+
     createLessonSuccess: (state, action) => {
       const module = state.modules.find(
         (item) => item._id === action.payload.moduleId,
@@ -98,6 +120,7 @@ const instructorSlice = createSlice({
         module.lessons = [...(module.lessons || []), action.payload.lesson];
       }
     },
+
     updateLessonSuccess: (state, action) => {
       const module = state.modules.find(
         (item) => item._id === action.payload.moduleId,
@@ -113,6 +136,7 @@ const instructorSlice = createSlice({
 
       state.lessonDetails = action.payload.lesson;
     },
+
     deleteLessonSuccess: (state, action) => {
       const module = state.modules.find(
         (item) => item._id === action.payload.moduleId,
@@ -128,9 +152,14 @@ const instructorSlice = createSlice({
         state.lessonDetails = {};
       }
     },
+
     fetchInstructorLearnersSuccess: (state, action) => {
       state.learners = action.payload.learners || [];
       state.learnerStats = action.payload.stats || [];
+    },
+
+    fetchInstructorEarningsSuccess: (state, action) => {
+      state.earnings = action.payload;
     },
   },
 });
@@ -153,6 +182,7 @@ export const {
   createLessonSuccess,
   updateLessonSuccess,
   deleteLessonSuccess,
+  fetchInstructorEarningsSuccess,
 } = instructorSlice.actions;
 
 export const fetchMyCourses = (setLoading) => async (dispatch) => {
@@ -384,6 +414,37 @@ export const fetchLessonById = (lessonId) => async (dispatch) => {
   }
 };
 
+export const deleteLessonResource =
+  (lessonId, resourceId, moduleId) => async (dispatch) => {
+    try {
+      const response = await api.delete(
+        API_URL.Lesson.deleteResource(lessonId, resourceId),
+      );
+      const updatedLesson = response.data?.data;
+
+      if (response.status !== STATUS_CODES.OK || !updatedLesson) {
+        toast.error(
+          response.data?.message || "Failed to delete lesson resource.",
+        );
+        return null;
+      }
+
+      dispatch(
+        updateLessonSuccess({
+          moduleId: moduleId || updatedLesson.moduleId,
+          lesson: updatedLesson,
+        }),
+      );
+      toast.success(response.data.message || "Lesson resource deleted.");
+      return updatedLesson;
+    } catch (error) {
+      toast.error(
+        error.response?.data?.message || "Failed to delete lesson resource.",
+      );
+      return null;
+    }
+  };
+
 const toLessonFormData = (lessonFiles = {}) => {
   const formData = new FormData();
 
@@ -402,8 +463,10 @@ const hasLessonFiles = (lessonFiles = {}) =>
 const uploadLessonFilesRequest = async (lessonId, lessonFiles) => {
   let response;
 
-  for (const [fieldName, file] of Object.entries(lessonFiles || {})) {
-    if (!file) continue;
+  for (const [fieldName, selectedFiles] of Object.entries(lessonFiles || {})) {
+    const files = Array.isArray(selectedFiles)
+      ? selectedFiles
+      : [selectedFiles];
 
     const uploadUrl =
       fieldName === "slides"
@@ -416,17 +479,21 @@ const uploadLessonFilesRequest = async (lessonId, lessonFiles) => {
       throw new Error(`Unsupported lesson file field: ${fieldName}`);
     }
 
-    response = await api.post(
-      uploadUrl,
-      toLessonFormData({ [fieldName]: file }),
-    );
+    for (const file of files) {
+      if (!file) continue;
 
-    if (response.data?.success === false) {
-      throw new Error(
-        response.data?.error?.message ||
-          response.data?.message ||
-          "File upload failed.",
+      response = await api.post(
+        uploadUrl,
+        toLessonFormData({ [fieldName]: file }),
       );
+
+      if (response.data?.success === false) {
+        throw new Error(
+          response.data?.error?.message ||
+            response.data?.message ||
+            "File upload failed.",
+        );
+      }
     }
   }
 
@@ -560,6 +627,22 @@ export const deleteLesson = (lessonId, moduleId) => async (dispatch) => {
   } catch (error) {
     toast.error(error.response?.data?.message || "Failed to delete lesson.");
     return false;
+  }
+};
+
+export const fetchInstructorEarnings = (setLoading) => async (dispatch) => {
+  setLoading?.(true);
+
+  try {
+    const response = await api.get(API_URL.InstructorEarnings.getEarnings);
+
+    if (response.status === STATUS_CODES.OK) {
+      dispatch(fetchInstructorEarningsSuccess(response.data.data));
+    }
+  } catch (error) {
+    toast.error(error.response?.data?.message || "Failed to fetch earnings.");
+  } finally {
+    setLoading?.(false);
   }
 };
 

@@ -4,11 +4,18 @@ import Module from "../models/module.model.js";
 import Course from "../models/course.model.js";
 import { HttpStatusCode } from "../constants/httpStatus.js";
 import { Messages, validationMessages } from "../constants/messages.js";
-import { randomUUID } from "crypto";
-import { extname } from "path";
-import uploadToCloudinary from "../utils/uploadToCloudinary.js";
-import cloudinary from "../config/cloudinary.js";
-import { validateLessonFileFormat } from "../validations/lesson.validation.js";
+import {
+  deleteCloudinaryRawFile,
+  extractCloudinaryRawPublicId,
+  getCloudinaryLessonFileResponse,
+  resolveLessonResource,
+  sanitizePdfFilename,
+  uploadLessonFile,
+} from "../utils/uploadToCloudinary.js";
+import {
+  validateLessonData,
+  validateLessonFileFormat,
+} from "../validations/lesson.validation.js";
 
 const allowedFields = [
   "title",
@@ -21,37 +28,6 @@ const allowedFields = [
   "previewAccess",
   "completionRule",
 ];
-
-const validateLessonData = (format, videoUrl) => {
-  const validFormats = ["video", "article", "slides", "resources"];
-
-  if (!validFormats.includes(format)) {
-    return "Invalid lesson format";
-  }
-
-  if (
-    format === "video" &&
-    (typeof videoUrl !== "string" || !videoUrl.trim())
-  ) {
-    return "Video URL is required for video lessons";
-  }
-
-  return null;
-};
-
-const uploadLessonFile = async (file, fieldName) => {
-  const publicId = `${fieldName}-${randomUUID()}${extname(file.originalname).toLowerCase()}`;
-  const result = await uploadToCloudinary(
-    file.buffer,
-    "EduPay/lessons",
-    { resourceType: "raw", publicId },
-  );
-
-  return {
-    url: result.secure_url,
-    publicId: result.public_id,
-  };
-};
 
 const verifyModuleOwnership = async (moduleId, instructorId) => {
   const module = await Module.findById(moduleId);
@@ -120,7 +96,7 @@ const createLesson = async (req, res) => {
 
     const format = lessonData.format || "article";
 
-    // Validate format and video URL
+    // Validate format and media URL
     const validationError = validateLessonData(format, lessonData.videoUrl);
 
     if (validationError) {
@@ -130,8 +106,8 @@ const createLesson = async (req, res) => {
       });
     }
 
-    // Clear video URL for non-video lessons
-    if (format !== "video") {
+    // Article lessons do not use the media URL.
+    if (format === "article") {
       lessonData.videoUrl = "";
     }
 
@@ -163,8 +139,6 @@ const createLesson = async (req, res) => {
 // GET ALL LESSONS BY MODULE ID
 const getLessonsByModule = async (req, res) => {
   try {
-    console.log("GET LESSONS BY MODULE CONTROLLER CALLED");
-    console.log("Params:", req.params);
     const { moduleId } = req.params;
 
     if (!mongoose.Types.ObjectId.isValid(moduleId)) {
@@ -298,12 +272,12 @@ const updateLesson = async (req, res) => {
       });
     }
 
-    // Determine final format and video URL
+    // Determine final format and media URL
     const finalFormat = updateData.format ?? lesson.format;
     const finalVideoUrl =
       updateData.videoUrl !== undefined ? updateData.videoUrl : lesson.videoUrl;
 
-    // Validate format and video URL
+    // Validate format and media URL
     const validationError = validateLessonData(finalFormat, finalVideoUrl);
 
     if (validationError) {
@@ -313,8 +287,8 @@ const updateLesson = async (req, res) => {
       });
     }
 
-    // Clear video URL when changing to another format
-    if (finalFormat !== "video") {
+    // Article lessons do not use the media URL.
+    if (finalFormat === "article") {
       updateData.videoUrl = "";
     }
 
@@ -403,6 +377,7 @@ const uploadLessonFileToLesson = async (req, res, fieldName) => {
       const slides = await uploadLessonFile(req.file, "slides");
       lesson.slidesUrl = slides.url;
       lesson.slidesPublicId = slides.publicId;
+      lesson.videoUrl = slides.url;
     } else {
       const resource = await uploadLessonFile(req.file, "resource");
 
@@ -426,6 +401,7 @@ const uploadLessonFileToLesson = async (req, res, fieldName) => {
         url: resource.url,
         publicId: resource.publicId,
       });
+      lesson.videoUrl = lesson.resources[0]?.url || resource.url;
       lesson.resourceUrl = "";
       lesson.resourcePublicId = "";
     }
@@ -508,6 +484,7 @@ const deleteLessonResource = async (req, res) => {
             remove: () => {
               lesson.slidesUrl = "";
               lesson.slidesPublicId = "";
+              lesson.videoUrl = "";
             },
           }
         : lesson.resourcePublicId === resourceId
@@ -527,9 +504,7 @@ const deleteLessonResource = async (req, res) => {
       });
     }
 
-    const deletionResult = await cloudinary.uploader.destroy(asset.publicId, {
-      resource_type: "raw",
-    });
+    const deletionResult = await deleteCloudinaryRawFile(asset.publicId);
 
     if (
       deletionResult.result !== "ok" &&
@@ -543,6 +518,11 @@ const deleteLessonResource = async (req, res) => {
     }
 
     asset.remove();
+
+    if (lesson.format === "resources") {
+      lesson.videoUrl =
+        lesson.resources[0]?.url || lesson.resourceUrl || "";
+    }
 
     const updatedLesson = await lesson.save();
 
@@ -635,11 +615,77 @@ const deleteLesson = async (req, res) => {
   }
 };
 
+const getLessonResourceFile = async (req, res) => {
+  try {
+    const { lessonId } = req.params;
+    const resourceId =
+      typeof req.query.resourceId === "string" ? req.query.resourceId.trim() : "";
+
+    if (!mongoose.Types.ObjectId.isValid(lessonId)) {
+      return res.status(HttpStatusCode.BAD_REQUEST).json({
+        success: false,
+        message: Messages.INVALID_ID,
+      });
+    }
+
+    const lesson = await Lesson.findById(lessonId);
+
+    if (!lesson) {
+      return res.status(HttpStatusCode.NOT_FOUND).json({
+        success: false,
+        message: Messages.LESSON_NOT_FOUND,
+      });
+    }
+
+    const resource = resolveLessonResource(lesson, resourceId);
+
+    if (!resource || (!resource.url && !resource.publicId)) {
+      return res.status(HttpStatusCode.NOT_FOUND).json({
+        success: false,
+        message: Messages.LESSON_RESOURCE_NOT_FOUND,
+      });
+    }
+
+    const publicId =
+      resource.publicId || extractCloudinaryRawPublicId(resource.url);
+    const upstreamResponse =
+      await getCloudinaryLessonFileResponse(publicId, resource.url);
+
+    if (!upstreamResponse.ok) {
+      console.error(
+        "Lesson PDF fetch failed:",
+        upstreamResponse.status,
+        upstreamResponse.statusText,
+      );
+      return res.status(HttpStatusCode.BAD_GATEWAY || 502).json({
+        success: false,
+        message: "Unable to load lesson PDF",
+      });
+    }
+
+    const pdfBuffer = Buffer.from(await upstreamResponse.arrayBuffer());
+    const filename = sanitizePdfFilename(resource.name || lesson.title);
+
+    res.setHeader("Content-Type", "application/pdf");
+    res.setHeader("Content-Disposition", `inline; filename="${filename}"`);
+    res.setHeader("Cache-Control", "private, max-age=300");
+
+    return res.status(HttpStatusCode.SUCCESS).send(pdfBuffer);
+  } catch (error) {
+    console.error("Failed to serve lesson resource PDF:", error);
+    return res.status(HttpStatusCode.INTERNAL_SERVER_ERROR).json({
+      success: false,
+      message: "Unable to load lesson PDF",
+    });
+  }
+};
+
 // EXPORT CONTROLLERS
 export {
   createLesson,
   getLessonsByModule,
   getLessonById,
+  getLessonResourceFile,
   updateLesson,
   uploadLessonSlides,
   uploadLessonResource,

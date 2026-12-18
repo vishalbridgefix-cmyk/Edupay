@@ -2,17 +2,66 @@
 import { useEffect, useState } from "react";
 
 import api from "../../../../service/api";
+import { API_URL } from "../../../../service/apiConstant.jsx";
 import { LESSON_MESSAGES } from "../../../../enums/lessonEnums";
+import PdfLessonViewer from "./PdfLessonViewer.jsx";
+import PptLessonViewer from "./PptLessonViewer.jsx";
 
 function LessonVideoPlayer({ moduleId }) {
   const [lessons, setLessons] = useState([]);
   const [selectedLessonId, setSelectedLessonId] = useState("");
+  const [selectedResourceId, setSelectedResourceId] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
   const selectedLesson =
     lessons.find((lesson) => String(lesson._id) === selectedLessonId) ||
     lessons[0];
+  const lessonFormat = String(selectedLesson?.format || "").toLowerCase();
+  const isPdfResource = ["resource", "resources"].includes(lessonFormat);
+  const pdfResources = isPdfResource
+    ? [
+        ...(selectedLesson?.resources || []).map((resource, index) => ({
+          id: String(resource?._id || resource?.publicId || `resource-${index}`),
+          resourceId: resource?._id || resource?.publicId || "",
+          name:
+            resource?.name ||
+            `${selectedLesson?.title || "Resource"} ${index + 1}`,
+          url: resource?.url?.trim() || "",
+        })),
+        ...(!selectedLesson?.resources?.length &&
+        (selectedLesson?.resourceUrl?.trim() ||
+          selectedLesson?.videoUrl?.trim())
+          ? [
+              {
+                id: selectedLesson?.resourcePublicId || "primary",
+                resourceId: selectedLesson?.resourcePublicId || "",
+                name: selectedLesson?.title || "Lesson PDF",
+                url:
+                  selectedLesson?.resourceUrl?.trim() ||
+                  selectedLesson?.videoUrl?.trim(),
+              },
+            ]
+          : []),
+      ].filter((item) => item.url)
+    : [];
+  const activePdfResource =
+    pdfResources.find((item) => item.id === selectedResourceId) ||
+    pdfResources[0];
+  const mediaUrl =
+    lessonFormat === "slides"
+      ? selectedLesson?.slidesUrl?.trim() || selectedLesson?.videoUrl?.trim()
+      : isPdfResource
+        ? activePdfResource && selectedLesson?._id
+          ? API_URL.Lesson.getResourceFile(
+              selectedLesson._id,
+              activePdfResource.resourceId,
+            )
+          : ""
+        : selectedLesson?.videoUrl?.trim();
+  const hasArticleContent =
+    lessonFormat === "article" &&
+    Boolean(selectedLesson?.notes || selectedLesson?.description);
 
   useEffect(() => {
     if (!moduleId) {
@@ -26,6 +75,7 @@ function LessonVideoPlayer({ moduleId }) {
       setError("");
       setLessons([]);
       setSelectedLessonId("");
+      setSelectedResourceId("");
 
       try {
         const response = await api.get(
@@ -62,10 +112,10 @@ function LessonVideoPlayer({ moduleId }) {
   return (
     <div className="mt-6 grid min-w-0 gap-5 lg:grid-cols-[minmax(0,1fr)_260px]">
       <div className="min-w-0">
-        {selectedLesson?.videoUrl ? (
+        {lessonFormat === "video" && mediaUrl ? (
           <video
             key={selectedLesson._id}
-            src={selectedLesson.videoUrl}
+            src={mediaUrl}
             controls
             playsInline
             preload="metadata"
@@ -74,12 +124,51 @@ function LessonVideoPlayer({ moduleId }) {
           >
             {LESSON_MESSAGES.VIDEO_NOT_SUPPORTED}
           </video>
+        ) : lessonFormat === "slides" && mediaUrl ? (
+          <PptLessonViewer title={selectedLesson.title} url={mediaUrl} />
+        ) : isPdfResource && mediaUrl ? (
+          <div className="space-y-3">
+            {pdfResources.length > 1 && (
+              <div className="flex flex-wrap gap-2">
+                {pdfResources.map((resource) => {
+                  const isActive = resource.id === activePdfResource?.id;
+
+                  return (
+                    <button
+                      key={resource.id}
+                      type="button"
+                      onClick={() => setSelectedResourceId(resource.id)}
+                      className={`rounded-lg border px-3 py-1.5 text-xs font-medium transition ${
+                        isActive
+                          ? "border-violet-600 bg-violet-50 text-violet-700"
+                          : "border-gray-200 bg-white text-gray-600 hover:bg-gray-50"
+                      }`}
+                    >
+                      {resource.name}
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+
+            <PdfLessonViewer
+              key={`${selectedLesson._id}-${activePdfResource?.id}`}
+              title={activePdfResource?.name || selectedLesson.title}
+              url={mediaUrl}
+            />
+          </div>
+        ) : hasArticleContent ? (
+          <article className="min-h-64 rounded-xl border border-gray-200 bg-white p-5">
+            <p className="whitespace-pre-line text-sm leading-6 text-gray-600">
+              {selectedLesson.notes || selectedLesson.description}
+            </p>
+          </article>
         ) : (
           <div className="flex aspect-video items-center justify-center rounded-xl bg-[#252143] px-5 text-center text-sm text-white">
             {loading
               ? LESSON_MESSAGES.LOADING
               : selectedLesson
-                ? LESSON_MESSAGES.NO_VIDEO
+                ? "No lesson content is available."
                 : LESSON_MESSAGES.NO_LESSONS}
           </div>
         )}
@@ -94,11 +183,12 @@ function LessonVideoPlayer({ moduleId }) {
               {selectedLesson.title}
             </h2>
 
-            {(selectedLesson.notes || selectedLesson.description) && (
+            {lessonFormat !== "article" &&
+              (selectedLesson.notes || selectedLesson.description) && (
               <p className="mt-2 whitespace-pre-line text-sm leading-6 text-gray-500">
                 {selectedLesson.notes || selectedLesson.description}
               </p>
-            )}
+              )}
           </div>
         )}
       </div>
@@ -122,9 +212,10 @@ function LessonVideoPlayer({ moduleId }) {
                 <button
                   key={lesson._id}
                   type="button"
-                  onClick={() =>
-                    setSelectedLessonId(String(lesson._id))
-                  }
+                  onClick={() => {
+                    setSelectedLessonId(String(lesson._id));
+                    setSelectedResourceId("");
+                  }}
                   aria-current={isSelected ? "true" : undefined}
                   className={`w-full rounded-lg px-3 py-2 text-left text-xs transition ${
                     isSelected

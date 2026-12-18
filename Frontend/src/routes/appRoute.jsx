@@ -14,11 +14,12 @@ import LearnerDashboard from "../pages/learner/Dashboard/index.jsx";
 import ExploreCourses from "../pages/learner/Explore courses/ExploreCourses.jsx";
 import CourseDetail from "../pages/learner/Course Detail/CourseDetail.jsx";
 import MyLearning from "../pages/learner/My Learning/MyLearning.jsx";
+import AssignmentPage from "../pages/learner/Assignments/AssignmentPage.jsx";
 import Curriculum from "../pages/instructor/Curriculum";
-import {CurriculumOverview} from "../components/curriculum/CurriculumOverview.jsx"
-import {CurriculumLessonEditor} from "../components/curriculum/CurriculumLessonEditor.jsx"
-
+import { CurriculumOverview } from "../components/curriculum/CurriculumOverview.jsx";
+import { CurriculumLessonEditor } from "../components/curriculum/CurriculumLessonEditor.jsx";
 import Learners from "../pages/instructor/Learners";
+import Earnings from "../pages/instructor/Earnings";
 
 function AppRoutes() {
   const dispatch = useDispatch();
@@ -80,6 +81,7 @@ function AppRoutes() {
           path: "dashboard",
           element: <LearnerDashboard />,
         },
+
         {
           path: "explore-courses",
           element: <ExploreCourses />,
@@ -94,7 +96,7 @@ function AppRoutes() {
         },
         {
           path: "assignments",
-          element: <h1>Coming Soon ....</h1>,
+          element: <AssignmentPage />,
         },
         {
           path: "schedule",
@@ -128,6 +130,10 @@ function AppRoutes() {
         {
           path: "dashboard",
           element: <Dashboard />,
+        },
+        {
+          path: "earnings",
+          element: <Earnings />,
         },
 
         {

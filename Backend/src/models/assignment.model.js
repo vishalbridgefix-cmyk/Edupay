@@ -62,8 +62,8 @@ const assignmentSchema = new mongoose.Schema(
 
     status: {
       type: String,
-      enum: ["publish", "draft"],
-      default: "draft",
+      enum: ["publish"],
+      default: "publish",
     },
 
     deadline: {
@@ -76,6 +76,28 @@ const assignmentSchema = new mongoose.Schema(
       default: 1,
       min: 1,
     },
+    grade: {
+      type: Number,
+      default: null,
+      min: 0,
+    },
+    grading: {
+      type: mongoose.Schema.Types.Mixed,
+      default: null,
+    },
+    gradingBreakdown: {
+      type: mongoose.Schema.Types.Mixed,
+      default: [],
+    },
+    instructorFeedback: {
+      type: String,
+      default: "",
+      trim: true,
+    },
+    submitted: {
+      type: Boolean,
+      default: false,
+    },
   },
   {
     timestamps: true,
@@ -84,4 +106,5 @@ const assignmentSchema = new mongoose.Schema(
 
 const Assignment = mongoose.model("Assignment", assignmentSchema);
 
+// Create Assignment Model
 export default Assignment;

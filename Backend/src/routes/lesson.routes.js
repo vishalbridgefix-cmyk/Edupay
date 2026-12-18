@@ -36,6 +36,12 @@ router.get(
     lessonController.getLessonById
 );
 
+// Stream Lesson PDF Resource
+router.get(
+    "/:lessonId/resource",
+    lessonController.getLessonResourceFile
+);
+
 // Upload lesson slides
 router.post(
     "/:lessonId/upload-slides",

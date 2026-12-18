@@ -1,6 +1,6 @@
 import { NavLink } from "react-router-dom";
 
-function Sidebar({ navigation, user, isOpen, onClose }) {
+function closeSidebar({ navigation, user, isOpen, onClose }) {
   const name = user?.fullName || user?.name || "User";
 
   const role = user?.role || navigation?.roleLabel || "User";
@@ -99,4 +99,4 @@ function Sidebar({ navigation, user, isOpen, onClose }) {
   );
 }
 
-export default Sidebar;
+export default closeSidebar;

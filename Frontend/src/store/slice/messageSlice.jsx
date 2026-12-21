@@ -76,7 +76,6 @@ const getErrorMessage = (error, fallback) => {
   return Array.isArray(message) ? message.join(", ") : message || fallback;
 };
 
-// Normalize Contact
 const normalizeContact = (contact) => ({
   id: String(contact?.id || contact?._id || ""),
   name: contact?.name || contact?.fullName || "User",

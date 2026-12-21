@@ -55,9 +55,15 @@ function CertificatesPage() {
       })
       .then((template) => {
         const html = template
-          .replaceAll("{{CERTIFICATE_TITLE}}", certificate.title || "Certificate")
+          .replaceAll(
+            "{{CERTIFICATE_TITLE}}",
+            certificate.title || "Certificate",
+          )
           .replaceAll("{{LEARNER_NAME}}", certificate.learnerName || "Learner")
-          .replaceAll("{{COURSE_NAME}}", certificate.title || "Completed Course")
+          .replaceAll(
+            "{{COURSE_NAME}}",
+            certificate.title || "Completed Course",
+          )
           .replaceAll("{{ISSUE_DATE}}", certificate.date || "");
 
         certificateWindow.document.open();
@@ -67,7 +73,9 @@ function CertificatesPage() {
       })
       .catch((requestError) => {
         certificateWindow.close();
-        toast.error(requestError?.message || "Certificate could not be generated.");
+        toast.error(
+          requestError?.message || "Certificate could not be generated.",
+        );
       });
   };
 
@@ -78,7 +86,8 @@ function CertificatesPage() {
           Your achievements
         </p>
         <p className="mt-1 text-[10px] text-gray-400">
-          Certificates earned and milestones achieved through your learning journey.
+          Certificates earned and milestones achieved through your learning
+          journey.
         </p>
 
         <div className="mt-3 grid grid-cols-3 divide-x divide-gray-100">

@@ -1,4 +1,3 @@
-
 import { useEffect, useRef, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { toast } from "react-toastify";
@@ -11,7 +10,6 @@ import {
   updateLearnerProfile,
 } from "../../store/slice/learnerSlice";
 
-// Sub Components
 import ProfileCard from "./Sub Components/ProfileCard";
 import ProfileDetails from "./Sub Components/ProfileDetails";
 
@@ -30,11 +28,7 @@ const emptyProfile = {
 function Settings() {
   const dispatch = useDispatch();
 
-  // Redux State
-
-  const { user, token } = useSelector(
-    (state) => state?.auth || {}
-  );
+  const { user, token } = useSelector((state) => state?.auth || {});
 
   const {
     learnerProfile,
@@ -46,8 +40,6 @@ function Settings() {
 
   const imageInputRef = useRef(null);
 
-  // Local State
-
   const [profile, setProfile] = useState(emptyProfile);
   const [originalProfile, setOriginalProfile] = useState(emptyProfile);
 
@@ -56,10 +48,7 @@ function Settings() {
 
   const [isEditing, setIsEditing] = useState(false);
 
-  // ==========================================
-  // FETCH LEARNER PROFILE
-  // ==========================================
-
+//For fetch learner profile
   useEffect(() => {
     dispatch(fetchLearnerProfile())
       .unwrap()
@@ -68,9 +57,7 @@ function Settings() {
       });
   }, [dispatch]);
 
-  // ==========================================
-  // SET PROFILE DATA FROM REDUX
-  // ==========================================
+//Set profile data using redux
 
   useEffect(() => {
     if (learnerProfile) {
@@ -86,10 +73,7 @@ function Settings() {
     }
   }, [learnerProfile]);
 
-  // ==========================================
-  // HANDLE INPUT CHANGE
-  // ==========================================
-
+//Handle the input changes
   const handleChange = (event) => {
     const { name, value } = event.target;
 
@@ -99,10 +83,7 @@ function Settings() {
     }));
   };
 
-  // ==========================================
-  // HANDLE PROFILE IMAGE
-  // ==========================================
-
+//Handle the profile image change
   const handleImageChange = (event) => {
     const file = event.target.files?.[0];
 
@@ -124,17 +105,11 @@ function Settings() {
     setImagePreview(URL.createObjectURL(file));
   };
 
-  // ==========================================
-  // UPDATE LEARNER PROFILE
-  // ==========================================
-
+//Update leaerner change
   const handleSubmit = async (event) => {
     event.preventDefault();
 
-    if (
-      !profile?.fullName?.trim() ||
-      profile.fullName.trim().length < 2
-    ) {
+    if (!profile?.fullName?.trim() || profile.fullName.trim().length < 2) {
       toast.error("Full name must be at least 2 characters.");
       return;
     }
@@ -162,13 +137,9 @@ function Settings() {
 
         formData.append("image", selectedImage);
 
-        const imageResponse = await api.post(
-          "/upload/image",
-          formData
-        );
+        const imageResponse = await api.post("/upload/image", formData);
 
-        profileImage =
-          imageResponse?.data?.data?.imageUrl || profileImage;
+        profileImage = imageResponse?.data?.data?.imageUrl || profileImage;
       }
 
       // Prepare Update Payload
@@ -190,16 +161,12 @@ function Settings() {
 
       // Update Profile Through Redux
 
-      const response = await dispatch(
-        updateLearnerProfile(payload)
-      ).unwrap();
+      const response = await dispatch(updateLearnerProfile(payload)).unwrap();
 
       const updatedProfile = response?.user;
 
       if (!updatedProfile) {
-        throw new Error(
-          "Updated profile was not returned by the server."
-        );
+        throw new Error("Updated profile was not returned by the server.");
       }
 
       const savedProfile = {
@@ -229,36 +196,27 @@ function Settings() {
         name: updatedProfile?.fullName,
       };
 
-      localStorage.setItem(
-        "user",
-        JSON.stringify(updatedUser)
-      );
+      localStorage.setItem("user", JSON.stringify(updatedUser));
 
       dispatch(
         authSuccess({
           user: updatedUser,
           token,
-        })
+        }),
       );
 
-      toast.success(
-        response?.message || "Profile updated successfully."
-      );
-
+      toast.success(response?.message || "Profile updated successfully.");
     } catch (error) {
       toast.error(
         error?.response?.data?.message ||
           error?.message ||
           profileUpdateError ||
-          "Unable to update your profile."
+          "Unable to update your profile.",
       );
     }
   };
 
-  // ==========================================
-  // CANCEL EDITING
-  // ==========================================
-
+//For cancel the edit and reset the form to original profile
   const handleCancelEdit = () => {
     setProfile(originalProfile || emptyProfile);
 
@@ -272,10 +230,7 @@ function Settings() {
     }
   };
 
-  // ==========================================
-  // PROFILE INITIALS
-  // ==========================================
-
+//Profile initials from profile card
   const initials =
     profile?.fullName
       ?.split(" ")
@@ -285,13 +240,8 @@ function Settings() {
       .slice(0, 2)
       .toUpperCase() || "U";
 
-  // ==========================================
-  // MEMBER SINCE DATE
-  // ==========================================
-
-  const createdAt = profile?.createdAt
-    ? new Date(profile.createdAt)
-    : null;
+//For showing member since date
+  const createdAt = profile?.createdAt ? new Date(profile.createdAt) : null;
 
   const formattedCreatedAt =
     createdAt && !Number.isNaN(createdAt.getTime())
@@ -300,10 +250,7 @@ function Settings() {
         }).format(createdAt)
       : "-";
 
-  // ==========================================
-  // LOADING STATE
-  // ==========================================
-
+//For handle loading states
   if (profileLoading && !learnerProfile) {
     return (
       <div className="flex min-h-[420px] items-center justify-center rounded-xl border border-gray-200 bg-white text-sm text-gray-500">
@@ -312,10 +259,7 @@ function Settings() {
     );
   }
 
-  // ==========================================
-  // ERROR STATE
-  // ==========================================
-
+//For handle error states
   if (profileError && !learnerProfile) {
     return (
       <div className="flex min-h-[420px] flex-col items-center justify-center gap-3 rounded-xl border border-gray-200 bg-white text-sm text-gray-500">
@@ -331,11 +275,6 @@ function Settings() {
       </div>
     );
   }
-
-  // ==========================================
-  // SETTINGS UI
-  // ==========================================
-
   return (
     <form
       onSubmit={handleSubmit}

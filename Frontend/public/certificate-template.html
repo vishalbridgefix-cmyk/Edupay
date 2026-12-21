@@ -1,258 +1,228 @@
-
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
-  <title>{{CERTIFICATE_TITLE}}</title>
+    <title>{{CERTIFICATE_TITLE}}</title>
 
-  <style>
-    @page {
-      size: A4 landscape;
-      margin: 0;
-    }
-
-    * {
-      box-sizing: border-box;
-    }
-
-    html,
-    body {
-      margin: 0;
-      padding: 0;
-      width: 100%;
-      min-height: 100%;
-    }
-
-    body {
-      background: #eeeeee;
-      font-family: Georgia, "Times New Roman", serif;
-      -webkit-print-color-adjust: exact !important;
-      print-color-adjust: exact !important;
-    }
-
-    /* Certificate page */
-    .certificate {
-      width: 297mm;
-      height: 210mm;
-      position: relative;
-      overflow: hidden;
-      margin: 20px auto;
-      background: #ffffff;
-      isolation: isolate;
-    }
-
-    /* Certificate background */
-    .certificate-bg {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      object-fit: fill;
-      z-index: 0;
-    }
-
-    /* Common dynamic text */
-    .dynamic-text {
-      position: absolute;
-      color: #102d58;
-      text-align: center;
-      font-family: Georgia, "Times New Roman", serif;
-      font-style: italic;
-      font-weight: 500;
-      line-height: 1.15;
-      z-index: 2;
-    }
-
-    /* Learner name */
-    .learner-name {
-      top: 40.7%;
-      left: 16%;
-      width: 68%;
-      height: 6%;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 11mm;
-      font-weight: 700;
-      font-style: normal;
-      white-space: nowrap;
-      overflow: hidden;
-      padding: 0 5mm;
-    }
-
-    /* Course name */
-    .course-name {
-      top: 55.7%;
-      left: 22.5%;
-      width: 44%;
-      height: 4.5%;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 7mm;
-      font-weight: 700;
-      font-style: normal;
-      white-space: nowrap;
-      overflow: hidden;
-      padding: 0 2mm;
-    }
-
-    /* Issue date */
-    .issue-date {
-      top: 77.4%;
-      left: 9%;
-      width: 24%;
-      height: 3.5%;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 5.5mm;
-      font-style: normal;
-      font-weight: 600;
-      white-space: nowrap;
-      z-index: 2;
-    }
-
-    /* Authorized signature */
-    .authorized-signature {
-      position: absolute;
-      top: 72%;
-      left: 69%;
-      width: 17%;
-      height: 9%;
-      object-fit: contain;
-      object-position: center;
-      z-index: 2;
-    }
-
-    /* Screen preview */
-    @media screen {
-      .certificate {
-        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
+    <style>
+      @page {
+        size: A4 landscape;
+        margin: 0;
       }
-    }
 
-    /* Print settings */
-    @media print {
+      * {
+        box-sizing: border-box;
+      }
+
       html,
       body {
-        width: 297mm;
-        height: 210mm;
-        margin: 0 !important;
-        padding: 0 !important;
-        background: #ffffff !important;
+        margin: 0;
+        padding: 0;
+        width: 100%;
+        min-height: 100%;
       }
 
+      body {
+        background: #eeeeee;
+        font-family: Georgia, "Times New Roman", serif;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+
+      /* Certificate page */
       .certificate {
         width: 297mm;
         height: 210mm;
-        margin: 0 !important;
-        box-shadow: none !important;
-        page-break-after: avoid;
-        page-break-inside: avoid;
+        position: relative;
+        overflow: hidden;
+        margin: 20px auto;
+        background: #ffffff;
+        isolation: isolate;
       }
 
-      .certificate-bg,
+      .certificate-bg {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: fill;
+        z-index: 0;
+      }
+
+      .dynamic-text {
+        position: absolute;
+        color: #102d58;
+        text-align: center;
+        font-family: Georgia, "Times New Roman", serif;
+        font-style: italic;
+        font-weight: 500;
+        line-height: 1.15;
+        z-index: 2;
+      }
+
+      .learner-name {
+        top: 40.7%;
+        left: 16%;
+        width: 68%;
+        height: 6%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 11mm;
+        font-weight: 700;
+        font-style: normal;
+        white-space: nowrap;
+        overflow: hidden;
+        padding: 0 5mm;
+      }
+
+      .course-name {
+        top: 55.7%;
+        left: 22.5%;
+        width: 44%;
+        height: 4.5%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 7mm;
+        font-weight: 700;
+        font-style: normal;
+        white-space: nowrap;
+        overflow: hidden;
+        padding: 0 2mm;
+      }
+
+      .issue-date {
+        top: 77.4%;
+        left: 9%;
+        width: 24%;
+        height: 3.5%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 5.5mm;
+        font-style: normal;
+        font-weight: 600;
+        white-space: nowrap;
+        z-index: 2;
+      }
+
       .authorized-signature {
-        print-color-adjust: exact !important;
-        -webkit-print-color-adjust: exact !important;
+        position: absolute;
+        top: 72%;
+        left: 69%;
+        width: 17%;
+        height: 9%;
+        object-fit: contain;
+        object-position: center;
+        z-index: 2;
       }
-    }
-  </style>
-</head>
 
-<body>
+      @media screen {
+        .certificate {
+          box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
+        }
+      }
 
-  <main class="certificate">
+      @media print {
+        html,
+        body {
+          width: 297mm;
+          height: 210mm;
+          margin: 0 !important;
+          padding: 0 !important;
+          background: #ffffff !important;
+        }
 
-    <!-- Certificate background -->
-    <img
-      class="certificate-bg"
-      src="/certificate-bg.png"
-      alt="EduPay Completion Certificate Design"
-    />
+        .certificate {
+          width: 297mm;
+          height: 210mm;
+          margin: 0 !important;
+          box-shadow: none !important;
+          page-break-after: avoid;
+          page-break-inside: avoid;
+        }
 
-    <!-- Dynamic learner name -->
-    <div class="dynamic-text learner-name" id="learnerName">
-      {{LEARNER_NAME}}
-    </div>
+        .certificate-bg,
+        .authorized-signature {
+          print-color-adjust: exact !important;
+          -webkit-print-color-adjust: exact !important;
+        }
+      }
+    </style>
+  </head>
 
-    <!-- Dynamic course name -->
-    <div class="dynamic-text course-name" id="courseName">
-      {{COURSE_NAME}}
-    </div>
+  <body>
+    <main class="certificate">
+      <img
+        class="certificate-bg"
+        src="/certificate-bg.png"
+        alt="EduPay Completion Certificate Design"
+      />
 
-    <!-- Dynamic issue date -->
-    <div class="dynamic-text issue-date" id="issueDate">
-      {{ISSUE_DATE}}
-    </div>
+      <div class="dynamic-text learner-name" id="learnerName">
+        {{LEARNER_NAME}}
+      </div>
 
-    <!-- Authorized signature image -->
-    <img
-      class="authorized-signature"
-      src="/authorized-signature.png"
-      alt="Authorized Signature"
-    />
+      <div class="dynamic-text course-name" id="courseName">
+        {{COURSE_NAME}}
+      </div>
 
-  </main>
 
-  <script>
-    // Adjust font size for long dynamic values
-    function fitText(element, maxFontSize, minFontSize) {
-      if (!element) return;
+      <div class="dynamic-text issue-date" id="issueDate">{{ISSUE_DATE}}</div>
 
-      let fontSize = maxFontSize;
+      <img
+        class="authorized-signature"
+        src="/authorized-signature.png"
+        alt="Authorized Signature"
+      />
+    </main>
 
-      element.style.fontSize = fontSize + "mm";
+    <script>
+      function fitText(element, maxFontSize, minFontSize) {
+        if (!element) return;
 
-      while (
-        element.scrollWidth > element.clientWidth &&
-        fontSize > minFontSize
-      ) {
-        fontSize -= 0.3;
+        let fontSize = maxFontSize;
+
         element.style.fontSize = fontSize + "mm";
-      }
-    }
 
-    window.addEventListener("load", function () {
-
-      const background = document.querySelector(".certificate-bg");
-      const signature = document.querySelector(".authorized-signature");
-
-      function prepareCertificate() {
-
-        fitText(
-          document.getElementById("learnerName"),
-          11,
-          5
-        );
-
-        fitText(
-          document.getElementById("courseName"),
-          7,
-          3.5
-        );
-
-        window.setTimeout(function () {
-          window.print();
-        }, 1000);
+        while (
+          element.scrollWidth > element.clientWidth &&
+          fontSize > minFontSize
+        ) {
+          fontSize -= 0.3;
+          element.style.fontSize = fontSize + "mm";
+        }
       }
 
-      if (!background.complete || background.naturalWidth === 0) {
-        alert("Certificate background image could not be loaded.");
-        return;
-      }
+      window.addEventListener("load", function () {
+        const background = document.querySelector(".certificate-bg");
+        const signature = document.querySelector(".authorized-signature");
 
-      if (!signature.complete || signature.naturalWidth === 0) {
-        alert("Authorized signature image could not be loaded.");
-        return;
-      }
+        function prepareCertificate() {
+          fitText(document.getElementById("learnerName"), 11, 5);
 
-      prepareCertificate();
-    });
-  </script>
+          fitText(document.getElementById("courseName"), 7, 3.5);
 
-</body>
+          window.setTimeout(function () {
+            window.print();
+          }, 1000);
+        }
+
+        if (!background.complete || background.naturalWidth === 0) {
+          alert("Certificate background image could not be loaded.");
+          return;
+        }
+
+        if (!signature.complete || signature.naturalWidth === 0) {
+          alert("Authorized signature image could not be loaded.");
+          return;
+        }
+
+        prepareCertificate();
+      });
+    </script>
+  </body>
 </html>

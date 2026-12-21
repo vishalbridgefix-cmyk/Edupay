@@ -1,3 +1,4 @@
+
 import { useEffect, useRef, useState } from "react";
 import {
   Camera,
@@ -12,11 +13,17 @@ import {
   VenusAndMars,
   X,
 } from "lucide-react";
+
 import { useDispatch, useSelector } from "react-redux";
 import { toast } from "react-toastify";
 
 import api from "../../service/api";
 import { authSuccess } from "../../store/slice/authSlice";
+
+import {
+  fetchLearnerProfile,
+  updateLearnerProfile,
+} from "../../store/slice/learnerSlice";
 
 const emptyProfile = {
   fullName: "",
@@ -32,75 +39,92 @@ const emptyProfile = {
 
 function Settings() {
   const dispatch = useDispatch();
+
+  // Redux State
   const { user, token } = useSelector((state) => state?.auth || {});
+
+  const {
+    learnerProfile,
+    profileLoading,
+    profileSaving,
+    profileError,
+    profileUpdateError,
+  } = useSelector((state) => state?.learner || {});
+
   const imageInputRef = useRef(null);
 
+  // Local State
   const [profile, setProfile] = useState(emptyProfile);
-  const [imagePreview, setImagePreview] = useState("");
-  const [selectedImage, setSelectedImage] = useState(null);
-  const [loading, setLoading] = useState(true);
-  const [saving, setSaving] = useState(false);
-  const [isEditing, setIsEditing] = useState(false);
   const [originalProfile, setOriginalProfile] = useState(emptyProfile);
 
+  const [imagePreview, setImagePreview] = useState("");
+  const [selectedImage, setSelectedImage] = useState(null);
+
+  const [isEditing, setIsEditing] = useState(false);
+
+  // ==========================================
+  // FETCH LEARNER PROFILE
+  // ==========================================
+
   useEffect(() => {
-    let ignore = false;
+    dispatch(fetchLearnerProfile())
+      .unwrap()
+      .catch((error) => {
+        toast.error(error || "Unable to load your profile.");
+      });
+  }, [dispatch]);
 
-    const loadProfile = async () => {
-      setLoading(true);
+  // ==========================================
+  // SET PROFILE DATA FROM REDUX
+  // ==========================================
 
-      try {
-        const response = await api.get("/users/getProfile");
-        const profileData = response?.data?.user;
+  useEffect(() => {
+    if (learnerProfile) {
+      const loadedProfile = {
+        ...emptyProfile,
+        ...learnerProfile,
+        age: learnerProfile?.age ?? "",
+      };
 
-        if (!ignore && profileData) {
-          const loadedProfile = {
-            ...emptyProfile,
-            ...profileData,
-            age: profileData?.age ?? "",
-          };
-          setProfile(loadedProfile);
-          setOriginalProfile(loadedProfile);
-          setImagePreview(profileData?.profileImage || "");
-        }
-      } catch (error) {
-        toast.error(
-          error?.response?.data?.message || "Unable to load your profile.",
-        );
-      } finally {
-        if (!ignore) {
-          setLoading(false);
-        }
-      }
-    };
+      setProfile(loadedProfile);
+      setOriginalProfile(loadedProfile);
+      setImagePreview(loadedProfile?.profileImage || "");
+    }
+  }, [learnerProfile]);
 
-    loadProfile();
-    return () => {
-      ignore = true;
-    };
-  }, []);
+  // ==========================================
+  // HANDLE INPUT CHANGE
+  // ==========================================
 
   const handleChange = (event) => {
-    const { name, value } = event?.target || {};
-    setProfile((current) => ({ ...current, [name]: value }));
+    const { name, value } = event.target;
+
+    setProfile((current) => ({
+      ...current,
+      [name]: value,
+    }));
   };
 
+  // ==========================================
+  // HANDLE PROFILE IMAGE
+  // ==========================================
+
   const handleImageChange = (event) => {
-    const file = event?.target?.files?.[0];
+    const file = event.target.files?.[0];
 
     if (!file) {
       return;
     }
 
-    if (!file?.type?.startsWith("image/")) {
+    if (!file.type.startsWith("image/")) {
       toast.error("Please select a valid image.");
-      if (event?.target) event.target.value = "";
+      event.target.value = "";
       return;
     }
 
-    if (file?.size > 5 * 1024 * 1024) {
+    if (file.size > 5 * 1024 * 1024) {
       toast.error("Profile image must be less than 5MB.");
-      if (event?.target) event.target.value = "";
+      event.target.value = "";
       return;
     }
 
@@ -108,10 +132,17 @@ function Settings() {
     setImagePreview(URL.createObjectURL(file));
   };
 
-  const handleSubmit = async (event) => {
-    event?.preventDefault?.();
+  // ==========================================
+  // UPDATE LEARNER PROFILE
+  // ==========================================
 
-    if (!profile?.fullName?.trim() || profile?.fullName?.trim().length < 2) {
+  const handleSubmit = async (event) => {
+    event.preventDefault();
+
+    if (
+      !profile?.fullName?.trim() ||
+      profile.fullName.trim().length < 2
+    ) {
       toast.error("Full name must be at least 2 characters.");
       return;
     }
@@ -121,64 +152,130 @@ function Settings() {
       return;
     }
 
-    setSaving(true);
+    if (
+      profile.age !== "" &&
+      (Number(profile.age) < 13 || Number(profile.age) > 100)
+    ) {
+      toast.error("Age must be between 13 and 100.");
+      return;
+    }
 
     try {
       let profileImage = profile?.profileImage || "";
 
+      // Upload Profile Image
       if (selectedImage) {
         const formData = new FormData();
+
         formData.append("image", selectedImage);
-        const imageResponse = await api.post("/upload/image", formData);
+
+        const imageResponse = await api.post(
+          "/upload/image",
+          formData
+        );
+
         profileImage =
           imageResponse?.data?.data?.imageUrl || profileImage;
       }
 
+      // Prepare Update Payload
       const payload = {
-        fullName: profile?.fullName?.trim(),
-        phone: profile?.phone?.trim(),
+        fullName: profile.fullName.trim(),
+        phone: profile.phone.trim(),
+
         age:
-          profile?.age === "" || profile?.age === null
+          profile.age === "" || profile.age === null
             ? undefined
-            : Number(profile?.age),
-        gender: profile?.gender || "other",
-        address: profile?.address?.trim() || "",
+            : Number(profile.age),
+
+        gender: profile.gender || "other",
+        address: profile.address?.trim() || "",
+
         ...(profileImage ? { profileImage } : {}),
       };
 
-      const response = await api.patch("/users/updateProfile", payload);
-      const updatedProfile = response?.data?.user;
+      // Update Profile Through Redux
+      const response = await dispatch(
+        updateLearnerProfile(payload)
+      ).unwrap();
 
-      if (updatedProfile) {
-        const savedProfile = {
-          ...emptyProfile,
-          ...updatedProfile,
-          age: updatedProfile?.age ?? "",
-        };
-        setProfile(savedProfile);
-        setOriginalProfile(savedProfile);
-        setImagePreview(updatedProfile?.profileImage || "");
-        setSelectedImage(null);
-        setIsEditing(false);
+      const updatedProfile = response?.user;
 
-        const updatedUser = {
-          ...(user || {}),
-          ...(updatedProfile || {}),
-          name: updatedProfile?.fullName,
-        };
-        localStorage.setItem("user", JSON.stringify(updatedUser));
-        dispatch(authSuccess({ user: updatedUser, token }));
+      if (!updatedProfile) {
+        throw new Error("Updated profile was not returned by the server.");
       }
 
-      toast.success(response?.data?.message || "Profile updated successfully.");
+      const savedProfile = {
+        ...emptyProfile,
+        ...updatedProfile,
+        age: updatedProfile?.age ?? "",
+      };
+
+      // Update Local Form State
+      setProfile(savedProfile);
+      setOriginalProfile(savedProfile);
+
+      setImagePreview(savedProfile?.profileImage || "");
+      setSelectedImage(null);
+      setIsEditing(false);
+
+      if (imageInputRef.current) {
+        imageInputRef.current.value = "";
+      }
+
+      // Update Authentication Redux State
+      const updatedUser = {
+        ...(user || {}),
+        ...(updatedProfile || {}),
+        name: updatedProfile?.fullName,
+      };
+
+      localStorage.setItem(
+        "user",
+        JSON.stringify(updatedUser)
+      );
+
+      dispatch(
+        authSuccess({
+          user: updatedUser,
+          token,
+        })
+      );
+
+      toast.success(
+        response?.message || "Profile updated successfully."
+      );
+
     } catch (error) {
       toast.error(
-        error?.response?.data?.message || "Unable to update your profile.",
+        error?.response?.data?.message ||
+          error?.message ||
+          profileUpdateError ||
+          "Unable to update your profile."
       );
-    } finally {
-      setSaving(false);
     }
   };
+
+  // ==========================================
+  // CANCEL EDITING
+  // ==========================================
+
+  const handleCancelEdit = () => {
+    setProfile(originalProfile || emptyProfile);
+
+    setImagePreview(originalProfile?.profileImage || "");
+
+    setSelectedImage(null);
+    setIsEditing(false);
+
+    if (imageInputRef.current) {
+      imageInputRef.current.value = "";
+    }
+  };
+
+  // ==========================================
+  // PROFILE INITIALS
+  // ==========================================
 
   const initials =
     profile?.fullName
@@ -189,22 +286,26 @@ function Settings() {
       .slice(0, 2)
       .toUpperCase() || "U";
 
-  const createdAt = profile?.createdAt ? new Date(profile.createdAt) : null;
+  // ==========================================
+  // MEMBER SINCE DATE
+  // ==========================================
+
+  const createdAt = profile?.createdAt
+    ? new Date(profile.createdAt)
+    : null;
+
   const formattedCreatedAt =
-    createdAt && !Number.isNaN(createdAt?.getTime())
+    createdAt && !Number.isNaN(createdAt.getTime())
       ? new Intl.DateTimeFormat(undefined, {
           dateStyle: "medium",
         }).format(createdAt)
       : "-";
 
-  const handleCancelEdit = () => {
-    setProfile(originalProfile || emptyProfile);
-    setImagePreview(originalProfile?.profileImage || "");
-    setSelectedImage(null);
-    setIsEditing(false);
-  };
+  // ==========================================
+  // LOADING STATE
+  // ==========================================
 
-  if (loading) {
+  if (profileLoading && !learnerProfile) {
     return (
       <div className="flex min-h-[420px] items-center justify-center rounded-xl border border-gray-200 bg-white text-sm text-gray-500">
         Loading profile...
@@ -212,12 +313,38 @@ function Settings() {
     );
   }
 
+  // ==========================================
+  // ERROR STATE
+  // ==========================================
+
+  if (profileError && !learnerProfile) {
+    return (
+      <div className="flex min-h-[420px] flex-col items-center justify-center gap-3 rounded-xl border border-gray-200 bg-white text-sm text-gray-500">
+        <p>{profileError}</p>
+
+        <button
+          type="button"
+          onClick={() => dispatch(fetchLearnerProfile())}
+          className="rounded-lg bg-violet-600 px-4 py-2 text-xs font-semibold text-white hover:bg-violet-700"
+        >
+          Retry
+        </button>
+      </div>
+    );
+  }
+
+  // ==========================================
+  // SETTINGS UI
+  // ==========================================
+
   return (
     <form
       onSubmit={handleSubmit}
       className="grid w-full grid-cols-1 gap-4 pb-6 xl:grid-cols-[320px_minmax(0,1fr)]"
     >
-      <aside className="h-fit rounded-xl border border-gray-200 bg-white px-6  py-7 text-center">
+      {/* PROFILE CARD */}
+
+      <aside className="h-fit rounded-xl border border-gray-200 bg-white px-6 py-7 text-center">
         <div className="relative mx-auto h-35 w-35 max-w-full sm:h-44 sm:w-44">
           <div className="flex h-full w-full items-center justify-center overflow-hidden rounded-full border-4 border-violet-100 bg-violet-50 text-xl font-bold text-violet-600">
             {imagePreview ? (
@@ -230,15 +357,17 @@ function Settings() {
               initials
             )}
           </div>
+
           <button
             type="button"
             onClick={() => imageInputRef.current?.click()}
             disabled={!isEditing}
-            className="absolute bottom-0 right-0 flex h-11 w-11 items-center justify-center rounded-full border-2 border-white bg-violet-600 text-white shadow-sm"
+            className="absolute bottom-0 right-0 flex h-11 w-11 items-center justify-center rounded-full border-2 border-white bg-violet-600 text-white shadow-sm disabled:cursor-not-allowed disabled:opacity-50"
             aria-label="Change profile image"
           >
-            <Camera size={18}/>
+            <Camera size={18} />
           </button>
+
           <input
             ref={imageInputRef}
             type="file"
@@ -251,31 +380,41 @@ function Settings() {
         <h2 className="mt-4 text-sm font-bold text-[#30313a]">
           {profile?.fullName || "Learner"}
         </h2>
+
         <p className="mt-1 flex items-center justify-center gap-1 text-[11px] text-gray-400">
           <Shield size={11} />
           {String(profile?.role || "learner").toUpperCase()}
         </p>
 
         <div className="mt-5 border-t border-gray-100 pt-4 text-left">
-          <p className="text-[10px] text-gray-400">Member since</p>
+          <p className="text-[10px] text-gray-400">
+            Member since
+          </p>
+
           <p className="mt-1 text-xs font-semibold text-[#454752]">
             {formattedCreatedAt}
           </p>
         </div>
       </aside>
 
+      {/* PROFILE DETAILS */}
+
       <section className="min-w-0 rounded-xl border border-gray-200 bg-white">
         <div className="border-b border-gray-100 px-4 py-4 sm:px-5">
           <div className="flex items-center justify-between gap-3">
             <div>
-              <h1 className="text-sm font-bold text-[#30313a]">Profile details</h1>
+              <h1 className="text-sm font-bold text-[#30313a]">
+                Profile details
+              </h1>
+
               <p className="mt-1 text-[11px] text-gray-400">
                 {isEditing
                   ? "Update your personal information."
                   : "View your personal information."}
               </p>
             </div>
-            {!isEditing ? (
+
+            {!isEditing && (
               <button
                 type="button"
                 onClick={() => setIsEditing(true)}
@@ -284,17 +423,21 @@ function Settings() {
                 <Pencil size={13} />
                 Edit
               </button>
-            ) : null}
+            )}
           </div>
         </div>
 
         <div className="p-4 sm:p-5">
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+
+            {/* FULL NAME */}
+
             <label className="sm:col-span-2">
               <span className="mb-1.5 flex items-center gap-1.5 text-xs font-semibold text-gray-700">
                 <User size={13} className="text-gray-400" />
                 Full name
               </span>
+
               <input
                 name="fullName"
                 value={profile?.fullName || ""}
@@ -304,11 +447,14 @@ function Settings() {
               />
             </label>
 
+            {/* EMAIL */}
+
             <label>
               <span className="mb-1.5 flex items-center gap-1.5 text-xs font-semibold text-gray-700">
                 <Mail size={13} className="text-gray-400" />
                 Email address
               </span>
+
               <input
                 value={profile?.email || ""}
                 readOnly
@@ -316,11 +462,14 @@ function Settings() {
               />
             </label>
 
+            {/* PHONE */}
+
             <label>
               <span className="mb-1.5 flex items-center gap-1.5 text-xs font-semibold text-gray-700">
                 <Phone size={13} className="text-gray-400" />
                 Phone number
               </span>
+
               <input
                 name="phone"
                 value={profile?.phone || ""}
@@ -332,11 +481,14 @@ function Settings() {
               />
             </label>
 
+            {/* AGE */}
+
             <label>
               <span className="mb-1.5 flex items-center gap-1.5 text-xs font-semibold text-gray-700">
                 <CalendarDays size={13} className="text-gray-400" />
                 Age
               </span>
+
               <input
                 name="age"
                 type="number"
@@ -349,11 +501,14 @@ function Settings() {
               />
             </label>
 
+            {/* GENDER */}
+
             <label>
               <span className="mb-1.5 flex items-center gap-1.5 text-xs font-semibold text-gray-700">
                 <VenusAndMars size={13} className="text-gray-400" />
                 Gender
               </span>
+
               <select
                 name="gender"
                 value={profile?.gender || "other"}
@@ -367,15 +522,17 @@ function Settings() {
               </select>
             </label>
 
+            {/* ADDRESS */}
+
             <label className="sm:col-span-2">
               <span className="mb-1.5 flex items-center gap-1.5 text-xs font-semibold text-gray-700">
                 <MapPin size={13} className="text-gray-400" />
                 Address
               </span>
+
               <textarea
                 name="address"
                 value={profile?.address || ""}
-
                 onChange={handleChange}
                 readOnly={!isEditing}
                 rows={3}
@@ -385,27 +542,34 @@ function Settings() {
             </label>
           </div>
 
+          {/* ACTION BUTTONS */}
+
           <div className="mt-5 flex justify-end border-t border-gray-100 pt-4">
-            {isEditing ? (
+            {isEditing && (
               <div className="flex items-center gap-2">
                 <button
                   type="button"
                   onClick={handleCancelEdit}
-                  className="flex h-10 items-center gap-2 rounded-lg border border-gray-200 px-4 text-xs font-semibold text-gray-600 transition hover:bg-gray-50"
+                  disabled={profileSaving}
+                  className="flex h-10 items-center gap-2 rounded-lg border border-gray-200 px-4 text-xs font-semibold text-gray-600 transition hover:bg-gray-50 disabled:opacity-50"
                 >
                   <X size={14} />
                   Cancel
                 </button>
+
                 <button
                   type="submit"
-                  disabled={saving}
+                  disabled={profileSaving}
                   className="flex h-10 items-center gap-2 rounded-lg bg-violet-600 px-5 text-xs font-semibold text-white transition hover:bg-violet-700 disabled:cursor-not-allowed disabled:opacity-60"
                 >
                   <Save size={14} />
-                  {saving ? "Saving..." : "Save changes"}
+
+                  {profileSaving
+                    ? "Saving..."
+                    : "Save changes"}
                 </button>
               </div>
-            ) : null}
+            )}
           </div>
         </div>
       </section>

@@ -256,7 +256,6 @@ function Messages() {
     ? "Your login session is unavailable. Please sign in again."
     : pageError;
 
-  // 6. Select Conversation
   const handleSelectConversation = (conversationId) => {
     selectedIdRef.current = conversationId;
 
@@ -267,7 +266,7 @@ function Messages() {
     setMobileView("thread");
   };
 
-  // 7. Send Message
+  //For Sending a Message
   const handleSendMessage = (text) =>
     new Promise((resolve, reject) => {
       const socket = socketRef.current;
@@ -334,7 +333,7 @@ function Messages() {
       );
     });
 
-  // 8. Start New Conversation
+  //For starting a new conversation
   const handleStartConversation = async (contact) => {
     const existing = conversations.find(
       (conversation) => conversation.partnerId === String(contact.id),
@@ -376,7 +375,6 @@ function Messages() {
         </p>
       )}
 
-      {/* Socket Error */}
       {socketError && (
         <p
           role="status"
@@ -386,7 +384,6 @@ function Messages() {
         </p>
       )}
 
-      {/* History Error */}
       {historyError && (
         <p
           role="alert"
@@ -397,7 +394,8 @@ function Messages() {
       )}
 
       <section className="grid h-[calc(100dvh-190px)] min-h-[470px] max-h-[760px] w-full grid-cols-1 overflow-hidden rounded-xl border border-gray-200 bg-white lg:grid-cols-[290px_minmax(0,1fr)]">
-        {/* Conversation List */}
+        //Showing conversation list on left side and conversation thread on
+        right side. On mobile view, only one of them is shown at a time.
         <div
           className={`min-h-0 border-r border-gray-100 ${
             mobileView === "list" ? "flex" : "hidden"
@@ -412,7 +410,6 @@ function Messages() {
             onNewConversation={() => setShowNewConversation(true)}
           />
         </div>
-
         {/* Conversation Thread */}
         <div
           className={`min-h-0 min-w-0 ${
@@ -451,8 +448,6 @@ function Messages() {
             </div>
           )}
         </div>
-
-        {/* New Conversation Modal */}
         {showNewConversation && (
           <NewConversationModal
             contacts={contacts}
@@ -474,4 +469,3 @@ function Messages() {
 }
 
 export default Messages;
-

@@ -1,4 +1,3 @@
-
 import {
   CalendarDays,
   Mail,
@@ -21,12 +20,10 @@ function ProfileDetails({
 }) {
   return (
     <section className="min-w-0 rounded-xl border border-gray-200 bg-white">
-
       {/* HEADER */}
 
       <div className="border-b border-gray-100 px-4 py-4 sm:px-5">
         <div className="flex items-center justify-between gap-3">
-
           <div>
             <h1 className="text-sm font-bold text-[#30313a]">
               Profile details
@@ -49,18 +46,11 @@ function ProfileDetails({
               Edit
             </button>
           )}
-
         </div>
       </div>
 
-      {/* PROFILE FORM FIELDS */}
-
       <div className="p-4 sm:p-5">
-
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-
-          {/* FULL NAME */}
-
           <label className="sm:col-span-2">
             <span className="mb-1.5 flex items-center gap-1.5 text-xs font-semibold text-gray-700">
               <User size={13} className="text-gray-400" />
@@ -76,8 +66,6 @@ function ProfileDetails({
             />
           </label>
 
-          {/* EMAIL */}
-
           <label>
             <span className="mb-1.5 flex items-center gap-1.5 text-xs font-semibold text-gray-700">
               <Mail size={13} className="text-gray-400" />
@@ -90,8 +78,6 @@ function ProfileDetails({
               className="h-10 w-full rounded-lg border border-gray-200 bg-gray-50 px-3 text-xs text-gray-500 outline-none"
             />
           </label>
-
-          {/* PHONE */}
 
           <label>
             <span className="mb-1.5 flex items-center gap-1.5 text-xs font-semibold text-gray-700">
@@ -110,8 +96,6 @@ function ProfileDetails({
             />
           </label>
 
-          {/* AGE */}
-
           <label>
             <span className="mb-1.5 flex items-center gap-1.5 text-xs font-semibold text-gray-700">
               <CalendarDays size={13} className="text-gray-400" />
@@ -129,8 +113,6 @@ function ProfileDetails({
               className="h-10 w-full rounded-lg border border-gray-200 px-3 text-xs outline-none focus:border-violet-400"
             />
           </label>
-
-          {/* GENDER */}
 
           <label>
             <span className="mb-1.5 flex items-center gap-1.5 text-xs font-semibold text-gray-700">
@@ -151,8 +133,6 @@ function ProfileDetails({
             </select>
           </label>
 
-          {/* ADDRESS */}
-
           <label className="sm:col-span-2">
             <span className="mb-1.5 flex items-center gap-1.5 text-xs font-semibold text-gray-700">
               <MapPin size={13} className="text-gray-400" />
@@ -169,17 +149,11 @@ function ProfileDetails({
               className="w-full resize-none rounded-lg border border-gray-200 px-3 py-2 text-xs outline-none focus:border-violet-400"
             />
           </label>
-
         </div>
-
-        {/* ACTION BUTTONS */}
 
         {isEditing && (
           <div className="mt-5 flex justify-end border-t border-gray-100 pt-4">
-
             <div className="flex items-center gap-2">
-
-              {/* CANCEL BUTTON */}
 
               <button
                 type="button"
@@ -191,8 +165,6 @@ function ProfileDetails({
                 Cancel
               </button>
 
-              {/* SAVE BUTTON */}
-
               <button
                 type="submit"
                 disabled={profileSaving}
@@ -200,15 +172,11 @@ function ProfileDetails({
               >
                 <Save size={14} />
 
-                {profileSaving
-                  ? "Saving..."
-                  : "Save changes"}
+                {profileSaving ? "Saving..." : "Save changes"}
               </button>
-
             </div>
           </div>
         )}
-
       </div>
     </section>
   );

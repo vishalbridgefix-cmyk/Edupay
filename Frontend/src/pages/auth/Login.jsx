@@ -162,32 +162,6 @@ export default function Login() {
                   Create an account
                 </button>
               </p>
-
-              <div className="my-7 border-t border-gray-200" />
-
-              <div>
-                <h4 className="text-xs font-bold text-[#19182f]">
-                  Role-based access
-                </h4>
-
-                <p className="mt-2 text-xs leading-5 text-gray-500">
-                  Your dashboard and permissions depend on your account role.
-                </p>
-
-                <div className="mt-4 grid gap-3 sm:grid-cols-2">
-                  <div className="rounded-xl bg-violet-50 px-4 py-4 text-xs font-semibold text-violet-600">
-                    Learner · Instructor
-                  </div>
-
-                  <div className="rounded-xl bg-gray-50 px-4 py-4 text-xs font-semibold text-gray-500">
-                    Admin · Authorized only
-                  </div>
-                </div>
-
-                <p className="mt-3 text-[10px] leading-4 text-gray-400">
-                  By continuing, you agree to our Terms and Privacy Policy.
-                </p>
-              </div>
             </div>
           </div>
         </section>

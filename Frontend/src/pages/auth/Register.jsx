@@ -2,8 +2,8 @@ import React, { useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useDispatch } from "react-redux";
 import FormInput from "../../components/auth/FormInput";
-import { UserPlus } from "lucide-react";
-import { registerUser, uploadProfileImage } from "../../store/slice/authSlice";
+import { UserPlus, Camera } from "lucide-react";
+import { registerUser } from "../../store/slice/authSlice";
 
 const roles = ["Learner", "Instructor", "Admin"];
 
@@ -16,7 +16,6 @@ const Register = () => {
 
   const profileImageRef = useRef(null);
   const [imagePreview, setImagePreview] = useState(null);
-  const [uploadedImageUrl, setUploadedImageUrl] = useState("");
 
   const [formData, setFormData] = useState({
     fullName: "",
@@ -35,7 +34,6 @@ const Register = () => {
 
     profileImageRef.current = null;
     setImagePreview(null);
-    setUploadedImageUrl("");
   };
 
   const validateForm = () => {
@@ -144,22 +142,17 @@ const Register = () => {
 
     if (!validateForm()) return;
 
-    if (profileImageRef.current && !uploadedImageUrl) {
-      setErrors((prevErrors) => ({
-        ...prevErrors,
-        profileImage: "Please upload your selected image first.",
-      }));
-      return;
+    const registerData = new FormData();
+    registerData.append("role", role.toLowerCase());
+    registerData.append("fullName", formData.fullName.trim());
+    registerData.append("email", formData.email.trim());
+    registerData.append("phone", formData.phone.trim());
+    registerData.append("password", formData.password);
+
+    if (profileImageRef.current) {
+      registerData.append("image", profileImageRef.current);
     }
 
-    const registerData = {
-      role: role.toLowerCase(),
-      fullName: formData.fullName.trim(),
-      email: formData.email.trim(),
-      phone: formData.phone.trim(),
-      password: formData.password,
-      profileImage: uploadedImageUrl,
-    };
     dispatch(registerUser(registerData, navigate));
   };
 
@@ -179,18 +172,56 @@ const Register = () => {
             </div>
 
             <div className="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm sm:p-8 lg:p-9">
-              <div className="mb-7">
-                <div className="mb-3 flex h-11 w-11 items-center justify-center rounded-xl bg-violet-50 text-violet-600">
-                  <UserPlus />
+              <div className="mb-7 flex items-center justify-between gap-4 border-b border-gray-100 pb-6">
+                <div className="min-w-0">
+                  <h3 className="text-xl font-bold text-[#19182f] sm:text-2xl">
+                    Create your EduPay account
+                  </h3>
+
+                  <p className="mt-2 text-sm text-gray-500">
+                    Fill in your details to get started.
+                  </p>
                 </div>
 
-                <h3 className="text-xl font-bold text-[#19182f] sm:text-2xl">
-                  Create your EduPay account
-                </h3>
+                <div className="flex w-24 shrink-0 flex-col items-center text-center">
+                  <label htmlFor="profileImage" className="relative cursor-pointer">
+                    <div className="flex h-20 w-20 items-center justify-center overflow-hidden rounded-full bg-violet-50 text-violet-500 ring-1 ring-violet-200">
+                      {imagePreview ? (
+                        <img
+                          src={imagePreview}
+                          alt="Profile preview"
+                          className="h-full w-full object-cover"
+                        />
+                      ) : (
+                        <UserPlus className="h-8 w-8" />
+                      )}
+                    </div>
+                    <span className="absolute bottom-0 right-0 flex h-7 w-7 items-center justify-center rounded-full border-2 border-white bg-violet-600 text-white">
+                      <Camera className="h-3.5 w-3.5" />
+                    </span>
+                  </label>
 
-                <p className="mt-2 text-sm text-gray-500">
-                  Fill in your details to get started.
-                </p>
+                  <input
+                    id="profileImage"
+                    name="profileImage"
+                    type="file"
+                    accept="image/*"
+                    onChange={handleImageChange}
+                    className="hidden"
+                  />
+
+                  <label
+                    htmlFor="profileImage"
+                    className="mt-2 cursor-pointer text-xs font-semibold text-violet-700"
+                  >
+                    {imagePreview ? "Change photo" : "Add photo"}
+                  </label>
+                  {errors.profileImage && (
+                    <p className="mt-1 text-xs font-medium text-red-500">
+                      {errors.profileImage}
+                    </p>
+                  )}
+                </div>
               </div>
 
               <form onSubmit={handleSubmit} noValidate className="space-y-6">
@@ -267,52 +298,6 @@ const Register = () => {
                       onChange={handleChange}
                       error={errors.phone}
                     />
-                  </div>
-                </div>
-
-                <div>
-                  <label
-                    htmlFor="profileImage"
-                    className="mb-2 block text-sm font-semibold text-gray-700"
-                  >
-                    Profile image
-                    <span className="ml-2 font-normal text-gray-400">
-                      (Optional)
-                    </span>
-                  </label>
-
-                  <div className="flex flex-col gap-4 rounded-xl border border-dashed border-gray-300 bg-gray-50 p-4 sm:flex-row sm:items-center">
-                    <div className="flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-full border border-violet-100 bg-violet-50 text-sm font-bold text-violet-600">
-                      {imagePreview ? (
-                        <img
-                          src={imagePreview}
-                          alt="Profile preview"
-                          className="h-full w-full object-cover"
-                        />
-                      ) : (
-                        "IMG"
-                      )}
-                    </div>
-
-                    <div className="min-w-0 flex-1">
-                      <input
-                        id="profileImage"
-                        name="profileImage"
-                        type="file"
-                        accept="image/*"
-                        onChange={handleImageChange}
-                        className="block w-full cursor-pointer text-xs text-gray-500 file:mr-3 file:cursor-pointer file:rounded-lg file:border-0 file:bg-violet-100 file:px-4 file:py-2.5 file:text-xs file:font-semibold file:text-violet-700 hover:file:bg-violet-200"
-                      />
-
-                      <p className="mt-2 text-xs text-gray-400">
-                        PNG, JPG or JPEG. Maximum file size 5MB.
-                      </p>
-                      {errors.profileImage && (
-                        <p className="mt-1 text-xs font-medium text-red-500">
-                          {errors.profileImage}
-                        </p>
-                      )}
-                    </div>
                   </div>
                 </div>
 

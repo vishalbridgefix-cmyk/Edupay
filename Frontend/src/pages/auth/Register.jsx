@@ -2,7 +2,7 @@ import React, { useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useDispatch } from "react-redux";
 import FormInput from "../../components/auth/FormInput";
-import { UserPlus } from "lucide-react";
+import { UserPlus, Camera } from "lucide-react";
 import { registerUser } from "../../store/slice/authSlice";
 
 const roles = ["Learner", "Instructor", "Admin"];
@@ -224,6 +224,49 @@ const Register = () => {
 
                 <div className="border-t border-gray-100" />
 
+                <div className="flex flex-col items-center rounded-2xl bg-gradient-to-b from-violet-50 to-white px-4 py-6 text-center">
+                  <label
+                    htmlFor="profileImage"
+                    className="group relative cursor-pointer"
+                  >
+                    <div className="flex h-28 w-28 items-center justify-center overflow-hidden rounded-full bg-white text-violet-300 shadow-md ring-4 ring-violet-200 transition group-hover:ring-violet-400">
+                      {imagePreview ? (
+                        <img
+                          src={imagePreview}
+                          alt="Profile preview"
+                          className="h-full w-full object-cover"
+                        />
+                      ) : (
+                        <UserPlus className="h-10 w-10" />
+                      )}
+                    </div>
+                    <span className="absolute bottom-0 right-0 flex h-9 w-9 items-center justify-center rounded-full border-2 border-white bg-violet-600 text-white shadow transition group-hover:scale-110">
+                      <Camera className="h-4 w-4" />
+                    </span>
+                  </label>
+
+                  <input
+                    id="profileImage"
+                    name="profileImage"
+                    type="file"
+                    accept="image/*"
+                    onChange={handleImageChange}
+                    className="hidden"
+                  />
+
+                  <p className="mt-3 text-sm font-semibold text-[#19182f]">
+                    {imagePreview ? "Change photo" : "Add profile photo"}
+                  </p>
+                  <p className="mt-1 text-xs text-gray-400">
+                    Optional. PNG, JPG or JPEG, max 5MB.
+                  </p>
+                  {errors.profileImage && (
+                    <p className="mt-1 text-xs font-medium text-red-500">
+                      {errors.profileImage}
+                    </p>
+                  )}
+                </div>
+
                 <div>
                   <h4 className="mb-4 text-sm font-bold text-[#19182f]">
                     Personal information{" "}
@@ -260,52 +303,6 @@ const Register = () => {
                       onChange={handleChange}
                       error={errors.phone}
                     />
-                  </div>
-                </div>
-
-                <div>
-                  <label
-                    htmlFor="profileImage"
-                    className="mb-2 block text-sm font-semibold text-gray-700"
-                  >
-                    Profile image
-                    <span className="ml-2 font-normal text-gray-400">
-                      (Optional)
-                    </span>
-                  </label>
-
-                  <div className="flex flex-col gap-4 rounded-xl border border-dashed border-gray-300 bg-gray-50 p-4 sm:flex-row sm:items-center">
-                    <div className="flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-full border border-violet-100 bg-violet-50 text-sm font-bold text-violet-600">
-                      {imagePreview ? (
-                        <img
-                          src={imagePreview}
-                          alt="Profile preview"
-                          className="h-full w-full object-cover"
-                        />
-                      ) : (
-                        "IMG"
-                      )}
-                    </div>
-
-                    <div className="min-w-0 flex-1">
-                      <input
-                        id="profileImage"
-                        name="profileImage"
-                        type="file"
-                        accept="image/*"
-                        onChange={handleImageChange}
-                        className="block w-full cursor-pointer text-xs text-gray-500 file:mr-3 file:cursor-pointer file:rounded-lg file:border-0 file:bg-violet-100 file:px-4 file:py-2.5 file:text-xs file:font-semibold file:text-violet-700 hover:file:bg-violet-200"
-                      />
-
-                      <p className="mt-2 text-xs text-gray-400">
-                        PNG, JPG or JPEG. Maximum file size 5MB.
-                      </p>
-                      {errors.profileImage && (
-                        <p className="mt-1 text-xs font-medium text-red-500">
-                          {errors.profileImage}
-                        </p>
-                      )}
-                    </div>
                   </div>
                 </div>
 
@@ -368,11 +365,6 @@ const Register = () => {
                   </button>
                 </p>
               </div>
-
-              <p className="mt-5 text-center text-[10px] leading-5 text-gray-400">
-                By creating an account, you agree to our Terms and Privacy
-                Policy.
-              </p>
             </div>
           </div>
         </section>

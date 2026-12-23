@@ -5,6 +5,7 @@ import userRoutes from "./user.routes.js";
 import authRoutes from "./auth.routes.js";
 import moduleRoutes from "./module.routes.js";
 import instructorLearnerRoutes from "./instructorLearner.routes.js";
+import instructorEarningsRoutes from "./instructorEarnings.routes.js";
 
 import uploadRoutes from "./upload.routes.js";
 import lessonRoutes from "./lesson.routes.js";
@@ -30,5 +31,6 @@ router.use("/instructor/lessons", lessonRoutes);
 router.use("/instructor/assignments", instructorAssignmentRoutes);
 router.use("/instructor/learners", instructorLearnerRoutes);
 router.use("/messages", messageRoutes);
+router.use("/instructor/earnings", instructorEarningsRoutes);
 
 export default router;

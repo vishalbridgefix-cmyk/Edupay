@@ -1,4 +1,5 @@
 import mongoose from "mongoose";
+import {ROLES} from "../constants/roles.js";
 
 const userSchema = new mongoose.Schema(
   {
@@ -53,7 +54,7 @@ const userSchema = new mongoose.Schema(
 
     role: {
       type: String,
-      enum: ["learner", "instructor", "admin"],
+      enum: Object.values(ROLES),
       default: "learner",
     },
   },

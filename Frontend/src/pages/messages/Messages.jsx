@@ -394,8 +394,6 @@ function Messages() {
       )}
 
       <section className="grid h-[calc(100dvh-190px)] min-h-[470px] max-h-[760px] w-full grid-cols-1 overflow-hidden rounded-xl border border-gray-200 bg-white lg:grid-cols-[290px_minmax(0,1fr)]">
-        //Showing conversation list on left side and conversation thread on
-        right side. On mobile view, only one of them is shown at a time.
         <div
           className={`min-h-0 border-r border-gray-100 ${
             mobileView === "list" ? "flex" : "hidden"

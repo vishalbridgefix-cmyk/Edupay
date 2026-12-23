@@ -1,5 +1,5 @@
 import mongoose from "mongoose";
-
+import { ROLES, MESSAGING_ROLES} from "../constants/roles.js";
 import userModel from "../models/user.model.js";
 import { Conversation, Message } from "../models/conversation.model.js";
 import { HttpStatusCode } from "../constants/httpStatus.js";
@@ -9,18 +9,11 @@ import { getEligibleMessagePartnerIds } from "../services/message.service.js";
 const isValidUserId = (userId) =>
   Boolean(userId && mongoose.Types.ObjectId.isValid(userId));
 
-const formatContact = (user) => ({
-  id: user?._id,
-  name: user?.fullName,
-  role: user?.role,
-  profileImage: user?.ProfileImage || "",
-});
-
 const formatConversation = (conversation, currentUserId) => {
-  const currentUserIdString = String(currentUserId);
   const partner = conversation?.participants?.find(
-    (participant) => String(participant?._id) !== currentUserIdString,
-  );
+    (participant) => String(participant?._id) !== currentUserId,
+  );//Participant id comes from mongodb so string is needed
+
 
   return {
     id: conversation?._id,
@@ -34,7 +27,7 @@ const formatConversation = (conversation, currentUserId) => {
       : null,
     lastMessageText: conversation?.lastMessageText,
     lastMessageAt: conversation?.lastMessageAt,
-    unreadCount: conversation?.unreadCounts?.get(currentUserIdString) || 0,
+    unreadCount: conversation?.unreadCounts?.get(currentUserId) || 0,
   };
 };
 
@@ -42,7 +35,7 @@ export const getMessageContacts = async (req, res) => {
   try {
     const { userId, role } = req.user || {};
 
-    if (!isValidUserId(userId) || !["learner", "instructor"].includes(role)) {
+    if (!isValidUserId(userId) || !MESSAGING_ROLES.includes(role)) {
       return res.status(HttpStatusCode.FORBIDDEN).json({
         success: false,
         message: Messages.FORBIDDEN,
@@ -50,7 +43,7 @@ export const getMessageContacts = async (req, res) => {
     }
 
     const partnerIds = await getEligibleMessagePartnerIds(userId, role);
-    const partnerRole = role === "learner" ? "instructor" : "learner";
+    const partnerRole = role === ROLES.LEARNER ? ROLES.INSTRUCTOR : ROLES.LEARNER;
     const contacts = await userModel
       .find({
         _id: { $in: partnerIds },
@@ -58,12 +51,12 @@ export const getMessageContacts = async (req, res) => {
       })
       .select("fullName role ProfileImage")
       .sort({ fullName: 1 })
-      .lean();
+      .lean();//this contact is basically used to fetch the list of users with whom the current user can message. It fetches the users based on their role and the eligible partner ids.
 
     return res.status(HttpStatusCode.SUCCESS).json({
       success: true,
       message: Messages.FETCHED,
-      data: contacts.map(formatContact),
+      data: contacts,
     });
   } catch (error) {
     console.error("Get Message Contacts Error:", error);
@@ -78,14 +71,14 @@ export const getConversations = async (req, res) => {
   try {
     const { userId, role } = req.user || {};
 
-    if (!isValidUserId(userId) || !["learner", "instructor"].includes(role)) {
+    if (!isValidUserId(userId) || !MESSAGING_ROLES.includes(role))  {
       return res.status(HttpStatusCode.FORBIDDEN).json({
         success: false,
         message: Messages.FORBIDDEN,
       });
     }
 
-    const partnerIds = await getEligibleMessagePartnerIds(userId, role);
+    const partnerIds = await getEligibleMessagePartnerIds(userId, role);//This partnerIds is used to fetch the list of conversation which is enrolled 
     if (!partnerIds.length) {
       return res.status(HttpStatusCode.SUCCESS).json({
         success: true,
@@ -101,7 +94,7 @@ export const getConversations = async (req, res) => {
       ],
     })
       .populate("participants", "fullName role ProfileImage")
-      .sort({ lastMessageAt: -1, updatedAt: -1 });
+      .sort({ lastMessageAt: -1, updatedAt: -1 });//This query fetch es the conversation which is enrolled with the current user oand the partner ids
 
     return res.status(HttpStatusCode.SUCCESS).json({
       success: true,
@@ -124,7 +117,7 @@ export const startConversation = async (req, res) => {
     const { userId, role } = req.user || {};
     const { recipientId } = req.body || {};
 
-    if (!isValidUserId(userId) || !["learner", "instructor"].includes(role)) {
+    if (!isValidUserId(userId) || !MESSAGING_ROLES.includes(role))  {
       return res.status(HttpStatusCode.FORBIDDEN).json({
         success: false,
         message: Messages.FORBIDDEN,
@@ -141,9 +134,9 @@ export const startConversation = async (req, res) => {
         success: false,
         message: Messages.MESSAGING_NOT_AVAILABLE,
       });
-    }
+    }//Check that the eligibility of the partner check that eligible or not
 
-    const recipientRole = role === "learner" ? "instructor" : "learner";
+    const recipientRole = role === ROLES.LEARNER ? ROLES.INSTRUCTOR : ROLES.LEARNER;
     const recipient = await userModel
       .findOne({ _id: recipientId, role: recipientRole })
       .select("_id");
@@ -180,7 +173,7 @@ export const startConversation = async (req, res) => {
         );
         if (!conversation) throw error;
       }
-    }
+    }//This participant filter is used to check the conversation is already exists or not. If exists fetch the conversation otherwise create a new conversation
 
     return res.status(
       created ? HttpStatusCode.CREATED : HttpStatusCode.SUCCESS,
@@ -203,7 +196,7 @@ export const getConversationMessages = async (req, res) => {
     const { userId, role } = req.user || {};
     const { conversationId } = req.params || {};
 
-    if (!isValidUserId(userId) || !["learner", "instructor"].includes(role)) {
+    if (!isValidUserId(userId) || !MESSAGING_ROLES.includes(role)) {
       return res.status(HttpStatusCode.FORBIDDEN).json({
         success: false,
         message: Messages.FORBIDDEN,

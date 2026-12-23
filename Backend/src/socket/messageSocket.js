@@ -7,9 +7,10 @@ import { Conversation, Message } from "../models/conversation.model.js";
 import { validateMessagePayload } from "../validations/message.validation.js";
 import { isEligibleMessagePair } from "../services/message.service.js";
 import { Messages } from "../constants/messages.js";
+import { ROLES, MESSAGING_ROLES } from "../constants/roles.js";
 
 const isAllowedOrigin = (origin) => {
-  const configuredOrigins = (process.env.FRONTEND_URL || "http://localhost:5173")
+  const configuredOrigins = (process.env.FRONTEND_URL)
     .split(",")
     .map((url) => url.trim());
 
@@ -25,7 +26,7 @@ const isAllowedOrigin = (origin) => {
 };
 
 const getSocketUser = async (socket) => {
-  const token = socket.handshake.auth?.token;
+  const token = socket.handshake.auth?.token;//Fetch the token comes from frontend to verify user is valid or not
 
   if (typeof token !== "string" || !token) {
     throw new Error(Messages.SOCKET_AUTH_REQUIRED);
@@ -34,7 +35,7 @@ const getSocketUser = async (socket) => {
   const blacklistedToken = await tokenBlacklistModel
     .findOne({ token })
     .select("_id")
-    .lean();
+    .lean();//This code checks that the token is blacklisted or not
 
   if (blacklistedToken) {
     throw new Error(Messages.SOCKET_TOKEN_REVOKED);
@@ -44,7 +45,7 @@ const getSocketUser = async (socket) => {
 
   if (
     !mongoose.Types.ObjectId.isValid(decoded.userId) ||
-    !["learner", "instructor"].includes(decoded.role)
+    !MESSAGING_ROLES.includes(decoded.role)
   ) {
     throw new Error(Messages.SOCKET_USERS_ONLY);
   }
@@ -56,7 +57,7 @@ const getSocketUser = async (socket) => {
 };
 
 export const initializeMessageSocket = (httpServer) => {
-  const io = new Server(httpServer, {
+  const io = new Server(httpServer, {//This line create the socket io server
     cors: {
       origin(origin, callback) {
         callback(null, isAllowedOrigin(origin));
@@ -75,7 +76,7 @@ export const initializeMessageSocket = (httpServer) => {
   });
 
   io.on("connection", (socket) => {
-    const { userId } = socket.data.user;
+    const { userId, role } = socket.data.user;
     socket.join(`user:${userId}`);
 
     socket.on("message:send", async (payload, acknowledge) => {
@@ -122,13 +123,9 @@ export const initializeMessageSocket = (httpServer) => {
           return;
         }
 
-        const { role } = socket.data.user;
-        const learnerId = role === "learner" ? userId : recipientId;
-        const instructorId = role === "instructor" ? userId : recipientId;
-        const eligible = await isEligibleMessagePair(
-          learnerId,
-          instructorId,
-        );
+        const learnerId = role === ROLES.LEARNER ? userId : recipientId;
+        const instructorId = role === ROLES.INSTRUCTOR ? userId : recipientId;
+        const eligible = await isEligibleMessagePair(learnerId, instructorId);
 
         if (!eligible) {
           respond({

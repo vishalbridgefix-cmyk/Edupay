@@ -21,7 +21,6 @@ import { CurriculumOverview } from "../components/curriculum/CurriculumOverview.
 import { CurriculumLessonEditor } from "../components/curriculum/CurriculumLessonEditor.jsx";
 import Settings from "../pages/Settings/Settings.jsx";
 import Messages from "../pages/messages/Messages.jsx";
-import Learners from "../pages/instructor/Learners";
 import Earnings from "../pages/instructor/Earnings";
 
 import Assignments from "../pages/instructor/Assignments";

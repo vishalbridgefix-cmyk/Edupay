@@ -1,8 +1,9 @@
 import Course from "../models/course.model.js";
 import Enrollment from "../models/enrollment.model.js";
+import { ROLES } from "../constants/roles.js";
 
 export const getEligibleMessagePartnerIds = async (userId, role) => {
-  if (role === "learner") {
+  if (role === ROLES.LEARNER) {
     const enrolledCourseIds = await Enrollment.distinct("course", {
       learner: userId,
     });
@@ -12,7 +13,7 @@ export const getEligibleMessagePartnerIds = async (userId, role) => {
     });
   }
 
-  if (role === "instructor") {
+  if (role === ROLES.INSTRUCTOR) {
     const instructorCourseIds = await Course.distinct("_id", {
       instructor: userId,
     });
@@ -28,7 +29,7 @@ export const getEligibleMessagePartnerIds = async (userId, role) => {
 export const isEligibleMessagePair = async (learnerId, instructorId) => {
   const instructorCourseIds = await Course.distinct("_id", {
     instructor: instructorId,
-  });
+  });//Check the pair which means find all the instructor course ids
 
   if (!instructorCourseIds.length) {
     return false;

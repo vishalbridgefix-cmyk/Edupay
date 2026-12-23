@@ -10,7 +10,7 @@ import { Messages } from "../constants/messages.js";
 import { ROLES, MESSAGING_ROLES } from "../constants/roles.js";
 
 const isAllowedOrigin = (origin) => {
-  const configuredOrigins = (process.env.FRONTEND_URL)
+  const configuredOrigins = (process.env.FRONTEND_URL || "https://localhost:5173")
     .split(",")
     .map((url) => url.trim());
 

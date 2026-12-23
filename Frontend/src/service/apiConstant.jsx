@@ -30,6 +30,9 @@ export const API_URL = {
   InstructorLearners: {
     list: "/instructor/learners",
   },
+  InstructorEarnings: {
+    getEarnings: "/instructor/earnings",
+  },
 
   navigation: {
     Curriculum: "/instructor/curriculum",

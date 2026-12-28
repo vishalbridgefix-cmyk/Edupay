@@ -10,7 +10,7 @@ function ExploreCourseCard({ course }) {
       aria-label={`View course details for ${course?.title}`}
     >
       <div
-        className={`relative flex h-[200px] items-center justify-between overflow-hidden rounded-lg px-3 sm:h-[200px] sm:px-4 ${
+        className={`relative flex h-[200px] items-center justify-between overflow-hidden rounded-lg px-3 sm:h-[200px] sm:px-4${
           course?.thumbnail ? "" : course?.accent
         }`}
       >
@@ -18,7 +18,7 @@ function ExploreCourseCard({ course }) {
           <img
             src={course?.thumbnail}
             alt={course?.title}
-            className="h-full w-full object-cover"
+            className="h-full w-full object-cover rounded-[10px]"
             onError={(e) => {
               e.currentTarget.style.display = "none";
             }}

@@ -19,7 +19,7 @@ function ScheduleItem({ session }) {
     : "";
 
   return (
-    <div className="flex min-w-0 gap-3">
+    <div className="flex min-w-0 gap-3 mx-1">
       <div
         className={`min-h-[42px] w-[3px] shrink-0 rounded-full ${color}`}
       />

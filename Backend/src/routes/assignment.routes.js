@@ -9,10 +9,12 @@ import {
 import {
   validateCreateAssignment,
   validateUpdateAssignment,
+  validateAssignmentFile,
 } from "../validations/assignment.validation.js";
 
 import * as assignmentController from "../controllers/assignment.controller.js";
 
+import { uploadAssignmentFile as uploadAssignmentFileMiddleware } from "../middleware/multer.js";
 const instructorRouter = express.Router();
 const learnerRouter = express.Router();
 
@@ -64,6 +66,13 @@ instructorRouter.delete(
   instructorMiddleware,
   assignmentController.deleteAssignment,
 );
-
+instructorRouter.post(
+  "/:assignmentId/upload",
+  isAuthenticated,
+  instructorMiddleware,
+  uploadAssignmentFileMiddleware,
+  validateAssignmentFile,
+  assignmentController.uploadAssignmentFile,
+);
 export default instructorRouter;
 export { learnerRouter as assignmentRoutes };

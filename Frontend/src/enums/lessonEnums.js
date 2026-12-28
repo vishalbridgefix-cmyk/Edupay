@@ -81,7 +81,6 @@ export const CHECKOUT_COUNTRIES = Object.freeze([
   Object.freeze({ code: "CA", name: "Canada" }),
 ]);
 
-
 export const LESSON_MESSAGES = Object.freeze({
   LOADING: "Loading lesson...",
   LOADING_LESSONS: "Loading lessons...",

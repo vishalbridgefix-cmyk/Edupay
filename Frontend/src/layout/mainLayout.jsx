@@ -104,13 +104,39 @@ function MainLayout({ role }) {
               title: "My Learning",
               subtitle: learningSubtitle,
             }
-          : role === "learner" && location.pathname === "/learner/assignments"
+        : role === "learner" && location.pathname === "/learner/settings"
+          ? {
+              title: "Settings",
+              subtitle: "Manage your profile and account information.",
+            }
+        : role === "learner" && location.pathname === "/learner/messages"
+          ? {
+              title: "Messages",
+              subtitle: "Connect with your instructors and learning community.",
+            }
+        : role === "instructor" && location.pathname === "/instructor/settings"
+          ? {
+              title: "Settings",
+              subtitle: "Manage your profile and account information.",
+            }
+        : role === "instructor" && location.pathname === "/instructor/messages"
+          ? {
+              title: "Messages",
+              subtitle: "Connect with your learners and teaching community.",
+            }
+        : navbarContent[role];
+           role === "learner" && location.pathname === "/learner/assignments"
             ? {
                 title: "Assignments & grades",
                 subtitle:
                   "Track deadlines, submit your work and review instructor feedback.",
               }
             : navbarContent[role];
+
+  const isDashboardPage =
+    (role === "learner" && location.pathname === "/learner/dashboard") ||
+    (role === "instructor" && location.pathname === "/instructor/dashboard") ||
+    (role === "admin" && location.pathname === "/admin/dashboard");
 
   return (
     <div className="min-h-screen w-full bg-[#f5f5f5]">
@@ -131,17 +157,17 @@ function MainLayout({ role }) {
             currentNavbarContent?.title === "Welcome back, Learner"
           }
           hideSubtitleOnMobile={
-            role === "learner" &&
             [
               "Welcome back, Learner",
               "Explore courses",
               "My Learning",
               "Assignments & grades",
+              "Settings",
+              "Messages",
             ].includes(currentNavbarContent?.title)
           }
           keepTitleOnOneLineOnMobile={
-            role === "learner" &&
-            ["Explore courses", "My Learning", "Assignments & grades"].includes(
+            ["Explore courses", "My Learning", "Assignments & grades", "Settings"].includes(
               currentNavbarContent?.title,
             )
           }

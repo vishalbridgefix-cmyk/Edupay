@@ -111,7 +111,7 @@ function LessonVideoPlayer({ moduleId }) {
 
   return (
     <div className="mt-6 grid min-w-0 gap-5 lg:grid-cols-[minmax(0,1fr)_260px]">
-      <div className="min-w-0">
+      <div className="order-2 min-w-0 lg:order-1">
         {lessonFormat === "video" && mediaUrl ? (
           <video
             key={selectedLesson._id}
@@ -193,7 +193,7 @@ function LessonVideoPlayer({ moduleId }) {
         )}
       </div>
 
-      <aside className="rounded-xl border border-gray-100 p-4">
+      <aside className="order-1 rounded-xl border border-gray-100 p-4 lg:order-2">
         <h2 className="text-sm font-bold text-[#24213d]">
           {LESSON_MESSAGES.HEADING}
         </h2>

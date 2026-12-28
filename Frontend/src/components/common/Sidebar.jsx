@@ -1,7 +1,6 @@
-import { X } from "lucide-react";
 import { NavLink } from "react-router-dom";
 
-function Sidebar({ navigation, user, isOpen, onClose }) {
+function closeSidebar({ navigation, user, isOpen, onClose }) {
   const name = user?.fullName || user?.name || "User";
 
   const role = user?.role || navigation?.roleLabel || "User";
@@ -39,20 +38,9 @@ function Sidebar({ navigation, user, isOpen, onClose }) {
               <span className="text-gray-900">pay</span>
             </h1>
 
-            <div className="flex items-center gap-2">
-              <span className="text-[10px] font-semibold text-violet-600 bg-violet-50 rounded-full px-3 py-2">
-                {roleLabel}
-              </span>
-
-              <button
-                type="button"
-                onClick={onClose}
-                aria-label="Close sidebar"
-                className="sm:hidden flex items-center justify-center w-9 h-9 rounded-lg text-gray-600 hover:bg-gray-100"
-              >
-                <X size={20} />
-              </button>
-            </div>
+            <span className="text-[10px] font-semibold text-violet-600 bg-violet-50 rounded-full px-3 py-2">
+              {roleLabel}
+            </span>
           </div>
 
           <div className="pt-8 pb-3">
@@ -111,4 +99,4 @@ function Sidebar({ navigation, user, isOpen, onClose }) {
   );
 }
 
-export default Sidebar;
+export default closeSidebar;

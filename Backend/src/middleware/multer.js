@@ -44,6 +44,27 @@ const createLessonUploadMiddleware = (fieldName) => (req, res, next) => {
     next();
   });
 };
+const assignmentUpload = multer({
+  storage,
+  limits: {
+    fileSize: 50 * 1024 * 1024,
+  },
+});
 
+export const uploadAssignmentFile = (req, res, next) => {
+  assignmentUpload.single("file")(req, res, (error) => {
+    if (error) {
+      return res.status(HttpStatusCode.BAD_REQUEST).json({
+        success: false,
+        message:
+          error.code === "LIMIT_FILE_SIZE"
+            ? "Assignment file size must not exceed 50 MB"
+            : "Assignment file upload failed",
+      });
+    }
+
+    next();
+  });
+};
 export const uploadLessonSlides = createLessonUploadMiddleware("slides");
 export const uploadLessonResource = createLessonUploadMiddleware("resource");

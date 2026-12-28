@@ -8,6 +8,7 @@ import {
 } from "../controllers/auth.controller.js";
 
 import { isAuthenticated } from "../middleware/authMiddleware.js";
+import upload from "../middleware/multer.js";
 
 const router = express.Router();
 
@@ -75,7 +76,7 @@ const router = express.Router();
  *       500:
  *         description: Internal server error
  */
-router.post("/register", registerController);
+router.post("/register", upload.single("image"), registerController);
 
 /**
  * @swagger

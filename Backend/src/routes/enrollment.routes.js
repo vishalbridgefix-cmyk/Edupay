@@ -1,5 +1,9 @@
+
 import express from "express";
-import { createEnrollment } from "../controllers/enrollment.controller.js";
+import {
+  createEnrollment,
+  markLessonCompleted,
+} from "../controllers/enrollment.controller.js";
 import {
   isAuthenticated,
   learnerMiddleware,
@@ -14,6 +18,13 @@ router.post(
   learnerMiddleware,
   validateCreateEnrollment,
   createEnrollment,
+);
+
+router.patch(
+  "/:courseId/lessons/:lessonId/complete",
+  isAuthenticated,
+  learnerMiddleware,
+  markLessonCompleted,
 );
 
 export default router;

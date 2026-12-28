@@ -23,6 +23,19 @@ const initialState = {
   },
   assignments: [],
   assignmentDetails: {},
+  dashboard: {
+    stats: [],
+    learnerEngagement: {
+      months: [],
+      enrollment: [],
+      completion: [],
+      completionTrackingAvailable: false,
+    },
+    recentActivities: [],
+    topCourses: [],
+  },
+  dashboardLoading: false,
+  dashboardError: "",
 };
 
 const instructorSlice = createSlice({
@@ -218,6 +231,9 @@ const instructorSlice = createSlice({
         state.assignmentDetails = {};
       }
     },
+    fetchInstructorDashboardSuccess: (state, action) => {
+      state.dashboard = action.payload;
+    },
   },
 });
 
@@ -245,6 +261,7 @@ export const {
   createAssignmentSuccess,
   updateAssignmentSuccess,
   deleteAssignmentSuccess,
+  fetchInstructorDashboardSuccess,
 } = instructorSlice.actions;
 
 export const fetchMyCourses = (setLoading) => async (dispatch) => {
@@ -860,4 +877,21 @@ export const uploadAssignmentFile =
       return false;
     }
   };
+export const fetchInstructorDashboard = (setLoading) => async (dispatch) => {
+  setLoading?.(true);
+
+  try {
+    const response = await api.get(API_URL.InstructorDashboard.getDashboard);
+
+    if (response.status === STATUS_CODES.OK) {
+      dispatch(fetchInstructorDashboardSuccess(response.data.data));
+    }
+  } catch (error) {
+    toast.error(
+      error.response?.data?.message || "Failed to fetch instructor dashboard.",
+    );
+  } finally {
+    setLoading?.(false);
+  }
+};
 export default instructorSlice.reducer;

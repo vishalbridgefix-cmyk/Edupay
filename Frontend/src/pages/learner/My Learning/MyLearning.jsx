@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import { useLocation, useOutletContext } from "react-router-dom";//used for recive parent layout data or function
+import { useLocation, useOutletContext } from "react-router-dom"; //used for recive parent layout data or function
 
 import {
   fetchContinueLearning,
@@ -23,8 +23,8 @@ function MyLearning() {
     courseModulesLoading: storedCourseModulesLoading,
     courseModulesError: storedCourseModulesError,
   } = useSelector((state) => state?.learner ?? {});
-  const [selectedCourseId, setSelectedCourseId] = useState(
-    () => String(location.state?.courseId || ""),
+  const [selectedCourseId, setSelectedCourseId] = useState(() =>
+    String(location.state?.courseId || ""),
   );
   const [selectedModuleId, setSelectedModuleId] = useState("");
 
@@ -145,10 +145,13 @@ function MyLearning() {
       )}
 
       {selectedModule && (
-        <LessonVideoPlayer moduleId={selectedModule?._id} />
+        <LessonVideoPlayer
+          moduleId={selectedModule?._id}
+          courseId={selectedCourse?.courseId}
+        />
       )}
     </section>
   );
 }
 
-export default MyLearning
+export default MyLearning;

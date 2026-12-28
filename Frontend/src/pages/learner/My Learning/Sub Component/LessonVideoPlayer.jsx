@@ -1,4 +1,3 @@
-
 import { useEffect, useState } from "react";
 
 import api from "../../../../service/api";
@@ -7,22 +6,57 @@ import { LESSON_MESSAGES } from "../../../../enums/lessonEnums";
 import PdfLessonViewer from "./PdfLessonViewer.jsx";
 import PptLessonViewer from "./PptLessonViewer.jsx";
 
-function LessonVideoPlayer({ moduleId }) {
+function LessonVideoPlayer({ moduleId, courseId }) {
   const [lessons, setLessons] = useState([]);
   const [selectedLessonId, setSelectedLessonId] = useState("");
   const [selectedResourceId, setSelectedResourceId] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  const [completedLessons, setCompletedLessons] = useState([]);
+  const [completionLoading, setCompletionLoading] = useState(false);
 
   const selectedLesson =
     lessons.find((lesson) => String(lesson._id) === selectedLessonId) ||
     lessons[0];
+
+  const isLessonCompleted = completedLessons.includes(
+    String(selectedLesson?._id),
+  );
+
+  const handleLessonComplete = async (lessonId = selectedLesson?._id) => {
+    if (!courseId || !lessonId || completedLessons.includes(String(lessonId))) {
+      return;
+    }
+
+    setCompletionLoading(true);
+
+    try {
+      await api.patch(`/enrollments/${courseId}/lessons/${lessonId}/complete`);
+
+      setCompletedLessons((previous) => [...previous, String(lessonId)]);
+    } catch (error) {
+      console.error(
+        "Failed to mark lesson as completed:",
+        error.response?.data?.message || error.message,
+      );
+
+      setError(
+        error.response?.data?.message || "Failed to mark lesson as completed.",
+      );
+    } finally {
+      setCompletionLoading(false);
+    }
+  };
+
   const lessonFormat = String(selectedLesson?.format || "").toLowerCase();
   const isPdfResource = ["resource", "resources"].includes(lessonFormat);
+
   const pdfResources = isPdfResource
     ? [
         ...(selectedLesson?.resources || []).map((resource, index) => ({
-          id: String(resource?._id || resource?.publicId || `resource-${index}`),
+          id: String(
+            resource?._id || resource?.publicId || `resource-${index}`,
+          ),
           resourceId: resource?._id || resource?.publicId || "",
           name:
             resource?.name ||
@@ -45,9 +79,11 @@ function LessonVideoPlayer({ moduleId }) {
           : []),
       ].filter((item) => item.url)
     : [];
+
   const activePdfResource =
     pdfResources.find((item) => item.id === selectedResourceId) ||
     pdfResources[0];
+
   const mediaUrl =
     lessonFormat === "slides"
       ? selectedLesson?.slidesUrl?.trim() || selectedLesson?.videoUrl?.trim()
@@ -59,6 +95,7 @@ function LessonVideoPlayer({ moduleId }) {
             )
           : ""
         : selectedLesson?.videoUrl?.trim();
+
   const hasArticleContent =
     lessonFormat === "article" &&
     Boolean(selectedLesson?.notes || selectedLesson?.description);
@@ -117,6 +154,7 @@ function LessonVideoPlayer({ moduleId }) {
             key={selectedLesson._id}
             src={mediaUrl}
             controls
+            onEnded={() => handleLessonComplete(selectedLesson._id)}
             playsInline
             preload="metadata"
             aria-label={selectedLesson.title}
@@ -173,9 +211,7 @@ function LessonVideoPlayer({ moduleId }) {
           </div>
         )}
 
-        {error && (
-          <p className="mt-3 text-xs text-red-600">{error}</p>
-        )}
+        {error && <p className="mt-3 text-xs text-red-600">{error}</p>}
 
         {selectedLesson && (
           <div className="mt-4">
@@ -185,10 +221,29 @@ function LessonVideoPlayer({ moduleId }) {
 
             {lessonFormat !== "article" &&
               (selectedLesson.notes || selectedLesson.description) && (
-              <p className="mt-2 whitespace-pre-line text-sm leading-6 text-gray-500">
-                {selectedLesson.notes || selectedLesson.description}
-              </p>
+                <p className="mt-2 whitespace-pre-line text-sm leading-6 text-gray-500">
+                  {selectedLesson.notes || selectedLesson.description}
+                </p>
               )}
+
+            {lessonFormat !== "video" && (
+              <button
+                type="button"
+                onClick={() => handleLessonComplete(selectedLesson._id)}
+                disabled={isLessonCompleted || completionLoading}
+                className={`mt-4 rounded-lg px-4 py-2 text-sm font-medium transition ${
+                  isLessonCompleted
+                    ? "cursor-not-allowed bg-green-50 text-green-700"
+                    : "bg-violet-600 text-white hover:bg-violet-700 disabled:cursor-not-allowed disabled:opacity-60"
+                }`}
+              >
+                {isLessonCompleted
+                  ? "Completed"
+                  : completionLoading
+                    ? "Saving..."
+                    : "Mark as Completed"}
+              </button>
+            )}
           </div>
         )}
       </div>
@@ -215,6 +270,7 @@ function LessonVideoPlayer({ moduleId }) {
                   onClick={() => {
                     setSelectedLessonId(String(lesson._id));
                     setSelectedResourceId("");
+                    setError("");
                   }}
                   aria-current={isSelected ? "true" : undefined}
                   className={`w-full rounded-lg px-3 py-2 text-left text-xs transition ${

@@ -18,6 +18,17 @@ const enrollmentSchema = new mongoose.Schema(
         ref: "Lesson",
       },
     ],
+    lessonCompletions: [
+      {
+        lesson: {
+          type: mongoose.Schema.Types.ObjectId,
+          ref: "Lesson",
+        },
+        completedAt: {
+          type: Date,
+        },
+      },
+    ],
     paymentMethod: {
       type: String,
       enum: ["card", "qr"],

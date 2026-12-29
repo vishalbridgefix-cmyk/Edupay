@@ -10,6 +10,10 @@ import instructorEarningsRoutes from "./instructorEarnings.routes.js";
 import uploadRoutes from "./upload.routes.js";
 import lessonRoutes from "./lesson.routes.js";
 import learnerDashboardRoutes from "./learnerDashboard.routes.js";
+import learnerScheduleRoutes from "./learnerSchedule.routes.js";
+import courseCompletionRoutes from "./courseCompletion.routes.js";
+import learningActivityRoutes from "./learningActivity.routes.js";
+import certificateRoutes from "./certificate.routes.js";
 import enrollmentRoutes from "./enrollment.routes.js";
 import instructorAssignmentRoutes, {
   assignmentRoutes,
@@ -24,6 +28,10 @@ router.use("/users", userRoutes);
 router.use("/upload", uploadRoutes);
 router.use("/learner/enrollment", enrollmentRoutes);
 router.use("/learner/dashboard", learnerDashboardRoutes);
+router.use("/learner/schedule", learnerScheduleRoutes);
+router.use("/learner", courseCompletionRoutes);
+router.use("/learner/learning-activity", learningActivityRoutes);
+router.use("/learner/certificates", certificateRoutes);
 router.use("/learner/assignments", assignmentRoutes);
 router.use("/instructor/courses", courseRoutes);
 router.use("/instructor/modules", moduleRoutes);

@@ -6,6 +6,7 @@ import { ChevronDown } from "lucide-react";
 import {
   fetchContinueLearning,
   fetchCourseModules,
+  fetchDashboardOverview,
 } from "../../../store/slice/learnerSlice";
 import LessonVideoPlayer from "./Sub Component/LessonVideoPlayer";
 
@@ -161,7 +162,16 @@ function MyLearning() {
       )}
 
       {selectedModule && (
-        <LessonVideoPlayer moduleId={selectedModule?._id} />
+        <LessonVideoPlayer
+          courseId={selectedCourse?.courseId}
+          moduleId={selectedModule?._id}
+          onProgressUpdated={() =>
+            dispatch(fetchContinueLearning({ limit: 50, allPages: true }))
+          }
+          onActivityRecorded={() =>
+            dispatch(fetchDashboardOverview())
+          }
+        />
       )}
     </section>
   );

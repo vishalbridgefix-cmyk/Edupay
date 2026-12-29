@@ -9,6 +9,25 @@ export const API_URL = {
     uploadImg: "/upload/image",
   },
 
+  User: {
+    getProfile: "/users/getProfile",
+    updateProfile: "/users/updateProfile",
+  },
+
+  Learner: {
+    overview: "/learner/dashboard/overview",
+    continueLearning: "/learner/dashboard/continue-learning",
+    upcomingSchedule: "/learner/dashboard/upcoming-schedule",
+    recommendedCourses: "/learner/dashboard/recommended-courses",
+  },
+
+  LearnerProgress: {
+    get: (courseId) => `/learner/courses/${courseId}/progress`,
+    complete: (courseId, lessonId) =>
+      `/learner/courses/${courseId}/lessons/${lessonId}/complete`,
+    activity: "/learner/learning-activity",
+  },
+
   SavedCard: {
     list: "/learner/saveCard",
   },
@@ -17,7 +36,12 @@ export const API_URL = {
     create: "/learner/enrollment",
   },
 
+  Certificate: {
+    list: "/learner/certificates",
+  },
+
   Course: {
+    list: "/instructor/courses",
     getCourses: "/instructor/courses/getCourses",
     createCourse: "/instructor/courses",
     updateCourse: "/instructor/courses",
@@ -27,9 +51,11 @@ export const API_URL = {
     draftCourse: "/instructor/courses/draft",
     uploadThumbnail: "/upload/course-thumbnail",
   },
+
   InstructorLearners: {
     list: "/instructor/learners",
   },
+
   InstructorEarnings: {
     getEarnings: "/instructor/earnings",
   },
@@ -62,12 +88,13 @@ export const API_URL = {
     update: (lessonId) => `/instructor/lessons/${lessonId}`,
     delete: (lessonId) => `/instructor/lessons/${lessonId}`,
   },
-   Assignment: {
-  create: (moduleId) => `/instructor/assignments/modules/${moduleId}`,
-  getAll: (moduleId) => `/instructor/assignments/modules/${moduleId}`,
-  getById: (assignmentId) => `/instructor/assignments/${assignmentId}`,
-  update: (assignmentId) => `/instructor/assignments/${assignmentId}`,
-  delete: (assignmentId) => `/instructor/assignments/${assignmentId}`,
-  upload: (assignmentId) => `/instructor/assignments/${assignmentId}/upload`,
-},
+
+  Assignment: {
+    create: (moduleId) => `/instructor/assignments/modules/${moduleId}`,
+    getAll: (moduleId) => `/instructor/assignments/modules/${moduleId}`,
+    getById: (assignmentId) => `/instructor/assignments/${assignmentId}`,
+    update: (assignmentId) => `/instructor/assignments/${assignmentId}`,
+    delete: (assignmentId) => `/instructor/assignments/${assignmentId}`,
+    upload: (assignmentId) => `/instructor/assignments/${assignmentId}/upload`,
+  },
 };

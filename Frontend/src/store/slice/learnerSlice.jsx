@@ -1,7 +1,10 @@
-
 import { createAsyncThunk, createSlice } from "@reduxjs/toolkit";
 
-import { CHECKOUT_MESSAGES } from "../../enums/lessonEnums";
+import {
+  CHECKOUT_MESSAGES,
+  LEARNER_MESSAGES,
+  LESSON_MESSAGES,
+} from "../../enums/lessonEnums";
 import { API_URL } from "../../service/apiConstant";
 import api from "../../service/api";
 
@@ -17,6 +20,21 @@ const initialState = {
   // Explore Courses
   publishedCourses: [],
   unenrolledCourseIds: [],
+
+  // Certificates
+  certificates: [],
+  certificatesLoading: true,
+  certificatesError: "",
+
+  // Lesson Player
+  lessons: [],
+  lessonsModuleId: null,
+  lessonsRequestId: null,
+  lessonsLoading: false,
+  lessonsError: "",
+  completedLessonIds: [],
+  progressCourseId: null,
+  completingLessonId: "",
 
   // Saved Cards
   savedCards: [],
@@ -42,8 +60,6 @@ const initialState = {
   courseModulesLoading: false,
   upcomingScheduleLoading: false,
   recommendedLoading: false,
-
-  // Explore Courses
   publishedCoursesLoading: false,
   unenrolledCourseIdsLoading: false,
 
@@ -53,11 +69,12 @@ const initialState = {
   courseModulesError: null,
   upcomingScheduleError: null,
   recommendedError: null,
-
-  // Explore Courses
   publishedCoursesError: null,
   unenrolledCourseIdsError: null,
 };
+
+const getMessage = (error, fallback) =>
+  error.response?.data?.message || error.message || fallback;
 
 const getEnrollmentErrorMessage = (error) =>
   error.response?.data?.message ||
@@ -67,51 +84,111 @@ const getEnrollmentErrorMessage = (error) =>
       ? CHECKOUT_MESSAGES.ENROLLMENT_API_UNAVAILABLE
       : CHECKOUT_MESSAGES.ENROLLMENT_FAILED);
 
-// ==========================================
-// LEARNER PROFILE / SETTINGS
-// ==========================================
-
-// Fetch Learner Profile
+// LEARNER PROFILE
 export const fetchLearnerProfile = createAsyncThunk(
   "learner/fetchLearnerProfile",
   async (_, { rejectWithValue }) => {
     try {
-      const response = await api.get("/users/getProfile");
-
+      const response = await api.get(API_URL.User.getProfile);
       return response.data.user;
     } catch (error) {
       return rejectWithValue(
-        error.response?.data?.message ||
-          "Unable to load your profile."
+        error.response?.data?.message || LEARNER_MESSAGES.PROFILE_LOAD_FAILED,
       );
     }
-  }
+  },
 );
 
-// Update Learner Profile
 export const updateLearnerProfile = createAsyncThunk(
   "learner/updateLearnerProfile",
   async (profileData, { rejectWithValue }) => {
     try {
-      const response = await api.patch(
-        "/users/updateProfile",
-        profileData
-      );
-
+      const response = await api.patch(API_URL.User.updateProfile, profileData);
       return response.data;
     } catch (error) {
       return rejectWithValue(
-        error.response?.data?.message ||
-          "Unable to update your profile."
+        error.response?.data?.message || LEARNER_MESSAGES.PROFILE_UPDATE_FAILED,
       );
     }
-  }
+  },
 );
 
-// ==========================================
-// SAVED CARDS
-// ==========================================
+// CERTIFICATES
+export const fetchCertificates = createAsyncThunk(
+  "learner/fetchCertificates",
+  async (_, { rejectWithValue }) => {
+    try {
+      const response = await api.get(API_URL.Certificate.list);
+      return response.data?.data?.certificates || [];
+    } catch (error) {
+      return rejectWithValue(
+        error.response?.data?.message ||
+          LEARNER_MESSAGES.CERTIFICATES_LOAD_FAILED,
+      );
+    }
+  },
+);
 
+// LESSON PLAYER
+export const fetchModuleLessons = createAsyncThunk(
+  "learner/fetchModuleLessons",
+  async (moduleId, { rejectWithValue }) => {
+    try {
+      const response = await api.get(API_URL.Lesson.getAll(moduleId));
+      return response.data.data || [];
+    } catch (error) {
+      return rejectWithValue(getMessage(error, LESSON_MESSAGES.LOAD_ERROR));
+    }
+  },
+);
+
+export const fetchLessonProgress = createAsyncThunk(
+  "learner/fetchLessonProgress",
+  async (courseId, { rejectWithValue }) => {
+    try {
+      const response = await api.get(API_URL.LearnerProgress.get(courseId));
+      return response.data?.data?.completedLessonIds || [];
+    } catch (error) {
+      if (error.response?.status !== 404) {
+        console.error(getMessage(error, LEARNER_MESSAGES.PROGRESS_LOAD_FAILED));
+      }
+      return rejectWithValue(null);
+    }
+  },
+);
+
+export const completeLesson = createAsyncThunk(
+  "learner/completeLesson",
+  async ({ courseId, lessonId }, { rejectWithValue }) => {
+    try {
+      const response = await api.post(
+        API_URL.LearnerProgress.complete(courseId, lessonId),
+      );
+      return response.data;
+    } catch (error) {
+      return rejectWithValue(
+        getMessage(error, LEARNER_MESSAGES.COMPLETE_FAILED),
+      );
+    }
+  },
+);
+
+export const recordLearningActivity = createAsyncThunk(
+  "learner/recordLearningActivity",
+  async (durationMinutes, { rejectWithValue }) => {
+    try {
+      await api.post(API_URL.LearnerProgress.activity, {
+        durationMinutes,
+        activityDate: new Date().toISOString(),
+      });
+    } catch (error) {
+      console.error(getMessage(error, LEARNER_MESSAGES.ACTIVITY_FAILED));
+      return rejectWithValue(null);
+    }
+  },
+);
+
+// SAVED CARDS AND ENROLLMENT
 export const fetchSavedCards = createAsyncThunk(
   "learner/fetchSavedCards",
   async (_, { rejectWithValue }) => {
@@ -121,10 +198,10 @@ export const fetchSavedCards = createAsyncThunk(
     } catch (error) {
       return rejectWithValue(
         error.response?.data?.message ||
-          CHECKOUT_MESSAGES.SAVED_CARDS_LOAD_FAILED
+          CHECKOUT_MESSAGES.SAVED_CARDS_LOAD_FAILED,
       );
     }
-  }
+  },
 );
 
 export const enrollInCourse = createAsyncThunk(
@@ -135,26 +212,22 @@ export const enrollInCourse = createAsyncThunk(
     } catch (error) {
       return rejectWithValue(getEnrollmentErrorMessage(error));
     }
-  }
+  },
 );
 
 export const saveCardSummary = createAsyncThunk(
   "learner/saveCardSummary",
   async (cardSummary, { rejectWithValue }) => {
     try {
-      const response = await api.post(
-        API_URL.SavedCard.list,
-        cardSummary
-      );
-
+      const response = await api.post(API_URL.SavedCard.list, cardSummary);
       return response.data.data;
     } catch (error) {
       return rejectWithValue(
         error.response?.data?.message ||
-          CHECKOUT_MESSAGES.SAVE_CARD_SUMMARY_FAILED
+          CHECKOUT_MESSAGES.SAVE_CARD_SUMMARY_FAILED,
       );
     }
-  }
+  },
 );
 
 export const deleteSavedCard = createAsyncThunk(
@@ -166,29 +239,22 @@ export const deleteSavedCard = createAsyncThunk(
     } catch (error) {
       return rejectWithValue(
         error.response?.data?.message ||
-          CHECKOUT_MESSAGES.SAVED_CARD_DELETE_FAILED
+          CHECKOUT_MESSAGES.SAVED_CARD_DELETE_FAILED,
       );
     }
-  }
+  },
 );
-
-// ==========================================
-// REDUX SLICE
-// ==========================================
 
 const learnerSlice = createSlice({
   name: "learner",
   initialState,
-
   reducers: {
     setOverview: (state, action) => {
       state.overview = action.payload;
     },
-
     setContinueLearning: (state, action) => {
       state.continueLearning = action.payload;
     },
-
     setCourseModulesPending: (state, action) => {
       state.courseModulesRequestId = action.payload.requestId;
       state.courseModulesCourseId = action.payload.courseId;
@@ -196,224 +262,216 @@ const learnerSlice = createSlice({
       state.courseModulesLoading = true;
       state.courseModulesError = null;
     },
-
     setCourseModulesSuccess: (state, action) => {
-      if (state.courseModulesRequestId !== action.payload.requestId) {
-        return;
-      }
-
+      if (state.courseModulesRequestId !== action.payload.requestId) return;
       state.courseModules = action.payload.modules;
       state.courseModulesLoading = false;
     },
-
     setCourseModulesFailure: (state, action) => {
-      if (state.courseModulesRequestId !== action.payload.requestId) {
-        return;
-      }
-
+      if (state.courseModulesRequestId !== action.payload.requestId) return;
       state.courseModulesError = action.payload.error;
       state.courseModulesLoading = false;
     },
-
     setUpcomingSchedule: (state, action) => {
       state.upcomingSchedule = action.payload;
     },
-
     setRecommendedCourses: (state, action) => {
       state.recommendedCourses = action.payload;
     },
-
     setPublishedCourses: (state, action) => {
       state.publishedCourses = action.payload;
     },
-
     setUnenrolledCourseIds: (state, action) => {
       state.unenrolledCourseIds = action.payload;
     },
-
     setOverviewLoading: (state, action) => {
       state.overviewLoading = action.payload;
     },
-
     setContinueLearningLoading: (state, action) => {
       state.continueLearningLoading = action.payload;
     },
-
     setUpcomingScheduleLoading: (state, action) => {
       state.upcomingScheduleLoading = action.payload;
     },
-
     setRecommendedLoading: (state, action) => {
       state.recommendedLoading = action.payload;
     },
-
     setPublishedCoursesLoading: (state, action) => {
       state.publishedCoursesLoading = action.payload;
     },
-
     setUnenrolledCourseIdsLoading: (state, action) => {
       state.unenrolledCourseIdsLoading = action.payload;
     },
-
     setOverviewError: (state, action) => {
       state.overviewError = action.payload;
     },
-
     setContinueLearningError: (state, action) => {
       state.continueLearningError = action.payload;
     },
-
     setUpcomingScheduleError: (state, action) => {
       state.upcomingScheduleError = action.payload;
     },
-
     setRecommendedError: (state, action) => {
       state.recommendedError = action.payload;
     },
-
     setPublishedCoursesError: (state, action) => {
       state.publishedCoursesError = action.payload;
     },
-
     setUnenrolledCourseIdsError: (state, action) => {
       state.unenrolledCourseIdsError = action.payload;
     },
-
     resetEnrollment: (state) => {
       state.isEnrolled = false;
       state.isEnrolling = false;
     },
-
     clearSaveCardSummaryError: (state) => {
       state.saveCardSummaryError = "";
     },
-
-    // Clear Profile Errors
     clearProfileError: (state) => {
       state.profileError = "";
       state.profileUpdateError = "";
     },
   },
-
   extraReducers: (builder) => {
     builder
+      // Certificates
+      .addCase(fetchCertificates.pending, (state) => {
+        state.certificatesLoading = true;
+        state.certificatesError = "";
+      })
+      .addCase(fetchCertificates.fulfilled, (state, action) => {
+        state.certificatesLoading = false;
+        state.certificates = action.payload;
+      })
+      .addCase(fetchCertificates.rejected, (state, action) => {
+        state.certificatesLoading = false;
+        state.certificatesError = action.payload;
+      })
 
-      // ==========================================
-      // LEARNER PROFILE / SETTINGS
-      // ==========================================
+      // Lesson Player
+      .addCase(fetchModuleLessons.pending, (state, action) => {
+        state.lessons = [];
+        state.lessonsModuleId = action.meta.arg;
+        state.lessonsRequestId = action.meta.requestId;
+        state.lessonsLoading = true;
+        state.lessonsError = "";
+      })
+      .addCase(fetchModuleLessons.fulfilled, (state, action) => {
+        if (state.lessonsRequestId !== action.meta.requestId) return;
+        state.lessons = action.payload;
+        state.lessonsLoading = false;
+      })
+      .addCase(fetchModuleLessons.rejected, (state, action) => {
+        if (state.lessonsRequestId !== action.meta.requestId) return;
+        state.lessonsError = action.payload;
+        state.lessonsLoading = false;
+      })
+      .addCase(fetchLessonProgress.pending, (state, action) => {
+        state.progressCourseId = action.meta.arg;
+        state.completedLessonIds = [];
+      })
+      .addCase(fetchLessonProgress.fulfilled, (state, action) => {
+        if (state.progressCourseId !== action.meta.arg) return;
+        state.completedLessonIds = action.payload;
+      })
+      .addCase(completeLesson.pending, (state, action) => {
+        state.completingLessonId = action.meta.arg.lessonId;
+      })
+      .addCase(completeLesson.fulfilled, (state, action) => {
+        state.completingLessonId = "";
+        if (state.progressCourseId !== action.meta.arg.courseId) return;
+        state.completedLessonIds =
+          action.payload?.data?.completedLessonIds || [];
+      })
+      .addCase(completeLesson.rejected, (state) => {
+        state.completingLessonId = "";
+      })
 
+      // Learner Profile
       .addCase(fetchLearnerProfile.pending, (state) => {
         state.profileLoading = true;
         state.profileError = "";
       })
-
       .addCase(fetchLearnerProfile.fulfilled, (state, action) => {
         state.learnerProfile = action.payload;
         state.profileLoading = false;
         state.profileError = "";
       })
-
       .addCase(fetchLearnerProfile.rejected, (state, action) => {
         state.profileLoading = false;
         state.profileError =
-          action.payload || "Unable to load your profile.";
+          action.payload || LEARNER_MESSAGES.PROFILE_LOAD_FAILED;
       })
-
       .addCase(updateLearnerProfile.pending, (state) => {
         state.profileSaving = true;
         state.profileUpdateError = "";
       })
-
       .addCase(updateLearnerProfile.fulfilled, (state, action) => {
         state.profileSaving = false;
-
         if (action.payload?.user) {
           state.learnerProfile = action.payload.user;
         }
-
         state.profileUpdateError = "";
       })
-
       .addCase(updateLearnerProfile.rejected, (state, action) => {
         state.profileSaving = false;
         state.profileUpdateError =
-          action.payload || "Unable to update your profile.";
+          action.payload || LEARNER_MESSAGES.PROFILE_UPDATE_FAILED;
       })
 
-      // ==========================================
-      // SAVED CARDS
-      // ==========================================
-
+      // Saved Cards
       .addCase(fetchSavedCards.pending, (state) => {
         state.isLoadingSavedCards = true;
         state.savedCardError = "";
       })
-
       .addCase(fetchSavedCards.fulfilled, (state, action) => {
         state.savedCards = action.payload;
         state.isLoadingSavedCards = false;
       })
-
       .addCase(fetchSavedCards.rejected, (state, action) => {
         state.isLoadingSavedCards = false;
         state.savedCardError =
           action.payload || CHECKOUT_MESSAGES.SAVED_CARDS_LOAD_FAILED;
       })
-
       .addCase(saveCardSummary.pending, (state) => {
         state.saveCardSummaryError = "";
       })
-
       .addCase(saveCardSummary.fulfilled, (state, action) => {
         state.savedCards.unshift(action.payload);
       })
-
       .addCase(saveCardSummary.rejected, (state, action) => {
         state.saveCardSummaryError =
           action.payload || CHECKOUT_MESSAGES.SAVE_CARD_SUMMARY_FAILED;
       })
-
       .addCase(deleteSavedCard.pending, (state, action) => {
         state.deletingCardId = action.meta.arg;
         state.savedCardError = "";
       })
-
       .addCase(deleteSavedCard.fulfilled, (state, action) => {
         state.savedCards = state.savedCards.filter(
-          (card) => card._id !== action.payload
+          (card) => card._id !== action.payload,
         );
-
         state.deletingCardId = "";
       })
-
       .addCase(deleteSavedCard.rejected, (state, action) => {
         state.deletingCardId = "";
         state.savedCardError =
           action.payload || CHECKOUT_MESSAGES.SAVED_CARD_DELETE_FAILED;
       })
 
-      // ==========================================
-      // ENROLLMENT
-      // ==========================================
-
+      // Enrollment
       .addCase(enrollInCourse.pending, (state) => {
         state.isEnrolling = true;
       })
-
       .addCase(enrollInCourse.fulfilled, (state) => {
         state.isEnrolling = false;
         state.isEnrolled = true;
       })
-
       .addCase(enrollInCourse.rejected, (state) => {
         state.isEnrolling = false;
       });
   },
 });
-
-// ==========================================
-// ACTION EXPORTS
-// ==========================================
 
 export const {
   setOverview,
@@ -425,51 +483,39 @@ export const {
   setRecommendedCourses,
   setPublishedCourses,
   setUnenrolledCourseIds,
-
   setOverviewLoading,
   setContinueLearningLoading,
   setUpcomingScheduleLoading,
   setRecommendedLoading,
   setPublishedCoursesLoading,
   setUnenrolledCourseIdsLoading,
-
   setOverviewError,
   setContinueLearningError,
   setUpcomingScheduleError,
   setRecommendedError,
   setPublishedCoursesError,
   setUnenrolledCourseIdsError,
-
   resetEnrollment,
   clearSaveCardSummaryError,
   clearProfileError,
 } = learnerSlice.actions;
 
-// ==========================================
-// COURSE MODULE REQUEST TRACKING
-// ==========================================
-
 let courseModulesRequestId = 0;
 
-// Fetch Dashboard Overview
 export const fetchDashboardOverview = () => async (dispatch) => {
   try {
     dispatch(setOverviewLoading(true));
     dispatch(setOverviewError(null));
 
-    const response = await api.get("/learner/dashboard/overview");
-
+    const response = await api.get(API_URL.Learner.overview);
     dispatch(setOverview(response.data.data));
   } catch (error) {
-    dispatch(
-      setOverviewError(error.response?.data?.message || error.message)
-    );
+    dispatch(setOverviewError(error.response?.data?.message || error.message));
   } finally {
     dispatch(setOverviewLoading(false));
   }
 };
 
-// Fetch Continue Learning
 export const fetchContinueLearning =
   ({ limit = 6, allPages = false } = {}) =>
   async (dispatch) => {
@@ -477,23 +523,18 @@ export const fetchContinueLearning =
       dispatch(setContinueLearningLoading(true));
       dispatch(setContinueLearningError(null));
 
-      const endpoint = "/learner/dashboard/continue-learning";
-
+      const endpoint = API_URL.Learner.continueLearning;
       const firstResponse = await api.get(endpoint, {
         params: { page: 1, limit },
       });
 
       const courses = [...(firstResponse.data.data || [])];
-
       const totalPages = allPages
         ? firstResponse.data.pagination?.totalPages || 1
         : 1;
 
       for (let page = 2; page <= totalPages; page += 1) {
-        const response = await api.get(endpoint, {
-          params: { page, limit },
-        });
-
+        const response = await api.get(endpoint, { params: { page, limit } });
         courses.push(...(response.data.data || []));
       }
 
@@ -501,96 +542,84 @@ export const fetchContinueLearning =
     } catch (error) {
       dispatch(
         setContinueLearningError(
-          error.response?.data?.message || error.message
-        )
+          error.response?.data?.message || error.message,
+        ),
       );
     } finally {
       dispatch(setContinueLearningLoading(false));
     }
   };
 
-// Fetch Course Modules
 export const fetchCourseModules = (courseId) => async (dispatch) => {
   const requestId = ++courseModulesRequestId;
-
   dispatch(setCourseModulesPending({ courseId, requestId }));
 
   try {
-    const response = await api.get(
-      `/instructor/modules/get-modules/${courseId}`
-    );
-
+    const response = await api.get(API_URL.Module.getAll(courseId));
     dispatch(
       setCourseModulesSuccess({
         requestId,
         modules: response.data.data || [],
-      })
+      }),
     );
   } catch (error) {
     dispatch(
       setCourseModulesFailure({
         requestId,
-        error:
-          error?.response?.data?.message ||
-          error?.message ||
-          "Unable to load course modules.",
-      })
+        error: getMessage(error, LEARNER_MESSAGES.MODULES_LOAD_FAILED),
+      }),
     );
   }
 };
 
-// Fetch Upcoming Schedule
-export const fetchUpcomingSchedule = () => async (dispatch) => {
-  try {
-    dispatch(setUpcomingScheduleLoading(true));
-    dispatch(setUpcomingScheduleError(null));
+export const fetchUpcomingSchedule =
+  ({ limit = 10, page = 1 } = {}) =>
+  async (dispatch) => {
+    try {
+      dispatch(setUpcomingScheduleLoading(true));
+      dispatch(setUpcomingScheduleError(null));
 
-    const response = await api.get("/learner/dashboard/upcoming-schedule");
+      const response = await api.get(API_URL.Learner.upcomingSchedule, {
+        params: { page, limit },
+      });
+      dispatch(setUpcomingSchedule(response.data.data || []));
+    } catch (error) {
+      dispatch(
+        setUpcomingScheduleError(
+          error.response?.data?.message || error.message,
+        ),
+      );
+    } finally {
+      dispatch(setUpcomingScheduleLoading(false));
+    }
+  };
 
-    dispatch(setUpcomingSchedule(response.data.data || []));
-  } catch (error) {
-    dispatch(
-      setUpcomingScheduleError(
-        error.response?.data?.message || error.message
-      )
-    );
-  } finally {
-    dispatch(setUpcomingScheduleLoading(false));
-  }
-};
-
-// Fetch Recommended Courses
 export const fetchRecommendedCourses = () => async (dispatch) => {
   try {
     dispatch(setRecommendedLoading(true));
     dispatch(setRecommendedError(null));
 
-    const response = await api.get("/learner/dashboard/recommended-courses");
-
+    const response = await api.get(API_URL.Learner.recommendedCourses);
     dispatch(setRecommendedCourses(response.data.data || []));
   } catch (error) {
     dispatch(
-      setRecommendedError(error.response?.data?.message || error.message)
+      setRecommendedError(error.response?.data?.message || error.message),
     );
   } finally {
     dispatch(setRecommendedLoading(false));
   }
 };
 
-// Fetch All Published Courses
 export const fetchPublishedCourses = () => async (dispatch) => {
   try {
     dispatch(setPublishedCoursesLoading(true));
     dispatch(setPublishedCoursesError(null));
 
-    const response = await api.get("/instructor/courses");
-
+    const response = await api.get(API_URL.Course.list);
     dispatch(setPublishedCourses(response.data.data || []));
   } catch (error) {
     dispatch(
-      setPublishedCoursesError(
-        error.response?.data?.message || error.message
-      )
+      setPublishedCoursesError(error.response?.data?.message || error.message),
     );
   } finally {
     dispatch(setPublishedCoursesLoading(false));
@@ -598,7 +627,7 @@ export const fetchPublishedCourses = () => async (dispatch) => {
 };
 
 export const fetchUnenrolledCourseIds = () => async (dispatch) => {
-  const endpoint = "/learner/dashboard/recommended-courses";
+  const endpoint = API_URL.Learner.recommendedCourses;
   const limit = 50;
 
   try {
@@ -610,27 +639,23 @@ export const fetchUnenrolledCourseIds = () => async (dispatch) => {
     });
 
     const courses = [...(firstResponse.data.data || [])];
-
     const totalPages = firstResponse.data.pagination?.totalPages || 1;
 
     for (let page = 2; page <= totalPages; page += 1) {
-      const response = await api.get(endpoint, {
-        params: { page, limit },
-      });
-
+      const response = await api.get(endpoint, { params: { page, limit } });
       courses.push(...(response.data.data || []));
     }
 
     dispatch(
       setUnenrolledCourseIds(
-        courses.map((course) => String(course?.courseId))
-      )
+        courses.map((course) => String(course?.courseId)),
+      ),
     );
   } catch (error) {
     dispatch(
       setUnenrolledCourseIdsError(
-        error.response?.data?.message || error.message
-      )
+        error.response?.data?.message || error.message,
+      ),
     );
   } finally {
     dispatch(setUnenrolledCourseIdsLoading(false));

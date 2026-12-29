@@ -20,7 +20,7 @@ const formatCertificate = (certificate) => {
     type: "COURSE",
     title: certificate.courseName,
     course: "Course completion",
-    achievement: "Completed 100%",
+    achievement: "Completed 100% - Final grade A",
     date,
     learnerName: certificate.learner?.fullName || "Learner",
   };

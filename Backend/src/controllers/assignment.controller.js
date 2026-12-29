@@ -1,3 +1,4 @@
+
 import mongoose from "mongoose";
 import Assignment from "../models/assignment.model.js";
 import Module from "../models/module.model.js";
@@ -6,10 +7,13 @@ import Enrollment from "../models/enrollment.model.js";
 import { HttpStatusCode } from "../constants/httpStatus.js";
 import { Messages } from "../constants/messages.js";
 import { extname } from "path";
+
 import {
   uploadAssignmentFile as uploadAssignmentFileToCloudinary,
   deleteCloudinaryAssignmentFile,
 } from "../utils/uploadToCloudinary.js";
+
+import { sendNotificationToUsers } from "../services/notification.service.js";
 
 const assignmentFileExtensions = {
   video: [".mp4", ".mov", ".m4v", ".webm", ".avi"],
@@ -53,6 +57,44 @@ const verifyModuleOwnership = async (moduleId, instructorId) => {
   }
 
   return { module, course };
+};
+
+// Send Notification to Enrolled Learners
+const notifyEnrolledLearners = async ({
+  course,
+  assignment,
+  type,
+}) => {
+  try {
+    const learnerIds = await Enrollment.distinct("learner", {
+      course: course._id,
+      status: { $in: ["In Progress", "Completed"] },
+    });
+
+    if (!learnerIds.length) {
+      return;
+    }
+
+    const isCreated = type === "assignment_created";
+
+    await sendNotificationToUsers({
+      userIds: learnerIds,
+      title: isCreated
+        ? "New Assignment Available"
+        : "Assignment Updated",
+      body: isCreated
+        ? `A new assignment "${assignment.title}" has been added to ${course.title}.`
+        : `The assignment "${assignment.title}" has been updated in ${course.title}.`,
+      type,
+      data: {
+        assignmentId: String(assignment._id),
+        moduleId: String(assignment.moduleId),
+        courseId: String(course._id),
+      },
+    });
+  } catch (error) {
+    console.error("Assignment Notification Failed:", error);
+  }
 };
 
 // Create Assignment
@@ -110,6 +152,13 @@ const createAssignment = async (req, res) => {
       moduleId,
       status: "publish",
       order: nextOrder,
+    });
+
+    // Notify Enrolled Learners
+    await notifyEnrolledLearners({
+      course: result.course,
+      assignment,
+      type: "assignment_created",
     });
 
     return res.status(HttpStatusCode.CREATED).json({
@@ -389,6 +438,13 @@ const updateAssignment = async (req, res) => {
     assignment.status = "publish";
     await assignment.save();
 
+    // Notify Enrolled Learners
+    await notifyEnrolledLearners({
+      course: result.course,
+      assignment,
+      type: "assignment_updated",
+    });
+
     if (formatChanged && oldPublicId) {
       await deleteCloudinaryAssignmentFile(oldPublicId, oldFormat);
     }
@@ -573,10 +629,12 @@ const getLearnerAssignments = async (req, res) => {
   }
 };
 
+// Update Assignment Grading
 const updateAssignmentGrading = async (req, res) => {
   try {
     const instructorId = req.user?.userId;
     const { assignmentId } = req.params;
+
     const {
       grade = null,
       gradingBreakdown = [],

@@ -8,9 +8,12 @@ import { validateMessagePayload } from "../validations/message.validation.js";
 import { isEligibleMessagePair } from "../services/message.service.js";
 import { Messages } from "../constants/messages.js";
 import { ROLES, MESSAGING_ROLES } from "../constants/roles.js";
+import { sendNotificationToUser } from "../services/notification.service.js";
 
 const isAllowedOrigin = (origin) => {
-  const configuredOrigins = (process.env.FRONTEND_URL || "https://localhost:5173")
+  const configuredOrigins = (
+    process.env.FRONTEND_URL || "https://localhost:5173"
+  )
     .split(",")
     .map((url) => url.trim());
 
@@ -19,14 +22,12 @@ const isAllowedOrigin = (origin) => {
     /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin || "");
 
   return (
-    !origin ||
-    configuredOrigins.includes(origin) ||
-    isLocalDevelopmentOrigin
+    !origin || configuredOrigins.includes(origin) || isLocalDevelopmentOrigin
   );
 };
 
 const getSocketUser = async (socket) => {
-  const token = socket.handshake.auth?.token;//Fetch the token comes from frontend to verify user is valid or not
+  const token = socket.handshake.auth?.token; //Fetch the token comes from frontend to verify user is valid or not
 
   if (typeof token !== "string" || !token) {
     throw new Error(Messages.SOCKET_AUTH_REQUIRED);
@@ -35,7 +36,7 @@ const getSocketUser = async (socket) => {
   const blacklistedToken = await tokenBlacklistModel
     .findOne({ token })
     .select("_id")
-    .lean();//This code checks that the token is blacklisted or not
+    .lean(); //This code checks that the token is blacklisted or not
 
   if (blacklistedToken) {
     throw new Error(Messages.SOCKET_TOKEN_REVOKED);
@@ -57,7 +58,8 @@ const getSocketUser = async (socket) => {
 };
 
 export const initializeMessageSocket = (httpServer) => {
-  const io = new Server(httpServer, {//This line create the socket io server
+  const io = new Server(httpServer, {
+    //This line create the socket io server
     cors: {
       origin(origin, callback) {
         callback(null, isAllowedOrigin(origin));
@@ -92,7 +94,8 @@ export const initializeMessageSocket = (httpServer) => {
         if (error) {
           respond({
             success: false,
-            message: error.details[0]?.message || Messages.INVALID_MESSAGE_PAYLOAD,
+            message:
+              error.details[0]?.message || Messages.INVALID_MESSAGE_PAYLOAD,
           });
           return;
         }
@@ -165,6 +168,20 @@ export const initializeMessageSocket = (httpServer) => {
         io.to(`user:${userId}`)
           .to(`user:${recipientId}`)
           .emit("message:new", messageData);
+
+        // Send Firebase Push Notification to Recipient
+        sendNotificationToUser({
+          userId: recipientId,
+          title: "New Message",
+          body: text,
+          type: "message",
+          data: {
+            conversationId: String(conversationId),
+            senderId: userId,
+          },
+        }).catch((error) => {
+          console.error("Chat Push Notification Failed:", error);
+        });
 
         respond({
           success: true,

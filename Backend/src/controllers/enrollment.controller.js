@@ -1,9 +1,11 @@
-  import Course from "../models/course.model.js";
+
+import Course from "../models/course.model.js";
 import Enrollment from "../models/enrollment.model.js";
 import Module from "../models/module.model.js";
 import Lesson from "../models/lesson.model.js";
 import { HttpStatusCode } from "../constants/httpStatus.js";
 import { Messages } from "../constants/messages.js";
+import { sendNotificationToUser } from "../services/notification.service.js";
 
 export const createEnrollment = async (req, res) => {
   try {
@@ -13,7 +15,7 @@ export const createEnrollment = async (req, res) => {
     const course = await Course.findOne({
       _id: courseId,
       status: "Published",
-    }).select("_id");
+    }).select("_id title instructor");
 
     if (!course) {
       return res.status(HttpStatusCode.NOT_FOUND).json({
@@ -40,6 +42,20 @@ export const createEnrollment = async (req, res) => {
       paymentMethod,
     });
 
+    // Send Firebase Push Notification to Course Instructor
+    sendNotificationToUser({
+      userId: String(course.instructor),
+      title: "New Course Enrollment",
+      body: `A new learner has enrolled in ${course.title}.`,
+      type: "enrollment",
+      data: {
+        courseId: String(course._id),
+        enrollmentId: String(enrollment._id),
+      },
+    }).catch((error) => {
+      console.error("Enrollment Push Notification Failed:", error);
+    });
+
     return res.status(HttpStatusCode.CREATED).json({
       success: true,
       message: Messages.ENROLLMENT_CREATED,
@@ -50,7 +66,7 @@ export const createEnrollment = async (req, res) => {
       return res.status(HttpStatusCode.CONFLICT).json({
         success: false,
         message: Messages.ENROLLMENT_ALREADY_EXISTS,
-      });//This if is basically for any learner more than one time is not enrolled in that course. 11000 is code in mongoose for duplicaatte return code
+      });
     }
 
     console.error("Create enrollment failed:", error);

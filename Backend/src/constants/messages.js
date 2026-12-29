@@ -55,6 +55,34 @@ export const Messages = Object.freeze({
   UPLOAD_THUMBNAIL_SUCCESSFULLY: "Course thumbnail uploaded successfully",
   UPLOAD_THUMBNAIL_FAILED: "Course thumbnail upload failed",
 
+// Device Token Messages
+DEVICE_TOKEN_REGISTERED: "Device token registered successfully.",
+DEVICE_TOKEN_REQUIRED: "FCM device token is required.",
+INVALID_DEVICE_TYPE: "Invalid device type.",
+DEVICE_TOKEN_REGISTER_FAILED: "Failed to register device token.",
+DEVICE_TOKEN_REMOVED: "Device token removed successfully.",
+DEVICE_TOKEN_NOT_FOUND: "Device token not found.",
+DEVICE_TOKEN_REMOVE_FAILED: "Failed to remove device token.",
+
+// Notification Messages
+NOTIFICATION_AUTH_REQUIRED: "User authentication required.",
+NOTIFICATIONS_FETCHED: "Notifications fetched successfully.",
+NOTIFICATIONS_FETCH_FAILED: "Failed to fetch notifications.",
+INVALID_NOTIFICATION_ID: "Invalid notification ID.",
+NOTIFICATION_NOT_FOUND: "Notification not found.",
+NOTIFICATION_MARKED_READ: "Notification marked as read.",
+NOTIFICATION_UPDATE_FAILED: "Failed to update notification.",
+ALL_NOTIFICATIONS_MARKED_READ: "All notifications marked as read.",
+
+
+// Firebase Notification Service Messages
+INVALID_NOTIFICATION_USER_ID: "Invalid notification user ID.",
+NOTIFICATION_SAVED_NO_DEVICES: "Notification saved. No registered devices found.",
+NOTIFICATION_PROCESSED: "Notification processed successfully.",
+NOTIFICATION_SEND_ERROR: "Failed to send notification.",
+
+
+
   // Authentication Messages
   LOGIN_SUCCESS: "Login successful",
   LOGOUT_SUCCESS: "Logout successful",

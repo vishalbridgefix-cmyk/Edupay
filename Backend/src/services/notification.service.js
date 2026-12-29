@@ -4,6 +4,7 @@ import mongoose from "mongoose";
 import { messaging } from "../config/firebase.js";
 import DeviceToken from "../models/deviceToken.model.js";
 import Notification from "../models/notification.model.js";
+import { Messages } from "../constants/messages.js";
 
 // Convert notification data into FCM-compatible string values
 const formatFCMData = (data = {}) => {
@@ -25,7 +26,7 @@ export const sendNotificationToUser = async ({
 }) => {
   try {
     if (!mongoose.Types.ObjectId.isValid(userId)) {
-      throw new Error("Invalid notification user ID");
+      throw new Error(Messages.INVALID_NOTIFICATION_USER_ID);
     }
 
     // 1. Save notification in MongoDB
@@ -45,7 +46,7 @@ export const sendNotificationToUser = async ({
     if (!deviceTokens.length) {
       return {
         success: true,
-        message: "Notification saved. No registered devices found.",
+        message: Messages.NOTIFICATION_SAVED_NO_DEVICES,
         notification,
       };
     }
@@ -89,7 +90,7 @@ export const sendNotificationToUser = async ({
 
     return {
       success: true,
-      message: "Notification processed successfully.",
+      message: Messages.NOTIFICATION_PROCESSED,
       notification,
       pushResult: {
         successCount: response.successCount,
@@ -98,7 +99,6 @@ export const sendNotificationToUser = async ({
     };
   } catch (error) {
     console.error("Send Notification Error:", error);
-
     throw error;
   }
 };

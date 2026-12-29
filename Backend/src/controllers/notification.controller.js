@@ -3,6 +3,7 @@ import mongoose from "mongoose";
 
 import DeviceToken from "../models/deviceToken.model.js";
 import Notification from "../models/notification.model.js";
+import { Messages } from "../constants/messages.js";
 
 // Register FCM Device Token
 export const registerDeviceToken = async (req, res) => {
@@ -13,25 +14,24 @@ export const registerDeviceToken = async (req, res) => {
     if (!userId) {
       return res.status(401).json({
         success: false,
-        message: "User authentication required.",
+        message: Messages.NOTIFICATION_AUTH_REQUIRED,
       });
     }
 
     if (!token || typeof token !== "string" || !token.trim()) {
       return res.status(400).json({
         success: false,
-        message: "FCM device token is required.",
+        message: Messages.DEVICE_TOKEN_REQUIRED,
       });
     }
 
     if (!["web", "android", "ios"].includes(deviceType)) {
       return res.status(400).json({
         success: false,
-        message: "Invalid device type.",
+        message: Messages.INVALID_DEVICE_TYPE,
       });
     }
 
-    // Register or update the device token
     const deviceToken = await DeviceToken.findOneAndUpdate(
       { token: token.trim() },
       {
@@ -50,7 +50,7 @@ export const registerDeviceToken = async (req, res) => {
 
     return res.status(200).json({
       success: true,
-      message: "Device token registered successfully.",
+      message: Messages.DEVICE_TOKEN_REGISTERED,
       data: deviceToken,
     });
   } catch (error) {
@@ -58,7 +58,7 @@ export const registerDeviceToken = async (req, res) => {
 
     return res.status(500).json({
       success: false,
-      message: "Failed to register device token.",
+      message: Messages.DEVICE_TOKEN_REGISTER_FAILED,
     });
   }
 };
@@ -72,14 +72,14 @@ export const removeDeviceToken = async (req, res) => {
     if (!userId) {
       return res.status(401).json({
         success: false,
-        message: "User authentication required.",
+        message: Messages.NOTIFICATION_AUTH_REQUIRED,
       });
     }
 
     if (!token || typeof token !== "string") {
       return res.status(400).json({
         success: false,
-        message: "FCM device token is required.",
+        message: Messages.DEVICE_TOKEN_REQUIRED,
       });
     }
 
@@ -91,20 +91,20 @@ export const removeDeviceToken = async (req, res) => {
     if (!deletedToken) {
       return res.status(404).json({
         success: false,
-        message: "Device token not found.",
+        message: Messages.DEVICE_TOKEN_NOT_FOUND,
       });
     }
 
     return res.status(200).json({
       success: true,
-      message: "Device token removed successfully.",
+      message: Messages.DEVICE_TOKEN_REMOVED,
     });
   } catch (error) {
     console.error("Remove Device Token Error:", error);
 
     return res.status(500).json({
       success: false,
-      message: "Failed to remove device token.",
+      message: Messages.DEVICE_TOKEN_REMOVE_FAILED,
     });
   }
 };
@@ -117,11 +117,12 @@ export const getNotifications = async (req, res) => {
     if (!userId) {
       return res.status(401).json({
         success: false,
-        message: "User authentication required.",
+        message: Messages.NOTIFICATION_AUTH_REQUIRED,
       });
     }
 
     const page = Math.max(1, Number.parseInt(req.query.page, 10) || 1);
+
     const limit = Math.min(
       50,
       Math.max(1, Number.parseInt(req.query.limit, 10) || 10),
@@ -146,7 +147,7 @@ export const getNotifications = async (req, res) => {
 
     return res.status(200).json({
       success: true,
-      message: "Notifications fetched successfully.",
+      message: Messages.NOTIFICATIONS_FETCHED,
       data: notifications,
       pagination: {
         total,
@@ -161,7 +162,7 @@ export const getNotifications = async (req, res) => {
 
     return res.status(500).json({
       success: false,
-      message: "Failed to fetch notifications.",
+      message: Messages.NOTIFICATIONS_FETCH_FAILED,
     });
   }
 };
@@ -175,14 +176,14 @@ export const markNotificationAsRead = async (req, res) => {
     if (!userId) {
       return res.status(401).json({
         success: false,
-        message: "User authentication required.",
+        message: Messages.NOTIFICATION_AUTH_REQUIRED,
       });
     }
 
     if (!mongoose.Types.ObjectId.isValid(notificationId)) {
       return res.status(400).json({
         success: false,
-        message: "Invalid notification ID.",
+        message: Messages.INVALID_NOTIFICATION_ID,
       });
     }
 
@@ -205,13 +206,13 @@ export const markNotificationAsRead = async (req, res) => {
     if (!notification) {
       return res.status(404).json({
         success: false,
-        message: "Notification not found.",
+        message: Messages.NOTIFICATION_NOT_FOUND,
       });
     }
 
     return res.status(200).json({
       success: true,
-      message: "Notification marked as read.",
+      message: Messages.NOTIFICATION_MARKED_READ,
       data: notification,
     });
   } catch (error) {
@@ -219,7 +220,7 @@ export const markNotificationAsRead = async (req, res) => {
 
     return res.status(500).json({
       success: false,
-      message: "Failed to update notification.",
+      message: Messages.NOTIFICATION_UPDATE_FAILED,
     });
   }
 };
@@ -232,7 +233,7 @@ export const markAllNotificationsAsRead = async (req, res) => {
     if (!userId) {
       return res.status(401).json({
         success: false,
-        message: "User authentication required.",
+        message: Messages.NOTIFICATION_AUTH_REQUIRED,
       });
     }
 
@@ -251,14 +252,14 @@ export const markAllNotificationsAsRead = async (req, res) => {
 
     return res.status(200).json({
       success: true,
-      message: "All notifications marked as read.",
+      message: Messages.ALL_NOTIFICATIONS_MARKED_READ,
     });
   } catch (error) {
     console.error("Mark All Notifications Read Error:", error);
 
     return res.status(500).json({
       success: false,
-      message: "Failed to update notifications.",
+      message: Messages.NOTIFICATION_UPDATE_FAILED,
     });
   }
 };

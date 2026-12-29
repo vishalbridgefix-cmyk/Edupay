@@ -1,7 +1,7 @@
 import mongoose from "mongoose";
 import Certificate from "../models/certificate.model.js";
 import Enrollment from "../models/enrollment.model.js";
-import { Messages } from "../constants/messages.js";
+import { Messages, validationMessages } from "../constants/messages.js";
 import { HttpStatusCode } from "../constants/httpStatus.js";
 
 const formatCertificate = (certificate) => {
@@ -12,6 +12,7 @@ const formatCertificate = (certificate) => {
         month: "short",
         day: "numeric",
         year: "numeric",
+        timeZone: "Asia/Kolkata",
       }).toUpperCase();
 
   return {
@@ -19,7 +20,7 @@ const formatCertificate = (certificate) => {
     type: "COURSE",
     title: certificate.courseName,
     course: "Course completion",
-    achievement: "Completed 100% - Final grade A",
+    achievement: "Completed 100%",
     date,
     learnerName: certificate.learner?.fullName || "Learner",
   };
@@ -31,7 +32,7 @@ export const getLearnerCertificates = async (req, res) => {
   if (!learnerId || !mongoose.Types.ObjectId.isValid(learnerId)) {
     return res.status(HttpStatusCode.UNAUTHORIZED).json({
       success: false,
-      message: "Invalid learner authentication",
+      message: validationMessages.INVALID_LEARNER_AUTHENTICATION,
     });
   }
 
@@ -49,25 +50,23 @@ export const getLearnerCertificates = async (req, res) => {
             { learner: learnerId, course: enrollment.course._id },
             {
               $setOnInsert: {
-                learner: learnerId,
-                course: enrollment.course._id,
                 courseName: enrollment.course.title,
-                issueDate: new Date(),
+                issueDate:
+                  enrollment.completedAt || enrollment.updatedAt || new Date(),
               },
             },
             { upsert: true },
           ),
         ),
-    );
+    );//Promise.all use for executing multiple asynchronous certificate update concurrently in parallel
 
     const certificates = await Certificate.find({ learner: learnerId })
       .populate("learner", "fullName")
-      .populate("course", "title")
       .sort({ issueDate: -1 });
 
     return res.status(HttpStatusCode.SUCCESS).json({
       success: true,
-      message: "Certificates fetched successfully",
+      message: Messages.FETCHED,
       data: {
         certificates: certificates.map(formatCertificate),
       },
@@ -88,7 +87,14 @@ export const getLearnerCertificateById = async (req, res) => {
   if (!learnerId || !mongoose.Types.ObjectId.isValid(learnerId)) {
     return res.status(HttpStatusCode.UNAUTHORIZED).json({
       success: false,
-      message: "Invalid learner authentication",
+      message: validationMessages.INVALID_LEARNER_AUTHENTICATION,
+    });
+  }
+
+  if (!mongoose.Types.ObjectId.isValid(certificateId)) {
+    return res.status(HttpStatusCode.NOT_FOUND).json({
+      success: false,
+      message: Messages.NOT_FOUND,
     });
   }
 
@@ -96,20 +102,18 @@ export const getLearnerCertificateById = async (req, res) => {
     const certificate = await Certificate.findOne({
       _id: certificateId,
       learner: learnerId,
-    })
-      .populate("learner", "fullName")
-      .populate("course", "title");
+    }).populate("learner", "fullName");
 
     if (!certificate) {
       return res.status(HttpStatusCode.NOT_FOUND).json({
         success: false,
-        message: "Certificate not found",
+        message: Messages.NOT_FOUND,
       });
     }
 
     return res.status(HttpStatusCode.SUCCESS).json({
       success: true,
-      message: "Certificate fetched successfully",
+      message: Messages.FETCHED,
       data: formatCertificate(certificate),
     });
   } catch (error) {
@@ -120,4 +124,3 @@ export const getLearnerCertificateById = async (req, res) => {
     });
   }
 };
-

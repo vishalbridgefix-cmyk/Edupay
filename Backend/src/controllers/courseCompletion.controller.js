@@ -23,13 +23,15 @@ const getCourseProgress = async (learnerId, courseId) => {
   const totalLessons = await Lesson.countDocuments({
     moduleId: { $in: moduleIds },
   });
+
+  // Get unique completed lesson IDs from enrollment
   const completedLessonIds = [
     ...new Set(
-      (enrollment.completedLessons || []).map((lessonId) =>
-        String(lessonId),
-      ),
+      (enrollment.completedLessons || []).map((lessonId) => String(lessonId)),
     ),
   ];
+
+  // Calculate progress percentage
   const progress = totalLessons
     ? Math.min(
         100,
@@ -57,7 +59,7 @@ export const getLearnerCourseProgress = async (req, res) => {
     ) {
       return res.status(HttpStatusCode.BAD_REQUEST).json({
         success: false,
-        message: "Invalid learner or course ID",
+        message: Messages.INVALID_LEARNER_OR_COURSE_ID,
       });
     }
 
@@ -65,13 +67,13 @@ export const getLearnerCourseProgress = async (req, res) => {
     if (!result) {
       return res.status(HttpStatusCode.NOT_FOUND).json({
         success: false,
-        message: "Enrollment not found",
+        message: Messages.ENROLLMENT_NOT_FOUND,
       });
     }
 
     return res.status(HttpStatusCode.SUCCESS).json({
       success: true,
-      message: "Course progress fetched successfully",
+      message: Messages.COURSE_PROGRESS_FETCHED,
       data: {
         completedLessonIds: result.completedLessonIds,
         completedLessons: result.completedLessons,
@@ -101,7 +103,7 @@ export const markLessonCompleted = async (req, res) => {
     ) {
       return res.status(HttpStatusCode.BAD_REQUEST).json({
         success: false,
-        message: "Invalid learner, course, or lesson ID",
+        message: Messages.INVALID_LEARNER_COURSE_OR_LESSON_ID,
       });
     }
 
@@ -112,7 +114,7 @@ export const markLessonCompleted = async (req, res) => {
     if (!enrollment) {
       return res.status(HttpStatusCode.NOT_FOUND).json({
         success: false,
-        message: "Enrollment not found",
+        message: Messages.ENROLLMENT_NOT_FOUND,
       });
     }
 
@@ -120,7 +122,7 @@ export const markLessonCompleted = async (req, res) => {
     if (!lesson) {
       return res.status(HttpStatusCode.NOT_FOUND).json({
         success: false,
-        message: "Lesson not found",
+        message: Messages.LESSON_NOT_FOUND,
       });
     }
 
@@ -131,7 +133,7 @@ export const markLessonCompleted = async (req, res) => {
     if (!moduleRecord) {
       return res.status(HttpStatusCode.BAD_REQUEST).json({
         success: false,
-        message: "Lesson does not belong to this course",
+        message: Messages.LESSON_NOT_IN_COURSE,
       });
     }
 
@@ -173,8 +175,8 @@ export const markLessonCompleted = async (req, res) => {
       success: true,
       message:
         status === "Completed"
-          ? "Lesson completed and course completed"
-          : "Lesson marked as completed",
+          ? Messages.LESSON_AND_COURSE_COMPLETED
+          : Messages.LESSON_MARKED_COMPLETED,
       data: {
         completedLessonIds: result.completedLessonIds,
         completedLessons: result.completedLessons,

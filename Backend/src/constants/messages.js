@@ -7,6 +7,15 @@ export const Messages = Object.freeze({
   FETCHED: "Data fetched successfully",
   ALL_COURSES_FETCHED: "All published courses fetched successfully",
 
+  // Course Progress Messages
+  INVALID_LEARNER_OR_COURSE_ID: "Invalid learner or course ID",
+  INVALID_LEARNER_COURSE_OR_LESSON_ID: "Invalid learner, course, or lesson ID",
+  ENROLLMENT_NOT_FOUND: "Enrollment not found",
+  COURSE_PROGRESS_FETCHED: "Course progress fetched successfully",
+  LESSON_NOT_IN_COURSE: "Lesson does not belong to this course",
+  LESSON_AND_COURSE_COMPLETED: "Lesson completed and course completed",
+  LESSON_MARKED_COMPLETED: "Lesson marked as completed",
+
   UPLOAD_IMAGE: "Please upload an image",
   SUCCESSFULLY_IMAGE_UPLOAD: "Image uploaded successfully",
   FAILED_IMAGE_UPLOAD: "Image upload failed",

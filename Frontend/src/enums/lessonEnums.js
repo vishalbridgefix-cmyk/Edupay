@@ -91,3 +91,15 @@ export const LESSON_MESSAGES = Object.freeze({
   VIDEO_NOT_SUPPORTED: "Your browser does not support video playback.",
   HEADING: "Lessons",
 });
+
+export const LEARNER_MESSAGES = Object.freeze({
+  CERTIFICATES_LOAD_FAILED: "Unable to load certificates.",
+    PROGRESS_LOAD_FAILED: "Unable to load lesson progress.",
+  COMPLETE_FAILED: "Unable to mark lesson as completed.",
+  ACTIVITY_FAILED: "Unable to record learning activity.",
+  LESSON_COMPLETED: "Lesson marked as completed.",
+  NO_CONTENT: "No lesson content is available.",
+  PROFILE_LOAD_FAILED: "Unable to load your profile.",
+PROFILE_UPDATE_FAILED: "Unable to update your profile.",
+MODULES_LOAD_FAILED: "Unable to load course modules.",
+});

@@ -7,6 +7,47 @@ export const Messages = Object.freeze({
   FETCHED: "Data fetched successfully",
   ALL_COURSES_FETCHED: "All published courses fetched successfully",
 
+  // Schedule Messages
+  SCHEDULE_TITLE_INVALID:
+    "Schedule title is required and must be 120 characters or less",
+  SCHEDULE_DATE_INVALID: "A valid session date is required",
+  SCHEDULE_TIME_INVALID: "A valid session time is required",
+  SCHEDULE_DATE_TIME_INVALID: "A valid session date and time is required",
+  SCHEDULE_IDS_REQUIRED: "Course, module, and lesson IDs are required",
+  SCHEDULE_ENROLLED_COURSES_ONLY:
+    "You can only schedule lessons from enrolled courses",
+  SCHEDULE_INSTRUCTOR_NOT_FOUND: "Course instructor was not found",
+  SCHEDULE_MODULE_MISMATCH:
+    "The selected module does not belong to this course",
+  SCHEDULE_LESSON_MISMATCH:
+    "The selected lesson does not belong to this module",
+  SCHEDULE_SELECTION_INVALID:
+    "The course, module, and lesson selection is invalid",
+  SCHEDULE_PAST_DATE: "Schedules cannot be added before today",
+  SCHEDULE_EDIT_PAST_DATE: "Schedules cannot be edited to a date before today",
+  INVALID_LEARNER_OR_SCHEDULE_ID: "Invalid learner or schedule ID",
+  SCHEDULE_NOT_FOUND: "Schedule not found",
+  SCHEDULE_CREATED: "Schedule created successfully",
+  SCHEDULES_FETCHED: "Learner schedules fetched successfully",
+  SCHEDULE_FETCHED: "Learner schedule fetched successfully",
+  SCHEDULE_UPDATED: "Schedule updated successfully",
+  SCHEDULE_DELETED: "Schedule deleted successfully",
+
+    // Learning Activity Messages
+  LEARNING_ACTIVITY_CREATED: "Learning activity recorded successfully",
+  LEARNING_ACTIVITY_STATS_FETCHED:
+    "Learning activity stats fetched successfully",
+  LEARNING_ACTIVITIES_FETCHED: "Learning activities fetched successfully",
+
+  // Course Progress Messages
+  INVALID_LEARNER_OR_COURSE_ID: "Invalid learner or course ID",
+  INVALID_LEARNER_COURSE_OR_LESSON_ID: "Invalid learner, course, or lesson ID",
+  ENROLLMENT_NOT_FOUND: "Enrollment not found",
+  COURSE_PROGRESS_FETCHED: "Course progress fetched successfully",
+  LESSON_NOT_IN_COURSE: "Lesson does not belong to this course",
+  LESSON_AND_COURSE_COMPLETED: "Lesson completed and course completed",
+  LESSON_MARKED_COMPLETED: "Lesson marked as completed",
+
   UPLOAD_IMAGE: "Please upload an image",
   SUCCESSFULLY_IMAGE_UPLOAD: "Image uploaded successfully",
   FAILED_IMAGE_UPLOAD: "Image upload failed",

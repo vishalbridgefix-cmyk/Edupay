@@ -1,2 +1,7 @@
-serviceAccountKey.json
+node_modules/
 .env
+.env.*
+!.env.example
+
+# Firebase credentials
+serviceAccountKey.json

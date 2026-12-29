@@ -81,10 +81,8 @@ function LessonVideoPlayer({
 
   useEffect(() => {
     if (!moduleId) {
-      return undefined;
+      return;
     }
-
-    const controller = new AbortController();
 
     const loadLessons = async () => {
       setLoading(true);
@@ -95,16 +93,10 @@ function LessonVideoPlayer({
 
       try {
         const response = await api.get(
-          `/instructor/lessons/module/${moduleId}`,
-          { signal: controller.signal },
-        );
-
+          `/instructor/lessons/module/${moduleId}`);
         const moduleLessons = response.data.data || [];
-
-        if (!controller.signal.aborted) {
           setLessons(moduleLessons);
           setSelectedLessonId(moduleLessons[0]?._id || "");
-        }
       } catch (requestError) {
         if (!controller.signal.aborted) {
           setError(
@@ -114,31 +106,23 @@ function LessonVideoPlayer({
           );
         }
       } finally {
-        if (!controller.signal.aborted) {
           setLoading(false);
-        }
       }
     };
 
     loadLessons();
-
-    return () => controller.abort();
   }, [moduleId]);
 
   useEffect(() => {
     if (!courseId) return;
 
-    const controller = new AbortController();
-
     api
-      .get(`/learner/courses/${courseId}/progress`, {
-        signal: controller.signal,
-      })
+      .get(`/learner/courses/${courseId}/progress`)
       .then((response) => {
         setCompletedLessonIds(response.data?.data?.completedLessonIds || []);
       })
       .catch((requestError) => {
-        if (!controller.signal.aborted && requestError?.response?.status !== 404) {
+        if (requestError?.response?.status !== 404) {
           console.error(
             requestError?.response?.data?.message ||
               requestError?.message ||
@@ -146,8 +130,6 @@ function LessonVideoPlayer({
           );
         }
       });
-
-    return () => controller.abort();
   }, [courseId]);
 
   useEffect(() => {

@@ -6,24 +6,18 @@ import Course from "../models/course.model.js";
 import Module from "../models/module.model.js";
 import Lesson from "../models/lesson.model.js";
 import { HttpStatusCode } from "../constants/httpStatus.js";
-import { Messages } from "../constants/messages.js";
+import { Messages, validationMessages } from "../constants/messages.js";
 
 export const createLearnerSchedule = async (req, res) => {
   try {
     const learnerId = req.user?.userId;
-    const {
-      title,
-      sessionDate,
-      sessionTime,
-      courseId,
-      moduleId,
-      lessonId,
-    } = req.body;
+    const { title, sessionDate, sessionTime, courseId, moduleId, lessonId } =
+      req.body;
 
     if (!learnerId || !mongoose.Types.ObjectId.isValid(learnerId)) {
       return res.status(HttpStatusCode.UNAUTHORIZED).json({
         success: false,
-        message: "Invalid learner authentication",
+        message: validationMessages.INVALID_LEARNER_AUTHENTICATION,
       });
     }
 
@@ -34,21 +28,21 @@ export const createLearnerSchedule = async (req, res) => {
     ) {
       return res.status(HttpStatusCode.BAD_REQUEST).json({
         success: false,
-        message: "Schedule title is required and must be 120 characters or less",
+        message: Messages.SCHEDULE_TITLE_INVALID,
       });
     }
 
     if (!/^\d{4}-\d{2}-\d{2}$/.test(sessionDate || "")) {
       return res.status(HttpStatusCode.BAD_REQUEST).json({
         success: false,
-        message: "A valid session date is required",
+        message: Messages.SCHEDULE_DATE_INVALID,
       });
     }
 
     if (!/^([01]\d|2[0-3]):([0-5]\d)$/.test(sessionTime || "")) {
       return res.status(HttpStatusCode.BAD_REQUEST).json({
         success: false,
-        message: "A valid session time is required",
+        message: Messages.SCHEDULE_TIME_INVALID,
       });
     }
 
@@ -59,7 +53,7 @@ export const createLearnerSchedule = async (req, res) => {
     ) {
       return res.status(HttpStatusCode.BAD_REQUEST).json({
         success: false,
-        message: "Course, module, and lesson IDs are required",
+        message: Messages.SCHEDULE_IDS_REQUIRED,
       });
     }
 
@@ -72,7 +66,7 @@ export const createLearnerSchedule = async (req, res) => {
     if (!enrollment) {
       return res.status(HttpStatusCode.FORBIDDEN).json({
         success: false,
-        message: "You can only schedule lessons from enrolled courses",
+        message: Messages.SCHEDULE_ENROLLED_COURSES_ONLY,
       });
     }
 
@@ -80,40 +74,32 @@ export const createLearnerSchedule = async (req, res) => {
     if (!course?.instructor) {
       return res.status(HttpStatusCode.NOT_FOUND).json({
         success: false,
-        message: "Course instructor was not found",
+        message: Messages.SCHEDULE_INSTRUCTOR_NOT_FOUND,
       });
     }
 
-    const moduleRecord = await Module.findOne({
-      _id: moduleId,
-      courseId,
-    });
+    const moduleRecord = await Module.findOne({ _id: moduleId, courseId });
     if (!moduleRecord) {
       return res.status(HttpStatusCode.BAD_REQUEST).json({
         success: false,
-        message: "The selected module does not belong to this course",
+        message: Messages.SCHEDULE_MODULE_MISMATCH,
       });
     }
 
-    const lessonRecord = await Lesson.findOne({
-      _id: lessonId,
-      moduleId,
-    });
+    const lessonRecord = await Lesson.findOne({ _id: lessonId, moduleId });
     if (!lessonRecord) {
       return res.status(HttpStatusCode.BAD_REQUEST).json({
         success: false,
-        message: "The selected lesson does not belong to this module",
+        message: Messages.SCHEDULE_LESSON_MISMATCH,
       });
     }
 
-    const sessionDateTime = new Date(
-      `${sessionDate}T${sessionTime}:00.000Z`,
-    );
+    const sessionDateTime = new Date(`${sessionDate}T${sessionTime}:00.000Z`);
 
     if (Number.isNaN(sessionDateTime.getTime())) {
       return res.status(HttpStatusCode.BAD_REQUEST).json({
         success: false,
-        message: "A valid session date and time is required",
+        message: Messages.SCHEDULE_DATE_TIME_INVALID,
       });
     }
 
@@ -121,7 +107,7 @@ export const createLearnerSchedule = async (req, res) => {
     if (sessionDate < todayKey) {
       return res.status(HttpStatusCode.BAD_REQUEST).json({
         success: false,
-        message: "Schedules cannot be added before today",
+        message: Messages.SCHEDULE_PAST_DATE,
       });
     }
 
@@ -139,7 +125,7 @@ export const createLearnerSchedule = async (req, res) => {
 
     return res.status(HttpStatusCode.CREATED).json({
       success: true,
-      message: "Schedule created successfully",
+      message: Messages.SCHEDULE_CREATED,
       data: {
         sessionId: schedule._id,
         sessionTitle: schedule.title,
@@ -153,7 +139,6 @@ export const createLearnerSchedule = async (req, res) => {
     });
   } catch (error) {
     console.error("Create Learner Schedule Error:", error);
-
     return res.status(HttpStatusCode.INTERNAL_SERVER_ERROR).json({
       success: false,
       message: Messages.INTERNAL_SERVER_ERROR,
@@ -184,7 +169,7 @@ export const getLearnerSchedules = async (req, res) => {
     if (!learnerId || !mongoose.Types.ObjectId.isValid(learnerId)) {
       return res.status(HttpStatusCode.UNAUTHORIZED).json({
         success: false,
-        message: "Invalid learner authentication",
+        message: validationMessages.INVALID_LEARNER_AUTHENTICATION,
       });
     }
 
@@ -197,7 +182,7 @@ export const getLearnerSchedules = async (req, res) => {
 
     return res.status(HttpStatusCode.SUCCESS).json({
       success: true,
-      message: "Learner schedules fetched successfully",
+      message: Messages.SCHEDULES_FETCHED,
       data: schedules.map(formatSchedule),
     });
   } catch (error) {
@@ -214,11 +199,13 @@ export const getLearnerScheduleById = async (req, res) => {
     const learnerId = req.user?.userId;
     const { sessionId } = req.params;
 
-    if (!mongoose.Types.ObjectId.isValid(learnerId) ||
-        !mongoose.Types.ObjectId.isValid(sessionId)) {
+    if (
+      !mongoose.Types.ObjectId.isValid(learnerId) ||
+      !mongoose.Types.ObjectId.isValid(sessionId)
+    ) {
       return res.status(HttpStatusCode.BAD_REQUEST).json({
         success: false,
-        message: "Invalid learner or schedule ID",
+        message: Messages.INVALID_LEARNER_OR_SCHEDULE_ID,
       });
     }
 
@@ -234,13 +221,13 @@ export const getLearnerScheduleById = async (req, res) => {
     if (!schedule) {
       return res.status(HttpStatusCode.NOT_FOUND).json({
         success: false,
-        message: "Schedule not found",
+        message: Messages.SCHEDULE_NOT_FOUND,
       });
     }
 
     return res.status(HttpStatusCode.SUCCESS).json({
       success: true,
-      message: "Learner schedule fetched successfully",
+      message: Messages.SCHEDULE_FETCHED,
       data: formatSchedule(schedule),
     });
   } catch (error) {
@@ -259,11 +246,13 @@ export const updateLearnerSchedule = async (req, res) => {
     const { title, sessionDate, sessionTime, courseId, moduleId, lessonId } =
       req.body;
 
-    if (!mongoose.Types.ObjectId.isValid(learnerId) ||
-        !mongoose.Types.ObjectId.isValid(sessionId)) {
+    if (
+      !mongoose.Types.ObjectId.isValid(learnerId) ||
+      !mongoose.Types.ObjectId.isValid(sessionId)
+    ) {
       return res.status(HttpStatusCode.BAD_REQUEST).json({
         success: false,
-        message: "Invalid learner or schedule ID",
+        message: Messages.INVALID_LEARNER_OR_SCHEDULE_ID,
       });
     }
 
@@ -275,7 +264,7 @@ export const updateLearnerSchedule = async (req, res) => {
     if (!schedule) {
       return res.status(HttpStatusCode.NOT_FOUND).json({
         success: false,
-        message: "Schedule not found",
+        message: Messages.SCHEDULE_NOT_FOUND,
       });
     }
 
@@ -291,7 +280,7 @@ export const updateLearnerSchedule = async (req, res) => {
     if (!enrollment) {
       return res.status(HttpStatusCode.FORBIDDEN).json({
         success: false,
-        message: "You can only schedule lessons from enrolled courses",
+        message: Messages.SCHEDULE_ENROLLED_COURSES_ONLY,
       });
     }
 
@@ -308,7 +297,7 @@ export const updateLearnerSchedule = async (req, res) => {
     if (!course?.instructor || !moduleRecord || !lessonRecord) {
       return res.status(HttpStatusCode.BAD_REQUEST).json({
         success: false,
-        message: "The course, module, and lesson selection is invalid",
+        message: Messages.SCHEDULE_SELECTION_INVALID,
       });
     }
 
@@ -319,19 +308,17 @@ export const updateLearnerSchedule = async (req, res) => {
     schedule.instructor = course.instructor;
 
     if (sessionDate && sessionTime) {
-      const sessionDateTime = new Date(
-        `${sessionDate}T${sessionTime}:00.000Z`,
-      );
+      const sessionDateTime = new Date(`${sessionDate}T${sessionTime}:00.000Z`);
       if (Number.isNaN(sessionDateTime.getTime())) {
         return res.status(HttpStatusCode.BAD_REQUEST).json({
           success: false,
-          message: "A valid session date and time is required",
+          message: Messages.SCHEDULE_DATE_TIME_INVALID,
         });
       }
       if (sessionDate < new Date().toISOString().slice(0, 10)) {
         return res.status(HttpStatusCode.BAD_REQUEST).json({
           success: false,
-          message: "Schedules cannot be edited to a date before today",
+          message: Messages.SCHEDULE_EDIT_PAST_DATE,
         });
       }
       schedule.sessionDateTime = sessionDateTime;
@@ -342,7 +329,7 @@ export const updateLearnerSchedule = async (req, res) => {
       if (date < new Date().toISOString().slice(0, 10)) {
         return res.status(HttpStatusCode.BAD_REQUEST).json({
           success: false,
-          message: "Schedules cannot be edited to a date before today",
+          message: Messages.SCHEDULE_EDIT_PAST_DATE,
         });
       }
       const sessionDateTime = new Date(`${date}T${time}:00.000Z`);
@@ -353,7 +340,7 @@ export const updateLearnerSchedule = async (req, res) => {
 
     return res.status(HttpStatusCode.SUCCESS).json({
       success: true,
-      message: "Schedule updated successfully",
+      message: Messages.SCHEDULE_UPDATED,
       data: formatSchedule(schedule),
     });
   } catch (error) {
@@ -370,11 +357,13 @@ export const deleteLearnerSchedule = async (req, res) => {
     const learnerId = req.user?.userId;
     const { sessionId } = req.params;
 
-    if (!mongoose.Types.ObjectId.isValid(learnerId) ||
-        !mongoose.Types.ObjectId.isValid(sessionId)) {
+    if (
+      !mongoose.Types.ObjectId.isValid(learnerId) ||
+      !mongoose.Types.ObjectId.isValid(sessionId)
+    ) {
       return res.status(HttpStatusCode.BAD_REQUEST).json({
         success: false,
-        message: "Invalid learner or schedule ID",
+        message: Messages.INVALID_LEARNER_OR_SCHEDULE_ID,
       });
     }
 
@@ -386,13 +375,13 @@ export const deleteLearnerSchedule = async (req, res) => {
     if (!schedule) {
       return res.status(HttpStatusCode.NOT_FOUND).json({
         success: false,
-        message: "Schedule not found",
+        message: Messages.SCHEDULE_NOT_FOUND,
       });
     }
 
     return res.status(HttpStatusCode.SUCCESS).json({
       success: true,
-      message: "Schedule deleted successfully",
+      message: Messages.SCHEDULE_DELETED,
     });
   } catch (error) {
     console.error("Delete Learner Schedule Error:", error);

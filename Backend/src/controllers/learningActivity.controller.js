@@ -2,7 +2,7 @@ import mongoose from "mongoose";
 
 import LearningActivity from "../models/learningActivity.model.js";
 import { HttpStatusCode } from "../constants/httpStatus.js";
-import { Messages } from "../constants/messages.js";
+import { Messages, validationMessages } from "../constants/messages.js";
 
 const calculateLearningStats = (activities) => {
   const totalMinutes = activities.reduce(
@@ -21,12 +21,11 @@ const calculateLearningStats = (activities) => {
   const yesterday = new Date(today);
   yesterday.setUTCDate(yesterday.getUTCDate() - 1);
 
-  let currentDate =
-    learningDateKeys.has(today.toISOString().slice(0, 10))
-      ? today
-      : learningDateKeys.has(yesterday.toISOString().slice(0, 10))
-        ? yesterday
-        : null;
+  let currentDate = learningDateKeys.has(today.toISOString().slice(0, 10))
+    ? today
+    : learningDateKeys.has(yesterday.toISOString().slice(0, 10))
+      ? yesterday
+      : null;
   let currentLearningStreak = 0;
 
   while (currentDate) {
@@ -48,7 +47,7 @@ export const createLearningActivity = async (req, res) => {
     if (!learnerId || !mongoose.Types.ObjectId.isValid(learnerId)) {
       return res.status(HttpStatusCode.UNAUTHORIZED).json({
         success: false,
-        message: "Invalid learner authentication",
+        message: validationMessages.INVALID_LEARNER_AUTHENTICATION,
       });
     }
 
@@ -60,7 +59,7 @@ export const createLearningActivity = async (req, res) => {
 
     return res.status(HttpStatusCode.CREATED).json({
       success: true,
-      message: "Learning activity recorded successfully",
+      message: Messages.LEARNING_ACTIVITY_CREATED,
       data: {
         activityId: activity._id,
         durationMinutes: activity.durationMinutes,
@@ -83,7 +82,7 @@ export const getLearningActivityStats = async (req, res) => {
     if (!learnerId || !mongoose.Types.ObjectId.isValid(learnerId)) {
       return res.status(HttpStatusCode.UNAUTHORIZED).json({
         success: false,
-        message: "Invalid learner authentication",
+        message: validationMessages.INVALID_LEARNER_AUTHENTICATION,
       });
     }
 
@@ -92,7 +91,7 @@ export const getLearningActivityStats = async (req, res) => {
 
     return res.status(HttpStatusCode.SUCCESS).json({
       success: true,
-      message: "Learning activity stats fetched successfully",
+      message: Messages.LEARNING_ACTIVITY_STATS_FETCHED,
       data: stats,
     });
   } catch (error) {
@@ -111,7 +110,7 @@ export const getLearningActivities = async (req, res) => {
     if (!learnerId || !mongoose.Types.ObjectId.isValid(learnerId)) {
       return res.status(HttpStatusCode.UNAUTHORIZED).json({
         success: false,
-        message: "Invalid learner authentication",
+        message: validationMessages.INVALID_LEARNER_AUTHENTICATION,
       });
     }
 
@@ -121,7 +120,7 @@ export const getLearningActivities = async (req, res) => {
 
     return res.status(HttpStatusCode.SUCCESS).json({
       success: true,
-      message: "Learning activities fetched successfully",
+      message: Messages.LEARNING_ACTIVITIES_FETCHED,
       data: activities,
     });
   } catch (error) {

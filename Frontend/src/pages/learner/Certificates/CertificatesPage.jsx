@@ -1,40 +1,25 @@
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
+import { useDispatch, useSelector } from "react-redux";
 import { toast } from "react-toastify";
 
-import api from "../../../service/api";
+// path apne slice file ke hisaab se badlo
+import { fetchCertificates } from "../../../store/slice/learnerSlice.jsx";
 
 import AchievementStatCard from "./Sub Components/AchievementStatCard.jsx";
 import CertificateCard from "./Sub Components/CertificateCard.jsx";
 import CertificateEligibility from "./Sub Components/CertificateEligibility.jsx";
 
 function CertificatesPage() {
-  const [certificates, setCertificates] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
+  const dispatch = useDispatch();
+  const {
+    certificates,
+    certificatesLoading: loading,
+    certificatesError: error,
+  } = useSelector((state) => state.learner);
 
   useEffect(() => {
-    const controller = new AbortController();
-
-    api
-      .get("/learner/certificates", { signal: controller.signal })
-      .then((response) => {
-        setCertificates(response.data?.data?.certificates || []);
-      })
-      .catch((requestError) => {
-        if (!controller.signal.aborted) {
-          setError(
-            requestError?.response?.data?.message ||
-              requestError?.message ||
-              "Unable to load certificates.",
-          );
-        }
-      })
-      .finally(() => {
-        if (!controller.signal.aborted) setLoading(false);
-      });
-
-    return () => controller.abort();
-  }, []);
+    dispatch(fetchCertificates());
+  }, [dispatch]);
 
   const downloadCertificate = (certificate) => {
     const certificateId = certificate.id || certificate._id;
@@ -79,6 +64,11 @@ function CertificatesPage() {
       });
   };
 
+  const countByType = (type) =>
+    certificates.filter(
+      (certificate) => String(certificate.type).toUpperCase() === type,
+    ).length;
+
   return (
     <div className="pb-8">
       <section className="rounded-2xl border border-gray-100 bg-white px-4 py-3 sm:px-5">
@@ -96,22 +86,12 @@ function CertificatesPage() {
             label="Certificates earned"
           />
           <AchievementStatCard
-            value={
-              certificates.filter(
-                (certificate) =>
-                  String(certificate.type).toUpperCase() === "COURSE",
-              ).length
-            }
+            value={countByType("COURSE")}
             label="Course completion"
             tone="green"
           />
           <AchievementStatCard
-            value={
-              certificates.filter(
-                (certificate) =>
-                  String(certificate.type).toUpperCase() === "ASSIGNMENT",
-              ).length
-            }
+            value={countByType("ASSIGNMENT")}
             label="Assignment achievement"
             tone="purple"
           />

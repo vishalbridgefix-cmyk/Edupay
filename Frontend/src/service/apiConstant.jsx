@@ -66,14 +66,12 @@ export const API_URL = {
     CourseBuilder: "/instructor/course-builder",
     CourseBuilderEdit: "/instructor/course-builder-edit",
   },
-
   Module: {
     create: (courseId) => `/instructor/modules/create-module/${courseId}`,
     getAll: (courseId) => `/instructor/modules/get-modules/${courseId}`,
     update: (moduleId) => `/instructor/modules/${moduleId}`,
     delete: (moduleId) => `/instructor/modules/${moduleId}`,
   },
-
   Lesson: {
     create: (moduleId) => `/instructor/lessons/${moduleId}`,
     getAll: (moduleId) => `/instructor/lessons/module/${moduleId}`,

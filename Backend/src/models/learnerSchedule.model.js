@@ -43,6 +43,12 @@ const learnerScheduleSchema = new mongoose.Schema(
       ref: "users",
       required: true,
     },
+
+    sessionType: {
+      type: String,
+      required: true,
+      trim: true,
+    },
   },
   { timestamps: true }
 );
